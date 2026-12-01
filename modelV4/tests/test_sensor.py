@@ -41,9 +41,11 @@ def test_clipping_and_sample_rates():
         S.check_fs(50000)
 
 
-def test_resampling_keeps_the_band_and_removes_the_resonance():
-    """128 kHz: a 10 kHz tone passes the 15 kHz chain, the ADXL1005's ~42 kHz resonance does not alias into it."""
-    fs, t = 128000, np.arange(int(1.6 * 128000)) / 128000
+@pytest.mark.parametrize("fs", [96000, 128000])
+def test_resampling_keeps_the_band_and_removes_the_resonance(fs):
+    """96 kHz (the AD7988-1's rate) and 128 kHz: a 10 kHz tone passes the 15 kHz chain, the ADXL1005's ~42 kHz
+    resonance does not alias into it."""
+    t = np.arange(int(1.6 * fs)) / fs
     keep = F.to_42k(np.sin(2 * np.pi * 10000 * t), fs)[:c.WIN]
     drop = F.to_42k(np.sin(2 * np.pi * 42000 * t), fs)[:c.WIN]
     assert 0.65 < keep.std() < 0.75 and drop.std() < 1e-3

@@ -16,8 +16,10 @@ Two acquisition backends, because the ADC is not chosen yet:
   soundcard  a USB audio interface through the sounddevice package (24-bit, 96 or 192 kHz). Audio inputs are
              AC-coupled; the pipeline removes DC anyway. Its -3 dB low cutoff should be below 10 Hz.
 
-Sample rate: 42, 64, 96, 128 or 192 kHz (pipeline.RESAMPLE). Not 42 kHz with only the eval board's RC filter: the
-ADXL1005 resonates at about 42 kHz and would alias into the model's bands. 128 kHz or more is the recommended rate.
+Sample rate: 42, 64, 96, 128 or 192 kHz (pipeline.RESAMPLE). The equipment list's ADC (EVAL-AD7988-1-PMDZ, 16-bit,
+at most 100 kSPS) runs at 96 kHz: the default, and the rate chainsim/ checked. Not 42 kHz with only the eval board's
+RC filter: the ADXL1005 resonates at about 42 kHz, and everything from 21 to 63 kHz would alias into the model's
+bands. 128 kHz or more needs a faster ADC.
 
 Units: "volts" (DC-coupled ADC in volts), "counts" (raw ADC codes, times volts_per_count), "fullscale" (sound card
 floats in -1..1, times volts_per_count = the input's peak volts) or "g" (already converted, e.g. --save-raw files).
@@ -43,7 +45,7 @@ TRAIN_RPM = (748, 3001)                             # the development bearings' 
 TRAIN_GAP_S = (12, 23)                              # their median gap between measurements, per bearing
 
 DEFAULTS = {
-    "backend": "folder", "fs": 128000, "seconds": 1.6, "interval_s": 18.0,
+    "backend": "folder", "fs": 96000, "seconds": 1.6, "interval_s": 18.0,
     "units": "volts", "volts_per_count": 1.0, "vdd": 5.0, "sensitivity_mv_per_g_at_5v": 20.0, "ratiometric": True,
     "offset": "vdd/2",
     "folder": {"path": "captures", "poll_s": 0.5, "settle_s": 1.0, "sidecar_required": False, "stop_when_empty": False,
@@ -230,7 +232,8 @@ class SensorSource:
         else:
             raise ValueError(f"backend {cfg['backend']!r}: use folder or soundcard")
         if self.fs == 42000:
-            log("note: 42 kHz sampling needs a steep hardware anti-alias filter (ADXL1005 resonance ~42 kHz)")
+            log("note: 42 kHz sampling needs a steep hardware anti-alias filter (ADXL1005 resonance ~42 kHz); "
+                "with only the EVAL-ADXL1005Z's RC, use 96 kHz (chainsim/README.md)")
 
     def read(self):
         last = None

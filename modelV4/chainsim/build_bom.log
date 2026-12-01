@@ -1,0 +1,10 @@
+B02 {'bom96_5v': 'max rail fraction 0.0e+00', 'bom42_5v': 'max rail fraction 0.0e+00', 'bom96_3v3_ref2v5': 'max rail fraction 0.0e+00'}
+B03 {'bom96_5v': 'max rail fraction 0.0e+00', 'bom42_5v': 'max rail fraction 0.0e+00', 'bom96_3v3_ref2v5': 'max rail fraction 0.0e+00'}
+B04 {'bom96_5v': 'max rail fraction 0.0e+00', 'bom42_5v': 'max rail fraction 0.0e+00', 'bom96_3v3_ref2v5': 'max rail fraction 0.0e+00'}
+B08 {'bom96_5v': 'max rail fraction 0.0e+00', 'bom42_5v': 'max rail fraction 0.0e+00', 'bom96_3v3_ref2v5': 'max rail fraction 0.0e+00'}
+B09 {'bom96_5v': 'max rail fraction 0.0e+00', 'bom42_5v': 'max rail fraction 0.0e+00', 'bom96_3v3_ref2v5': 'max rail fraction 0.0e+00'}
+B11 {'bom96_5v': 'max rail fraction 0.0e+00', 'bom42_5v': 'max rail fraction 0.0e+00', 'bom96_3v3_ref2v5': 'max rail fraction 0.0e+00'}
+B12 {'bom96_5v': 'max rail fraction 0.0e+00', 'bom42_5v': 'max rail fraction 0.0e+00', 'bom96_3v3_ref2v5': 'max rail fraction 0.0e+00'}
+bom96_5v {'B02': (0, 804, 13.9), 'B03': (0, 546, 9.3), 'B04': (0, 389, 13.5), 'B08': (0, 1162, 8.1), 'B09': (0, 171, 4.7), 'B11': (0, 703, 15.3), 'B12': (60, 653, 1.2)}
+bom42_5v {'B02': (0, 804, 14.0), 'B03': (0, 546, 9.2), 'B04': (0, 389, 13.8), 'B08': (0, 1162, 8.2), 'B09': (0, 171, 4.8), 'B11': (0, 703, 15.4), 'B12': (60, 657, 1.2)}
+bom96_3v3_ref2v5 {'B02': (0, 804, 14.0), 'B03': (0, 546, 9.3), 'B04': (0, 389, 13.6), 'B08': (0, 1162, 8.1), 'B09': (0, 171, 4.7), 'B11': (0, 703, 15.3), 'B12': (60, 653, 1.2)}

@@ -1,0 +1,1096 @@
+{
+ "modelV3_bom FP32": {
+  "end_stages_caught": "21/21",
+  "healthy_rows_failing": "0/3150",
+  "healthy_rows_warning": "0/3150",
+  "health_mae_before_after_onset": [
+   4.7,
+   11.2
+  ],
+  "failing_min_before_end": {
+   "B02": [
+    76,
+    76,
+    76
+   ],
+   "B03": [
+    20,
+    20,
+    20
+   ],
+   "B04": [
+    210,
+    210,
+    210
+   ],
+   "B08": [
+    214,
+    214,
+    214
+   ],
+   "B09": [
+    646,
+    646,
+    646
+   ],
+   "B11": [
+    339,
+    339,
+    339
+   ],
+   "B12": [
+    41,
+    41,
+    41
+   ]
+  },
+  "warning_min_before_end": {
+   "B02": [
+    114,
+    114,
+    114
+   ],
+   "B03": [
+    20,
+    20,
+    20
+   ],
+   "B04": [
+    210,
+    210,
+    210
+   ],
+   "B08": [
+    424,
+    424,
+    424
+   ],
+   "B09": [
+    646,
+    646,
+    646
+   ],
+   "B11": [
+    340,
+    340,
+    340
+   ],
+   "B12": [
+    66,
+    66,
+    66
+   ]
+  },
+  "ottawa_healthy_called_healthy": 1.0,
+  "ottawa_damaged_called_faulty": 1.0,
+  "ottawa_health_pct_by_stage": [
+   97.0,
+   21.0,
+   16.0
+  ],
+  "per_bearing": {
+   "B02": [
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 814,
+     "onset_row": 804,
+     "detector_first_alarm_row": 688,
+     "failing_min_before_onset": -3.049999999999983,
+     "failing_min_before_end": 76.17666700000001,
+     "health_mae_before_onset": 3.600498419068353,
+     "health_mae_after_onset": 12.157997211276916,
+     "p_developing": {
+      "healthy_rows": 0.0025769691280091767,
+      "onset_to_failing": 0.0069302025828754015,
+      "after_failing": 9.939693419664332e-05,
+      "before_onset_rpm_1700_1900": null,
+      "before_onset_other_rpm": 0.004121397339367727
+     },
+     "warning_min_before_end": 113.95999999999998,
+     "healthy_rows_warning": 0
+    },
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 814,
+     "onset_row": 804,
+     "detector_first_alarm_row": 688,
+     "failing_min_before_onset": -3.049999999999983,
+     "failing_min_before_end": 76.17666700000001,
+     "health_mae_before_onset": 3.5734908945985966,
+     "health_mae_after_onset": 12.160694955151989,
+     "p_developing": {
+      "healthy_rows": 0.0026120823754804136,
+      "onset_to_failing": 0.006946703269983458,
+      "after_failing": 8.337130059355597e-05,
+      "before_onset_rpm_1700_1900": null,
+      "before_onset_other_rpm": 0.004287347023576521
+     },
+     "warning_min_before_end": 113.95999999999998,
+     "healthy_rows_warning": 0
+    },
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 814,
+     "onset_row": 804,
+     "detector_first_alarm_row": 688,
+     "failing_min_before_onset": -3.049999999999983,
+     "failing_min_before_end": 76.17666700000001,
+     "health_mae_before_onset": 3.6133940471356567,
+     "health_mae_after_onset": 12.395081988981588,
+     "p_developing": {
+      "healthy_rows": 0.002568161951493899,
+      "onset_to_failing": 0.006519563500377301,
+      "after_failing": 8.457971892202889e-05,
+      "before_onset_rpm_1700_1900": null,
+      "before_onset_other_rpm": 0.004102627986865003
+     },
+     "warning_min_before_end": 113.95999999999998,
+     "healthy_rows_warning": 0
+    }
+   ],
+   "B03": [
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 548,
+     "onset_row": 546,
+     "detector_first_alarm_row": 546,
+     "failing_min_before_onset": -0.6166670000000067,
+     "failing_min_before_end": 20.400000000000006,
+     "health_mae_before_onset": 2.612117072004497,
+     "health_mae_after_onset": 15.782332578364864,
+     "p_developing": {
+      "healthy_rows": 0.0029838824857433685,
+      "onset_to_failing": 0.02195542823133259,
+      "after_failing": 0.0014108876800528068,
+      "before_onset_rpm_1700_1900": null,
+      "before_onset_other_rpm": 0.0025698634085578186
+     },
+     "warning_min_before_end": 20.400000000000006,
+     "healthy_rows_warning": 0
+    },
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 548,
+     "onset_row": 546,
+     "detector_first_alarm_row": 546,
+     "failing_min_before_onset": -0.6166670000000067,
+     "failing_min_before_end": 20.400000000000006,
+     "health_mae_before_onset": 2.6005640352216832,
+     "health_mae_after_onset": 16.097945325973637,
+     "p_developing": {
+      "healthy_rows": 0.0031132098038557914,
+      "onset_to_failing": 0.02091436922865262,
+      "after_failing": 0.0012806584494156063,
+      "before_onset_rpm_1700_1900": null,
+      "before_onset_other_rpm": 0.0026326526429939477
+     },
+     "warning_min_before_end": 20.400000000000006,
+     "healthy_rows_warning": 0
+    },
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 548,
+     "onset_row": 546,
+     "detector_first_alarm_row": 546,
+     "failing_min_before_onset": -0.6166670000000067,
+     "failing_min_before_end": 20.400000000000006,
+     "health_mae_before_onset": 2.5951785070762323,
+     "health_mae_after_onset": 16.15753572829024,
+     "p_developing": {
+      "healthy_rows": 0.003011775215833177,
+      "onset_to_failing": 0.0188795375972795,
+      "after_failing": 0.0011995143042447117,
+      "before_onset_rpm_1700_1900": null,
+      "before_onset_other_rpm": 0.0026032505470535605
+     },
+     "warning_min_before_end": 20.400000000000006,
+     "healthy_rows_warning": 0
+    }
+   ],
+   "B04": [
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 391,
+     "onset_row": 389,
+     "detector_first_alarm_row": 389,
+     "failing_min_before_onset": -0.5500000000000114,
+     "failing_min_before_end": 209.55,
+     "health_mae_before_onset": 4.106958509439848,
+     "health_mae_after_onset": 7.378888305758558,
+     "p_developing": {
+      "healthy_rows": 0.005135877973886707,
+      "onset_to_failing": 0.021400581980077053,
+      "after_failing": 0.0001842780225681559,
+      "before_onset_rpm_1700_1900": null,
+      "before_onset_other_rpm": 0.005480638598613561
+     },
+     "warning_min_before_end": 209.55,
+     "healthy_rows_warning": 0
+    },
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 391,
+     "onset_row": 389,
+     "detector_first_alarm_row": 389,
+     "failing_min_before_onset": -0.5500000000000114,
+     "failing_min_before_end": 209.55,
+     "health_mae_before_onset": 3.8340092851706706,
+     "health_mae_after_onset": 7.967225586506933,
+     "p_developing": {
+      "healthy_rows": 0.004936044334374743,
+      "onset_to_failing": 0.021010907606915534,
+      "after_failing": 0.0001555884554943413,
+      "before_onset_rpm_1700_1900": null,
+      "before_onset_other_rpm": 0.005228633373675865
+     },
+     "warning_min_before_end": 209.55,
+     "healthy_rows_warning": 0
+    },
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 391,
+     "onset_row": 389,
+     "detector_first_alarm_row": 389,
+     "failing_min_before_onset": -0.5500000000000114,
+     "failing_min_before_end": 209.55,
+     "health_mae_before_onset": 3.8791238016358087,
+     "health_mae_after_onset": 8.012959404226303,
+     "p_developing": {
+      "healthy_rows": 0.004627051245987673,
+      "onset_to_failing": 0.019693990708725278,
+      "after_failing": 0.00015521640674719543,
+      "before_onset_rpm_1700_1900": null,
+      "before_onset_other_rpm": 0.004937782192322258
+     },
+     "warning_min_before_end": 209.55,
+     "healthy_rows_warning": 0
+    }
+   ],
+   "B08": [
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 1165,
+     "onset_row": 1162,
+     "detector_first_alarm_row": 561,
+     "failing_min_before_onset": -1.1499999999999773,
+     "failing_min_before_end": 214.133333,
+     "health_mae_before_onset": 4.496255146400712,
+     "health_mae_after_onset": 6.219350072219404,
+     "p_developing": {
+      "healthy_rows": 0.003711011521505077,
+      "onset_to_failing": 0.0036736481477674943,
+      "after_failing": 0.0006304534623845059,
+      "before_onset_rpm_1700_1900": 0.003988842254139382,
+      "before_onset_other_rpm": 0.0057633560860034195
+     },
+     "warning_min_before_end": 424.5,
+     "healthy_rows_warning": 0
+    },
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 1165,
+     "onset_row": 1162,
+     "detector_first_alarm_row": 561,
+     "failing_min_before_onset": -1.1499999999999773,
+     "failing_min_before_end": 214.133333,
+     "health_mae_before_onset": 4.450752092930744,
+     "health_mae_after_onset": 6.180102711705643,
+     "p_developing": {
+      "healthy_rows": 0.003906776130659212,
+      "onset_to_failing": 0.0031497755679512356,
+      "after_failing": 0.0006011058065205929,
+      "before_onset_rpm_1700_1900": 0.004229521356123596,
+      "before_onset_other_rpm": 0.006042211349839804
+     },
+     "warning_min_before_end": 424.5,
+     "healthy_rows_warning": 0
+    },
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 1165,
+     "onset_row": 1162,
+     "detector_first_alarm_row": 561,
+     "failing_min_before_onset": -1.1499999999999773,
+     "failing_min_before_end": 214.133333,
+     "health_mae_before_onset": 4.420819665451883,
+     "health_mae_after_onset": 5.781429314183626,
+     "p_developing": {
+      "healthy_rows": 0.003656770285729681,
+      "onset_to_failing": 0.0031496089103535377,
+      "after_failing": 0.0005319952188873243,
+      "before_onset_rpm_1700_1900": 0.003981747953200617,
+      "before_onset_other_rpm": 0.005644707230964873
+     },
+     "warning_min_before_end": 424.5,
+     "healthy_rows_warning": 0
+    }
+   ],
+   "B09": [
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 173,
+     "onset_row": 171,
+     "detector_first_alarm_row": 173,
+     "failing_min_before_onset": -0.8499999999999943,
+     "failing_min_before_end": 646.1333337,
+     "health_mae_before_onset": 6.546305502085581,
+     "health_mae_after_onset": 5.757751343953625,
+     "p_developing": {
+      "healthy_rows": 0.0072129399493068794,
+      "onset_to_failing": 0.021450146701608778,
+      "after_failing": 0.002705649771363718,
+      "before_onset_rpm_1700_1900": 0.01005468776473707,
+      "before_onset_other_rpm": 0.009047766523698162
+     },
+     "warning_min_before_end": 646.1333337,
+     "healthy_rows_warning": 0
+    },
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 173,
+     "onset_row": 171,
+     "detector_first_alarm_row": 173,
+     "failing_min_before_onset": -0.8499999999999943,
+     "failing_min_before_end": 646.1333337,
+     "health_mae_before_onset": 6.4624387109370325,
+     "health_mae_after_onset": 6.842677469662258,
+     "p_developing": {
+      "healthy_rows": 0.007399543120274285,
+      "onset_to_failing": 0.021988244815487293,
+      "after_failing": 0.0030707531139227747,
+      "before_onset_rpm_1700_1900": 0.010308638601106439,
+      "before_onset_other_rpm": 0.009355347197289218
+     },
+     "warning_min_before_end": 646.1333337,
+     "healthy_rows_warning": 0
+    },
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 173,
+     "onset_row": 171,
+     "detector_first_alarm_row": 173,
+     "failing_min_before_onset": -0.8499999999999943,
+     "failing_min_before_end": 646.1333337,
+     "health_mae_before_onset": 6.487025838201851,
+     "health_mae_after_onset": 6.829990554474196,
+     "p_developing": {
+      "healthy_rows": 0.007028849753567736,
+      "onset_to_failing": 0.0207180989826191,
+      "after_failing": 0.002782776592635882,
+      "before_onset_rpm_1700_1900": 0.009859696098122005,
+      "before_onset_other_rpm": 0.008851189500664627
+     },
+     "warning_min_before_end": 646.1333337,
+     "healthy_rows_warning": 0
+    }
+   ],
+   "B11": [
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 707,
+     "onset_row": 703,
+     "detector_first_alarm_row": 703,
+     "failing_min_before_onset": -1.1500000000000057,
+     "failing_min_before_end": 339.15000000000003,
+     "health_mae_before_onset": 3.136120408795236,
+     "health_mae_after_onset": 10.911782911366721,
+     "p_developing": {
+      "healthy_rows": 0.0034687961759414243,
+      "onset_to_failing": 0.011647299850998804,
+      "after_failing": 0.000680489957148483,
+      "before_onset_rpm_1700_1900": 0.004292479219281364,
+      "before_onset_other_rpm": 0.003494054100733995
+     },
+     "warning_min_before_end": 339.71666700000003,
+     "healthy_rows_warning": 0
+    },
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 707,
+     "onset_row": 703,
+     "detector_first_alarm_row": 703,
+     "failing_min_before_onset": -1.1500000000000057,
+     "failing_min_before_end": 339.15000000000003,
+     "health_mae_before_onset": 3.0727599697171977,
+     "health_mae_after_onset": 9.401961957498601,
+     "p_developing": {
+      "healthy_rows": 0.0035278269774439708,
+      "onset_to_failing": 0.011539336913816686,
+      "after_failing": 0.0007665312830800097,
+      "before_onset_rpm_1700_1900": 0.004463970747796726,
+      "before_onset_other_rpm": 0.0036120201756268486
+     },
+     "warning_min_before_end": 339.71666700000003,
+     "healthy_rows_warning": 0
+    },
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 707,
+     "onset_row": 703,
+     "detector_first_alarm_row": 703,
+     "failing_min_before_onset": -1.1500000000000057,
+     "failing_min_before_end": 339.15000000000003,
+     "health_mae_before_onset": 3.098279081708673,
+     "health_mae_after_onset": 9.164047934531437,
+     "p_developing": {
+      "healthy_rows": 0.0034200456765807125,
+      "onset_to_failing": 0.010915420757768817,
+      "after_failing": 0.0005352705177760953,
+      "before_onset_rpm_1700_1900": 0.004264627967426777,
+      "before_onset_other_rpm": 0.0035108898481743195
+     },
+     "warning_min_before_end": 339.71666700000003,
+     "healthy_rows_warning": 0
+    }
+   ],
+   "B12": [
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 503,
+     "onset_row": 653,
+     "detector_first_alarm_row": 373,
+     "failing_min_before_onset": 30.016666999999998,
+     "failing_min_before_end": 40.61666699999999,
+     "health_mae_before_onset": 9.124958596034359,
+     "health_mae_after_onset": 20.044493153164883,
+     "p_developing": {
+      "healthy_rows": 0.0038920690397798376,
+      "onset_to_failing": null,
+      "after_failing": 0.017578734573074923,
+      "before_onset_rpm_1700_1900": 0.008854113288366827,
+      "before_onset_other_rpm": 0.010114544273043025
+     },
+     "warning_min_before_end": 66.15000029999999,
+     "healthy_rows_warning": 0
+    },
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 503,
+     "onset_row": 653,
+     "detector_first_alarm_row": 373,
+     "failing_min_before_onset": 30.016666999999998,
+     "failing_min_before_end": 40.61666699999999,
+     "health_mae_before_onset": 9.087993700560991,
+     "health_mae_after_onset": 20.473739740675736,
+     "p_developing": {
+      "healthy_rows": 0.0039298683717037914,
+      "onset_to_failing": null,
+      "after_failing": 0.017735536537239454,
+      "before_onset_rpm_1700_1900": 0.009014431631805986,
+      "before_onset_other_rpm": 0.01018716195312613
+     },
+     "warning_min_before_end": 66.15000029999999,
+     "healthy_rows_warning": 0
+    },
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 503,
+     "onset_row": 653,
+     "detector_first_alarm_row": 373,
+     "failing_min_before_onset": 30.016666999999998,
+     "failing_min_before_end": 40.61666699999999,
+     "health_mae_before_onset": 8.913613378618175,
+     "health_mae_after_onset": 19.998450496466766,
+     "p_developing": {
+      "healthy_rows": 0.003637288311441021,
+      "onset_to_failing": null,
+      "after_failing": 0.01650889589400066,
+      "before_onset_rpm_1700_1900": 0.008105361389038565,
+      "before_onset_other_rpm": 0.009331349323289204
+     },
+     "warning_min_before_end": 66.15000029999999,
+     "healthy_rows_warning": 0
+    }
+   ]
+  }
+ },
+ "modelV3_bom INT4": {
+  "end_stages_caught": "21/21",
+  "healthy_rows_failing": "0/3150",
+  "healthy_rows_warning": "0/3150",
+  "health_mae_before_after_onset": [
+   0.8,
+   10.6
+  ],
+  "failing_min_before_end": {
+   "B02": [
+    76,
+    76,
+    76
+   ],
+   "B03": [
+    20,
+    20,
+    20
+   ],
+   "B04": [
+    210,
+    210,
+    210
+   ],
+   "B08": [
+    214,
+    214,
+    214
+   ],
+   "B09": [
+    647,
+    646,
+    646
+   ],
+   "B11": [
+    339,
+    339,
+    339
+   ],
+   "B12": [
+    33,
+    33,
+    1
+   ]
+  },
+  "warning_min_before_end": {
+   "B02": [
+    114,
+    114,
+    114
+   ],
+   "B03": [
+    20,
+    20,
+    20
+   ],
+   "B04": [
+    210,
+    210,
+    210
+   ],
+   "B08": [
+    424,
+    424,
+    424
+   ],
+   "B09": [
+    647,
+    646,
+    646
+   ],
+   "B11": [
+    340,
+    340,
+    340
+   ],
+   "B12": [
+    66,
+    66,
+    66
+   ]
+  },
+  "ottawa_healthy_called_healthy": 1.0,
+  "ottawa_damaged_called_faulty": 1.0,
+  "ottawa_health_pct_by_stage": [
+   100.0,
+   16.0,
+   14.0
+  ],
+  "per_bearing": {
+   "B02": [
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 814,
+     "onset_row": 804,
+     "detector_first_alarm_row": 688,
+     "failing_min_before_onset": -3.049999999999983,
+     "failing_min_before_end": 76.17666700000001,
+     "health_mae_before_onset": 0.1858243309228962,
+     "health_mae_after_onset": 10.816027264519068,
+     "p_developing": {
+      "healthy_rows": 2.4289221056895164e-05,
+      "onset_to_failing": 0.0016624971842227787,
+      "after_failing": 4.345191317256249e-06,
+      "before_onset_rpm_1700_1900": null,
+      "before_onset_other_rpm": 8.278490309826056e-05
+     },
+     "warning_min_before_end": 113.95999999999998,
+     "healthy_rows_warning": 0
+    },
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 814,
+     "onset_row": 804,
+     "detector_first_alarm_row": 688,
+     "failing_min_before_onset": -3.049999999999983,
+     "failing_min_before_end": 76.17666700000001,
+     "health_mae_before_onset": 0.07438214965198665,
+     "health_mae_after_onset": 11.344829905837084,
+     "p_developing": {
+      "healthy_rows": 1.2506893399959967e-05,
+      "onset_to_failing": 0.002951766339315589,
+      "after_failing": 3.0081633142401675e-05,
+      "before_onset_rpm_1700_1900": null,
+      "before_onset_other_rpm": 4.44667380796258e-05
+     },
+     "warning_min_before_end": 113.95999999999998,
+     "healthy_rows_warning": 0
+    },
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 814,
+     "onset_row": 804,
+     "detector_first_alarm_row": 688,
+     "failing_min_before_onset": -3.049999999999983,
+     "failing_min_before_end": 76.17666700000001,
+     "health_mae_before_onset": 0.08552153517714119,
+     "health_mae_after_onset": 11.54484170479342,
+     "p_developing": {
+      "healthy_rows": 9.956430224437368e-06,
+      "onset_to_failing": 0.002331205971375478,
+      "after_failing": 9.842746477854277e-06,
+      "before_onset_rpm_1700_1900": null,
+      "before_onset_other_rpm": 3.4394506633553804e-05
+     },
+     "warning_min_before_end": 113.95999999999998,
+     "healthy_rows_warning": 0
+    }
+   ],
+   "B03": [
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 550,
+     "onset_row": 546,
+     "detector_first_alarm_row": 546,
+     "failing_min_before_onset": -1.3000000000000114,
+     "failing_min_before_end": 19.716667,
+     "health_mae_before_onset": 0.17537847244823324,
+     "health_mae_after_onset": 9.164211838831031,
+     "p_developing": {
+      "healthy_rows": 0.00013500841856458218,
+      "onset_to_failing": 0.04176956964182578,
+      "after_failing": 0.0024766264802663206,
+      "before_onset_rpm_1700_1900": null,
+      "before_onset_other_rpm": 9.822627151651654e-05
+     },
+     "warning_min_before_end": 20.400000000000006,
+     "healthy_rows_warning": 0
+    },
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 550,
+     "onset_row": 546,
+     "detector_first_alarm_row": 546,
+     "failing_min_before_onset": -1.3000000000000114,
+     "failing_min_before_end": 19.716667,
+     "health_mae_before_onset": 0.09209142621835675,
+     "health_mae_after_onset": 11.785294978662915,
+     "p_developing": {
+      "healthy_rows": 0.00010548908911557036,
+      "onset_to_failing": 0.05540841662940163,
+      "after_failing": 0.003273084779110543,
+      "before_onset_rpm_1700_1900": null,
+      "before_onset_other_rpm": 7.701148788272971e-05
+     },
+     "warning_min_before_end": 20.400000000000006,
+     "healthy_rows_warning": 0
+    },
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 550,
+     "onset_row": 546,
+     "detector_first_alarm_row": 546,
+     "failing_min_before_onset": -1.3000000000000114,
+     "failing_min_before_end": 19.716667,
+     "health_mae_before_onset": 0.07781815562545362,
+     "health_mae_after_onset": 10.573330341577089,
+     "p_developing": {
+      "healthy_rows": 0.00010854420530488039,
+      "onset_to_failing": 0.03348202542555506,
+      "after_failing": 0.0024866427266876955,
+      "before_onset_rpm_1700_1900": null,
+      "before_onset_other_rpm": 7.181979607454652e-05
+     },
+     "warning_min_before_end": 20.400000000000006,
+     "healthy_rows_warning": 0
+    }
+   ],
+   "B04": [
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 391,
+     "onset_row": 389,
+     "detector_first_alarm_row": 389,
+     "failing_min_before_onset": -0.5500000000000114,
+     "failing_min_before_end": 209.55,
+     "health_mae_before_onset": 0.21541926012724835,
+     "health_mae_after_onset": 6.175752859938437,
+     "p_developing": {
+      "healthy_rows": 0.00014160634226222563,
+      "onset_to_failing": 0.017051273807441238,
+      "after_failing": 8.462706241879144e-06,
+      "before_onset_rpm_1700_1900": null,
+      "before_onset_other_rpm": 0.0001545280841746364
+     },
+     "warning_min_before_end": 209.55,
+     "healthy_rows_warning": 0
+    },
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 391,
+     "onset_row": 389,
+     "detector_first_alarm_row": 389,
+     "failing_min_before_onset": -0.5500000000000114,
+     "failing_min_before_end": 209.55,
+     "health_mae_before_onset": 0.08567194256877127,
+     "health_mae_after_onset": 5.2642417550740515,
+     "p_developing": {
+      "healthy_rows": 8.565129077159045e-05,
+      "onset_to_failing": 0.02019903279050258,
+      "after_failing": 3.1658105515944934e-05,
+      "before_onset_rpm_1700_1900": null,
+      "before_onset_other_rpm": 0.00010139194500510326
+     },
+     "warning_min_before_end": 209.55,
+     "healthy_rows_warning": 0
+    },
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 391,
+     "onset_row": 389,
+     "detector_first_alarm_row": 389,
+     "failing_min_before_onset": -0.5500000000000114,
+     "failing_min_before_end": 209.55,
+     "health_mae_before_onset": 0.16746105189497792,
+     "health_mae_after_onset": 5.5695545084159335,
+     "p_developing": {
+      "healthy_rows": 9.039919116344045e-05,
+      "onset_to_failing": 0.01319476163118979,
+      "after_failing": 1.1193983828266551e-05,
+      "before_onset_rpm_1700_1900": null,
+      "before_onset_other_rpm": 0.00012152356182905479
+     },
+     "warning_min_before_end": 209.55,
+     "healthy_rows_warning": 0
+    }
+   ],
+   "B08": [
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 1165,
+     "onset_row": 1162,
+     "detector_first_alarm_row": 561,
+     "failing_min_before_onset": -1.1499999999999773,
+     "failing_min_before_end": 214.133333,
+     "health_mae_before_onset": 0.605225622105946,
+     "health_mae_after_onset": 12.541935160412672,
+     "p_developing": {
+      "healthy_rows": 0.00024932472389822027,
+      "onset_to_failing": 0.000421193605636301,
+      "after_failing": 8.872650645498299e-05,
+      "before_onset_rpm_1700_1900": 0.00012832058479332438,
+      "before_onset_other_rpm": 0.0009090021902023516
+     },
+     "warning_min_before_end": 424.5,
+     "healthy_rows_warning": 0
+    },
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 1165,
+     "onset_row": 1162,
+     "detector_first_alarm_row": 561,
+     "failing_min_before_onset": -1.1499999999999773,
+     "failing_min_before_end": 214.133333,
+     "health_mae_before_onset": 0.37658608117160675,
+     "health_mae_after_onset": 10.615732273517951,
+     "p_developing": {
+      "healthy_rows": 0.00015356119351506774,
+      "onset_to_failing": 0.00031312050276436227,
+      "after_failing": 0.00020820166824994099,
+      "before_onset_rpm_1700_1900": 6.0325428308206856e-05,
+      "before_onset_other_rpm": 0.0006240305120920123
+     },
+     "warning_min_before_end": 424.5,
+     "healthy_rows_warning": 0
+    },
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 1165,
+     "onset_row": 1162,
+     "detector_first_alarm_row": 561,
+     "failing_min_before_onset": -1.1499999999999773,
+     "failing_min_before_end": 214.133333,
+     "health_mae_before_onset": 0.33453246147275634,
+     "health_mae_after_onset": 11.751968372160347,
+     "p_developing": {
+      "healthy_rows": 0.00014868719865346693,
+      "onset_to_failing": 0.0002878673263756237,
+      "after_failing": 0.00014850668276659786,
+      "before_onset_rpm_1700_1900": 7.73786737602857e-05,
+      "before_onset_other_rpm": 0.0006231032962080549
+     },
+     "warning_min_before_end": 424.5,
+     "healthy_rows_warning": 0
+    }
+   ],
+   "B09": [
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 172,
+     "onset_row": 171,
+     "detector_first_alarm_row": 173,
+     "failing_min_before_onset": -0.3999999999999915,
+     "failing_min_before_end": 646.5833337,
+     "health_mae_before_onset": 2.199971574814439,
+     "health_mae_after_onset": 6.203354362969562,
+     "p_developing": {
+      "healthy_rows": 0.002408839235203818,
+      "onset_to_failing": 0.012051150407168455,
+      "after_failing": 0.00020021235046441906,
+      "before_onset_rpm_1700_1900": 0.0018251915993604886,
+      "before_onset_other_rpm": 0.0037615647792689426
+     },
+     "warning_min_before_end": 646.5833337,
+     "healthy_rows_warning": 0
+    },
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 173,
+     "onset_row": 171,
+     "detector_first_alarm_row": 173,
+     "failing_min_before_onset": -0.8499999999999943,
+     "failing_min_before_end": 646.1333337,
+     "health_mae_before_onset": 2.2624611391796634,
+     "health_mae_after_onset": 17.575656642434843,
+     "p_developing": {
+      "healthy_rows": 0.0017422196099198418,
+      "onset_to_failing": 0.006084903457239772,
+      "after_failing": 0.00030970842865996674,
+      "before_onset_rpm_1700_1900": 0.0003770894884659976,
+      "before_onset_other_rpm": 0.00302340436918889
+     },
+     "warning_min_before_end": 646.1333337,
+     "healthy_rows_warning": 0
+    },
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 173,
+     "onset_row": 171,
+     "detector_first_alarm_row": 173,
+     "failing_min_before_onset": -0.8499999999999943,
+     "failing_min_before_end": 646.1333337,
+     "health_mae_before_onset": 2.6735089348418666,
+     "health_mae_after_onset": 22.25568259454168,
+     "p_developing": {
+      "healthy_rows": 0.0028967685998538806,
+      "onset_to_failing": 0.01847244499207642,
+      "after_failing": 0.000590003383789112,
+      "before_onset_rpm_1700_1900": 0.0023610071828193495,
+      "before_onset_other_rpm": 0.0051310052285905615
+     },
+     "warning_min_before_end": 646.1333337,
+     "healthy_rows_warning": 0
+    }
+   ],
+   "B11": [
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 708,
+     "onset_row": 703,
+     "detector_first_alarm_row": 703,
+     "failing_min_before_onset": -1.4333330000000046,
+     "failing_min_before_end": 338.866667,
+     "health_mae_before_onset": 0.20662990538863701,
+     "health_mae_after_onset": 11.853440035233758,
+     "p_developing": {
+      "healthy_rows": 0.000129149896972702,
+      "onset_to_failing": 0.022351133228990225,
+      "after_failing": 0.00018298300273021352,
+      "before_onset_rpm_1700_1900": 0.00012631484689943503,
+      "before_onset_other_rpm": 0.00013956351614012813
+     },
+     "warning_min_before_end": 339.71666700000003,
+     "healthy_rows_warning": 0
+    },
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 708,
+     "onset_row": 703,
+     "detector_first_alarm_row": 703,
+     "failing_min_before_onset": -1.4333330000000046,
+     "failing_min_before_end": 338.866667,
+     "health_mae_before_onset": 0.16746540930425144,
+     "health_mae_after_onset": 10.749355685812562,
+     "p_developing": {
+      "healthy_rows": 0.0001223350282480409,
+      "onset_to_failing": 0.010392638497975996,
+      "after_failing": 0.00025107057338372857,
+      "before_onset_rpm_1700_1900": 0.00012783912681309625,
+      "before_onset_other_rpm": 0.00014430247995394233
+     },
+     "warning_min_before_end": 339.71666700000003,
+     "healthy_rows_warning": 0
+    },
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 707,
+     "onset_row": 703,
+     "detector_first_alarm_row": 703,
+     "failing_min_before_onset": -1.1500000000000057,
+     "failing_min_before_end": 339.15000000000003,
+     "health_mae_before_onset": 0.2430434869293151,
+     "health_mae_after_onset": 10.456766529508064,
+     "p_developing": {
+      "healthy_rows": 0.00014423856405848813,
+      "onset_to_failing": 0.013081188873278941,
+      "after_failing": 0.00016344514572683952,
+      "before_onset_rpm_1700_1900": 0.0001649582418751938,
+      "before_onset_other_rpm": 0.00018011169631076103
+     },
+     "warning_min_before_end": 339.71666700000003,
+     "healthy_rows_warning": 0
+    }
+   ],
+   "B12": [
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 539,
+     "onset_row": 653,
+     "detector_first_alarm_row": 373,
+     "failing_min_before_onset": 22.816666999999995,
+     "failing_min_before_end": 33.41666699999999,
+     "health_mae_before_onset": 2.8985090381392173,
+     "health_mae_after_onset": 9.743391052274895,
+     "p_developing": {
+      "healthy_rows": 0.0002523144885221684,
+      "onset_to_failing": null,
+      "after_failing": 0.017936290233465883,
+      "before_onset_rpm_1700_1900": 0.003831417561647169,
+      "before_onset_other_rpm": 0.005124743259520502
+     },
+     "warning_min_before_end": 66.15000029999999,
+     "healthy_rows_warning": 0
+    },
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 541,
+     "onset_row": 653,
+     "detector_first_alarm_row": 373,
+     "failing_min_before_onset": 22.38333399999999,
+     "failing_min_before_end": 32.983333999999985,
+     "health_mae_before_onset": 2.328106032640868,
+     "health_mae_after_onset": 8.9541247416493,
+     "p_developing": {
+      "healthy_rows": 0.000195076720434524,
+      "onset_to_failing": null,
+      "after_failing": 0.013933438062694838,
+      "before_onset_rpm_1700_1900": 0.0034683680743951097,
+      "before_onset_other_rpm": 0.0035709510416422974
+     },
+     "warning_min_before_end": 66.15000029999999,
+     "healthy_rows_warning": 0
+    },
+    {
+     "end_caught": true,
+     "healthy_rows_alarmed": 0,
+     "healthy_rows": 150,
+     "failing_row": 700,
+     "onset_row": 653,
+     "detector_first_alarm_row": 373,
+     "failing_min_before_onset": -9.400000000000006,
+     "failing_min_before_end": 1.1999999999999886,
+     "health_mae_before_onset": 2.1308284576833234,
+     "health_mae_after_onset": 7.223330885341045,
+     "p_developing": {
+      "healthy_rows": 0.00016563615066142397,
+      "onset_to_failing": 0.01546171248282037,
+      "after_failing": 0.020334007999457764,
+      "before_onset_rpm_1700_1900": 0.002566086642462702,
+      "before_onset_other_rpm": 0.003758210022526726
+     },
+     "warning_min_before_end": 66.15000029999999,
+     "healthy_rows_warning": 0
+    }
+   ]
+  }
+ }
+}

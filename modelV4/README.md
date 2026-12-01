@@ -34,17 +34,19 @@ every capture (our own data set, replayable later with the folder backend and `"
 
 ```
 ADXL1005 (EVAL-ADXL1005Z, 20 mV/g at 5 V, 0 g at VDD/2, ~20 kHz RC filter)
-  -> ADC: 16-bit or better, 128 kS/s or more, reference = the sensor's VDD (the output is ratiometric)
+  -> ADC: EVAL-AD7988-1-PMDZ (equipment list), 16-bit, 96 kS/s, VREF = the sensor's VDD (the output is ratiometric)
   -> captures of 1.6 s or more, one every ~18 s          (sensor.py: folder or soundcard backend)
   -> g, checks (rate, length, speed range, clipping, pace)
   -> resample to 42 kHz, 15 kHz low-pass, 7 features     (pipeline.py, as in training)
   -> baseline z-features, detector score, 13 inputs -> INT4 network -> status ladder, health %
 ```
 
-- **Sample rate**: 42, 64, 96, 128 or 192 kHz. Use **128 kHz or more**: the ADXL1005 resonates at about 42 kHz,
-  which at 42 kHz sampling aliases into the model's bands and at 128 kHz is sampled cleanly and filtered off in
+- **Sample rate**: 42, 64, 96, 128 or 192 kHz. Use **96 kHz** with the AD7988-1 (its limit is 100 kSPS; 128 kHz or
+  more needs a faster ADC): the ADXL1005 resonates at about 42 kHz, which at 42 kHz sampling aliases into the model's
+  bands and at 96 kHz or more is sampled cleanly and filtered off in
   software. 42 kHz only with a steep hardware anti-alias filter.
-- **Backends** (the ADC is not chosen yet):
+- **Backends** (the equipment list's ADC is the EVAL-AD7988-1-PMDZ; `sensor_example.json` is set for it, units
+  `counts`, volts_per_count = VREF / 65536):
   - `folder`: any DAQ program writes one file per capture (`.npy`, `.wav` or `.csv`, one channel) into a folder,
     with an optional sidecar `<name>.json` (`fs`, `rpm`, `temp_c`, `time`, `vdd`). Write each file under another
     name and rename it when complete, or set `"sidecar_required": true` and write the sidecar last.
@@ -75,3 +77,12 @@ ADXL1005 (EVAL-ADXL1005Z, 20 mV/g at 5 V, 0 g at VDD/2, ~20 kHz RC filter)
   same first Failing (row 548) as `--replay` of the original recordings. The `--save-raw` copies replay identically.
 - Not checked: a real ADC, sound card, serial tachometer or the ADXL1005 itself (none here yet). This model has never
   seen this sensor or our motor: after commissioning, healthy running must stay Normal before an alarm is trusted.
+
+## Measurement chain simulation (`chainsim/`, 30 Nov 2026)
+
+The equipment list's chain (EVAL-ADXL1005Z into the EVAL-AD7988-1-PMDZ 16-bit Pmod ADC, then the ZCU104's ARM)
+simulated on the development data, with modelV3 FP32 and INT4 scored on it. No change against the original data,
+so no retrain. Run the AD7988-1 at 96 kSPS (not 42: the eval board's RC is the only anti-alias filter), and match
+the sensor's supply to the Pmod's VREF (5 V with 5 V; 3.3 V if VREF is 2.5 V). Mount the axis radially and
+horizontally on the bearing housing; the startup baseline needs 100 healthy measurements. The C feature spec for
+the ZCU104's ARM, its constants and test vectors are there too. See `chainsim/README.md`.
