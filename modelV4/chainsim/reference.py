@@ -214,7 +214,7 @@ def check(n_caps=3):
             for k, v in {"resample": np.abs(r1 - x1).max(), "to_42k": np.abs(ref - pip).max(), "features_rel": rel}.items():
                 worst[k] = max(worst.get(k, 0), float(v))
     # baseline, z, inputs on a bearing's table (the pipeline's own features)
-    t = ab.prepare(pd.read_csv(c.REPO / "modelV3/data/paderborn_B03.csv", parse_dates=["timestamp"]))
+    t = ab.prepare(pd.read_csv(c.V3 / "data/paderborn_B03.csv", parse_dates=["timestamp"]))
     Fm = np.column_stack([np.log(t[f"accA_{k}"]) if lg else t[f"accA_{k}"] for k, lg in c.FEATURES])
     base = fit_baseline(Fm[:c.REF_N], t.speed_rpm.to_numpy()[:c.REF_N])
     mb = F.baseline(t.iloc[:c.REF_N], np.array(c.SIGMA_FLOOR))
@@ -223,7 +223,7 @@ def check(n_caps=3):
     X = np.array([inputs(Z[max(0, i - 3):i + 1], s[i], t.speed_rpm.iloc[i]) for i in range(len(Z))])
     X2 = F.network_inputs(Z2, s2, t.speed_rpm, F.history(Z2), np.full(len(Z2), c.HIST))
     import int4 as I
-    q = json.loads((c.REPO / "modelV3/export/20261118-230616_A_int4_int4/seed0/quant4.json").read_text())
+    q = json.loads((c.V3 / "export/20261118-230616_A_int4_int4/seed0/quant4.json").read_text())
     m = {"mu": np.array(q["mu"]), "sd": np.array(q["sd"]), "s_a": np.array(q["s_a"]), "hmax": q["hmax"], "hshift": q["hshift"],
          "layers": [{k: np.array(L[k]) for k in ("W", "s_w", "b", "corr")} for L in q["layers"]]}
     a0, _, out = I.forward_int(X2, m)

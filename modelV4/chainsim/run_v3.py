@@ -24,7 +24,7 @@ import int4 as I
 import net as N
 import pipeline as F
 
-V3 = c.REPO / "modelV3"
+V3 = c.V3
 RUNS = {"FP32": V3 / "runs/20261118-230326_A_fp32", "INT4": V3 / "runs/20261118-230616_A_int4"}
 RES = HERE / "results"
 

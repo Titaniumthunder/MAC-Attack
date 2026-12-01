@@ -18,7 +18,7 @@ from export import build
 def test_model_folder_unchanged():
     """git sees no change or new file in model/ (tracked or untracked), and importing it left no __pycache__ there."""
     for args in (("status", "--porcelain"), ("diff", "HEAD")):
-        r = subprocess.run(["git", *args, "--", "model"], cwd=c.REPO, capture_output=True, text=True)
+        r = subprocess.run(["git", *args, "--", str(c.MODEL.relative_to(c.REPO))], cwd=c.REPO, capture_output=True, text=True)
         assert r.returncode == 0 and r.stdout == ""
     assert not list(c.MODEL.glob("__pycache__"))
     with pytest.raises(RuntimeError):
