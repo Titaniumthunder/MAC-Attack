@@ -2,8 +2,8 @@
 then prints the status level and health % for every measurement and keeps modelV4/live_status.html up to date
 (open it in a browser; it refreshes itself).
 
-  python modelV4/live.py --model modelV3/export/20261118-230616_A_int4_int4/seed0 --sensor modelV4/sensor.json
-  python modelV4/live.py --model modelV3/export/20261118-230616_A_int4_int4/seed0 --replay modelV4/rawdata/paderborn/B08
+  python modelV4/live.py --model modelV4/v3/export/20261118-230616_A_int4_int4/seed0 --sensor modelV4/sensor.json
+  python modelV4/live.py --model modelV4/v3/export/20261118-230616_A_int4_int4/seed0 --replay modelV4/rawdata/paderborn/B08
 
 --sensor: the real accelerometer (sensor.py, configured by a JSON file such as sensor_example.json). --replay: a
 recorded Paderborn bearing. --save-raw DIR keeps every capture (in g, with a sidecar) so it can be replayed later

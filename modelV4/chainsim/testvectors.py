@@ -38,7 +38,7 @@ EXP = "B03"
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--variant", default="bom96_5v", choices=list(BB.VARIANTS))
-    ap.add_argument("--model", type=Path, default=c.REPO / "modelV3/export/20261118-230616_A_int4_int4/seed0")
+    ap.add_argument("--model", type=Path, default=c.V3 / "export/20261118-230616_A_int4_int4/seed0")
     a = ap.parse_args()
     q = json.loads((a.model / "quant4.json").read_text())
     t = ab.prepare(pd.read_csv(HERE / "data" / a.variant / f"paderborn_{EXP}.csv", parse_dates=["timestamp"]))

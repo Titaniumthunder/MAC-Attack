@@ -162,15 +162,15 @@ def test_save_raw_replays_identically(tmp_path):
 
 def test_modelv3_is_read_only():
     with pytest.raises(RuntimeError):
-        c.writable(c.REPO / "modelV3" / "live_status.html")
+        c.writable(c.V3 / "live_status.html")
 
 
 def test_live_runs_the_int4_export_exactly():
     """live.load_model on modelV3's INT4 export gives the export's own reference outputs."""
     import live
-    folder = c.REPO / "modelV3/export/20261118-230616_A_int4_int4/seed0"
+    folder = c.V3 / "export/20261118-230616_A_int4_int4/seed0"
     name, hist, floor, network = live.load_model(folder)
     q = json.loads((folder / "quant4.json").read_text())
     assert hist == q["history"] and np.allclose(floor, list(json.loads(
-        (c.REPO / "modelV3/data/summary.json").read_text())["sigma_floor"].values()))
+        (c.V3 / "data/summary.json").read_text())["sigma_floor"].values()))
     assert np.abs(network(np.array(q["test_rows"]["x"])) - np.array(q["test_rows"]["outputs"])).max() < 1e-9

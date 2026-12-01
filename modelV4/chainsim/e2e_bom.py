@@ -25,7 +25,7 @@ import chain as CH
 import build_bom as BB
 import paderborn as pb                             # model/
 
-MODEL = c.REPO / "modelV3/export/20261118-230616_A_int4_int4/seed0"
+MODEL = c.V3 / "export/20261118-230616_A_int4_int4/seed0"
 
 
 def main():

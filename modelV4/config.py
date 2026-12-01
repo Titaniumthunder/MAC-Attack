@@ -6,7 +6,8 @@ sys.dont_write_bytecode = True                      # importing model/ code must
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
-MODEL = REPO / "model"
+MODEL = HERE / "base"                               # the original model/ code and results (moved here 1 Dec 2026)
+V3 = HERE / "v3"                                    # the modelV3 export, data and runs modelV4 reads (moved here 1 Dec 2026)
 sys.path.insert(0, str(MODEL))                      # model/ code is imported, never copied or edited
 
 RAW = HERE / "rawdata"                              # gitignored; every raw recording modelV4 needs (some are links)
@@ -73,7 +74,7 @@ def writable(path):
     """For outputs whose folder may not exist yet; refuses anything under model/ or modelV3/ (modelV4 reads modelV3's
     export, never changes it)."""
     path = Path(path).resolve()
-    for ro in (MODEL, REPO / "modelV3"):
+    for ro in (MODEL, V3):
         if ro in path.parents or path == ro:
             raise RuntimeError(f"refusing to write under {ro.name}/: {path}")
     path.parent.mkdir(parents=True, exist_ok=True)
