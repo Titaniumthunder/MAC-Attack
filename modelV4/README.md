@@ -3,7 +3,7 @@
 modelV4 is its own folder, a copy of modelV3's code (30 Nov 2026) plus the live sensor input. It has **no trained
 model of its own yet**: `live.py` runs modelV3's exported model, read only. `config.writable` refuses any write under
 `modelV3/` or `model/`, and the scripts that write outside the folder now use modelV4 names
-(`docs/Model/18_modelV4_bearing_status_and_health.pdf`, `tinytpu/fpga_zed/sw/modelv4_int4.h`), so nothing run from
+(`docs/Model/19_modelV4_bearing_status_and_health.pdf`, `tinytpu/fpga_zed/sw/modelv4_int4.h`), so nothing run from
 here can overwrite modelV3. `../modelV3/README.md` and `../modelV2/README.md` explain the pipeline, the network and
 the INT4 host flow; all of it applies here.
 
