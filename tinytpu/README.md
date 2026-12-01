@@ -125,6 +125,9 @@ multiplexer, then drives `ui_in` and `uio_in`, reads `uo_out`, and makes the clo
   `uio[5:4]` (ACK, OVF), so the RP2350 drives only `uio[3:0]`.
 - Both drivers run unchanged in cocotb against the RTL (`python rp2350/sim/run.py`): Version 2 all 64 modelV2
   rows exact (3,072 hidden outputs read back), Version 1 all 12 golden inputs exact (sums, logits, class).
+- Version 1 also runs modelV3 (`rp2350/main_v3.py`, `infer_v3`): 1,096 commands per inference. Checked against the
+  RTL in cocotb (`sim/test_v3_driver.py`, 29 Nov): all 64 rows exact (INT4 inputs, 3,328 PE sums, status,
+  outputs). Not yet run on hardware.
 
 ## Shuttle
 

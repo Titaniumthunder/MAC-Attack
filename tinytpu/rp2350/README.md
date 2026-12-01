@@ -8,12 +8,12 @@ before there is a chip.
 | File | Runs on | What |
 |---|---|---|
 | `tinytpu_v2.py` | board + sim | Version 2 driver: commands, BURST, POST, READ, whole-model inference, the host's own integer math |
-| `tinytpu_v1.py` | board + sim | Version 1 driver: STROBE/ACK handshake, the professor's floating-point host flow |
+| `tinytpu_v1.py` | board + sim | Version 1 driver: STROBE/ACK handshake, the professor's floating-point host flow (`infer`), and modelV3's (`infer_v3`) |
 | `tt_pins.py` | board | Pin layer for the demo board (tt-micropython-firmware) |
-| `model_v2.py`, `model_v1.py` | board + sim | The models and their reference results (generated, do not edit) |
-| `make_models.py` | PC | Writes the two model files from `../chip_v2/test/modelV2/` and `../chip/test/` |
-| `main_v2.py`, `main_v1.py` | board | Board tests: run the models on the chip, check every result, time it |
-| `sim/` | PC | cocotb: `sim_pins.py` (pin layer on the testbench), `test_v1_driver.py`, `test_v2_driver.py`, `run.py` |
+| `model_v2.py`, `model_v1.py`, `model_v3.py` | board + sim | The models and their reference results (generated, do not edit) |
+| `make_models.py` | PC | Writes the three model files from `../chip_v2/test/modelV2/`, `../chip/test/` and modelV3's INT4 export |
+| `main_v2.py`, `main_v1.py`, `main_v3.py` | board | Board tests: run the models on the chip, check every result, time it |
+| `sim/` | PC | cocotb: `sim_pins.py` (pin layer on the testbench), `test_v1_driver.py`, `test_v3_driver.py`, `test_v2_driver.py`, `run.py` |
 
 ## How it works
 
@@ -109,6 +109,23 @@ handshake works at any host speed, and also with a free-running clock instead of
   5. class = the larger logit (`faulty` / `healthy`)
 - One inference: 6 neurons, 52 commands, about 312 clocks.
 
+### Version 1 with modelV3 (the team's model)
+
+`infer_v3(tpu, M, a0)` runs modelV3's INT4 13-32-16-4 (`model_v3.py`, from
+`modelV3/export/20261118-230616_A_int4_int4/seed0`, the same export as `fpga_zed/sw/modelv3_int4.h`). It is the
+host flow of `modelV3/int4.py`, the professor's flow extended to three layers:
+
+1. `inputs_v3`: the 13 network inputs to INT4, `a = q4(((x - MU) / SD) / S_A[0])`, one MU / SD per input
+2. per layer and neuron, on the chip: `sum = Σ a·w` (CLEAR, k MACs, READ)
+3. on the RP2350: `z = sum · S_A[l] · S_W[j] + B[j]` (one weight scale per neuron); hidden layers then
+   `a = clip(rint(max(z, 0) / S_A[l+1]), 0, 7)`
+4. the last layer's 4 `z` are the outputs: status = largest of healthy / developing / faulty, health % =
+   `100 · sigmoid(z[3])`
+
+One inference: 52 neurons, 1,096 commands, about 6,580 clocks. The largest possible sum is 49 × 32 = 1,568, so
+the 16-bit accumulator cannot overflow. `model_v3.py` stores weights and INT4 inputs as bytes and the reference
+sums as 16-bit bytes (`s8`, `s16`) to keep it small enough for the board.
+
 ## On the board
 
 1. Flash the Tiny Tapeout MicroPython firmware (it comes on the demo board) and connect over USB (Thonny or
@@ -116,7 +133,10 @@ handshake works at any host speed, and also with a free-running clock instead of
 2. Copy the files to the board, for Version 2: `tinytpu_v2.py`, `tt_pins.py`, `model_v2.py`, `main_v2.py`
    (`mpremote cp tinytpu_v2.py tt_pins.py model_v2.py main_v2.py :`).
 3. In the REPL: `import main_v2`. It must end with `ALL TINY-TPU V2 BOARD TESTS PASSED`. For Version 1:
-   `tinytpu_v1.py`, `tt_pins.py`, `model_v1.py`, `main_v1.py`, then `import main_v1`.
+   `tinytpu_v1.py`, `tt_pins.py`, `model_v1.py`, `main_v1.py`, then `import main_v1`. For modelV3:
+   `tinytpu_v1.py`, `tt_pins.py`, `model_v3.py`, `main_v3.py`, then `import main_v3`; it must end with
+   `PASS  64/64 rows exact`. `model_v3.py` is about 59 KB of source; if the board runs out of memory importing
+   it, compile it on the PC first (`mpy-cross model_v3.py`) and copy `model_v3.mpy` instead.
 
 `tt_pins.TTPins` selects the design by its top module name (`tt_um_titaniumthunder_tiny_tpu_v2` /
 `tt_um_titaniumthunder_tiny_tpu`), stops the board's automatic clock, and sets which `uio` pins the RP2350 drives.
@@ -133,6 +153,11 @@ python run.py          # cocotb + Icarus; both tests must pass
 - Version 2 (`test_v2_driver.py`): all 64 modelV2 rows exact, every one of the 3,072 hidden outputs read back and
   equal to the host's math; 16 rows again without read-back (950 clocks per row) and 16 in bypass mode.
 - Version 1 (`test_v1_driver.py`): all 12 of the professor's golden inputs exact: the 6 sums, both logits, the class.
+- Version 1 with modelV3 (`test_v3_driver.py`): all 64 reference rows, the INT4 inputs, all 52 PE sums, the
+  status and the 4 outputs equal to the export. `python run.py v1` runs only the two Version 1 tests.
+  Passed against the RTL on 29 Nov (Icarus 13.0, cocotb 2.1.0): 64/64 rows exact, 6,576 clocks per inference,
+  about 2 minutes of simulation; the professor's test passed in the same run. Float32 emulation of the host math
+  (the RP2350's floats) also gives the same sums on all 64 rows and outputs within 1e-6.
 - Planted driver bugs (only 1 idle clock after POST, PSEL on the wrong pin, m0 bytes swapped, Version 1's HI on
   the wrong pin) each make the matching test fail.
 

@@ -12,7 +12,11 @@
 #   3. STROBE = 0, clock until ACK = 0                              -> ready for the next one
 # Reading: uio_in[3] (HI) picks the result byte on uo_out, no clock needed.
 # The professor's model is INT4 and the host does the rest in floating point (scale, bias, ReLU,
-# requantize, argmax), exactly as pipeline.py / fpga_zed/sw/tinytpu_test.c.
+# requantize, argmax), exactly as pipeline.py / fpga_zed/sw/tinytpu_test.c. infer() runs his 8-4-2
+# (model_v1.py); infer_v3() runs the team's modelV3 13-32-16-4 (model_v3.py) the same way, as
+# modelV3/int4.py and fpga_zed/sw/modelv3_int4_test.c.
+
+import math
 
 NOP, CLEAR, MAC, READ = 0, 1, 2, 3
 STROBE = 0x04         # uio_in[2]
@@ -117,3 +121,58 @@ def infer(tpu, M, x):
 def normalize(raw, M):
     """Raw features (rms, std, peak, crest, kurtosis, skew, low_band, high_band) -> model inputs."""
     return [(raw[i] - M.MEAN[i]) / M.STD[i] for i in range(M.N_IN)]
+
+
+# ---------------------------------------------------------------- modelV3 (model_v3.py), any number of layers
+
+def s8(b, i):
+    """signed byte i of b (model_v3.py stores INT4 weights and inputs as bytes)."""
+    v = b[i]
+    return v - 256 if v > 127 else v
+
+
+def s16(b, i):
+    """signed little-endian 16-bit value i of b (model_v3.py's reference sums)."""
+    v = b[2 * i] | (b[2 * i + 1] << 8)
+    return v - 65536 if v & 0x8000 else v
+
+
+def inputs_v3(M, x):
+    """modelV3's 13 network inputs -> the INT4 inputs: a = q4(((x - MU) / SD) / S_A[0])."""
+    return [quant4((x[i] - M.MU[i]) / M.SD[i], M.S_A[0]) for i in range(len(x))]
+
+
+def infer_v3(tpu, M, a0):
+    """modelV3's host flow (forward_from_a0 in modelV3/int4.py) with the chip doing every dot product.
+    a0: the INT4 inputs (inputs_v3). Returns (status index, health %, the 4 outputs, every PE sum layer by layer,
+    overflow seen). tpu = None runs the dot products on the host instead (reference)."""
+    a, sums, ovf = list(a0), [], 0
+    nl = len(M.LAYERS)
+    for l in range(nl):
+        k, n, relu, W, SW, B = M.LAYERS[l]
+        sa = M.S_A[l]
+        z = []
+        for j in range(n):
+            w = [s8(W, j * k + i) for i in range(k)]
+            if tpu is None:
+                s, o = 0, 0
+                for i in range(k):
+                    s += a[i] * w[i]
+            else:
+                s, o = tpu.neuron(a, w)
+            sums.append(s)
+            ovf |= o
+            z.append(s * sa * SW[j] + B[j])            # in this order, as int4.py and the C host
+        if l + 1 < nl:
+            sn = M.S_A[l + 1]
+            a = []
+            for v in z:
+                q = round((v if v > 0.0 else 0.0) / sn)     # ReLU, then rint (halves to even)
+                a.append(M.HMAX if q > M.HMAX else (0 if q < 0 else q))
+    best = 0
+    for j in (1, 2):
+        if z[j] > z[best]:
+            best = j
+    h = z[3]
+    health = 100.0 / (1.0 + math.exp(-h)) if h > -80.0 else 0.0     # -80: exp() stays in float32 range
+    return best, health, z, sums, ovf

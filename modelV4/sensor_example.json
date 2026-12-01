@@ -1,0 +1,25 @@
+{
+ "//": "Copy to sensor.json and edit. Every key is optional (sensor.py DEFAULTS). See sensor.py for what each one means.",
+ "//backend": "folder: a DAQ program writes one capture file per measurement; soundcard: a USB audio interface",
+ "backend": "folder",
+ "fs": 128000,
+ "seconds": 1.6,
+ "interval_s": 18.0,
+
+ "//units": "volts (DC-coupled ADC), counts (x volts_per_count), fullscale (sound card -1..1, x volts_per_count), g",
+ "units": "volts",
+ "volts_per_count": 1.0,
+ "vdd": 5.0,
+ "sensitivity_mv_per_g_at_5v": 20.0,
+ "ratiometric": true,
+ "offset": "vdd/2",
+
+ "folder": {"path": "captures", "poll_s": 0.5, "settle_s": 1.0, "sidecar_required": false, "stop_when_empty": false,
+            "channel": 0},
+ "soundcard": {"device": null, "channel": 0, "channels": 1},
+
+ "//rpm": "fixed {value}, sidecar {key}, serial {port, baud, scale}: required, it is a network input",
+ "rpm": {"source": "fixed", "value": 1800},
+ "//temperature": "none, fixed {value}, sidecar {key}, serial {port, baud, scale}: only the temperature rule uses it",
+ "temperature": {"source": "none"}
+}
