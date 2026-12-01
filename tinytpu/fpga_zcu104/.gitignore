@@ -1,0 +1,4 @@
+tinytpu_zcu104_project/
+build_bitstream.log
+sdk_build.log
+.Xil/
