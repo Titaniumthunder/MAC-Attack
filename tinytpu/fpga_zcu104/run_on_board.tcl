@@ -24,7 +24,7 @@
 # removed would reset the PS-PL interface while the bitstream loads) (unverified). No PMU firmware is loaded: if
 # rst -system or psu_init complains about the PMU on the first run, load the PMU firmware first, as the SDK launch does.
 
-set apps {tinytpu_test modelv3_int4_test sensor_test}
+set apps {tinytpu_test modelv3_int4_test board_link sensor_test}
 set app [lindex $argv 0]
 if {$app eq ""} { set app tinytpu_test }
 if {[lsearch -exact $apps $app] < 0} {

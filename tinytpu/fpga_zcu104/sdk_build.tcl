@@ -47,7 +47,8 @@ set shared [file join $here .. fpga_zed sw]
 set mine   [file join $here sw]
 set apps [list \
     tinytpu_test      [list $shared tinytpu_test.c model_data.h] \
-    modelv3_int4_test [list $shared modelv3_int4_test.c modelv3_int4.h] \
+    modelv3_int4_test [list $shared modelv3_int4_test.c modelv3_int4_flow.h modelv3_int4.h] \
+    board_link        [list $shared ../../board_link/board_link.c modelv3_int4_flow.h modelv3_int4.h] \
     sensor_test       [list $mine sensor_test.c adxl345.c adxl345.h hall.c hall.h]]
 
 # The BSP (standalone, psu_cortexa53_0) and an empty application, once

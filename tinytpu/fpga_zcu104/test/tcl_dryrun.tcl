@@ -9,7 +9,9 @@ file delete -force $tmp
 file mkdir [file join $tree fpga_zcu104] [file join $tree fpga_zed sw] [file join $tree chip src]
 foreach f [glob -directory $src *.tcl *.xdc] { file copy $f [file join $tree fpga_zcu104] }
 file copy [file join $src sw] [file join $tree fpga_zcu104 sw]
-foreach f {tinytpu_test.c model_data.h modelv3_int4_test.c modelv3_int4.h} {
+file mkdir [file join $tree board_link]
+file copy [file join $src .. board_link board_link.c] [file join $tree board_link]
+foreach f {tinytpu_test.c model_data.h modelv3_int4_test.c modelv3_int4_flow.h modelv3_int4.h} {
     file copy [file join $src .. fpga_zed sw $f] [file join $tree fpga_zed sw]
 }
 foreach f {tiny_tpu_axi.v} { file copy [file join $src .. fpga_zed $f] [file join $tree fpga_zed] }
@@ -243,7 +245,7 @@ check [string match "*SDK BUILD OK*" $out] "sdk_build.tcl reaches SDK BUILD OK w
 if {![string match "*SDK BUILD OK*" $out]} { puts $out }
 set fh [open [file join $here tinytpu_zcu104_project sw_build base Makefile]]; set mk [read $fh]; close $fh
 check [expr {[string match "*-DTPU_BASE=0xA0000000u*" $mk] && [string match "*-DADXL_SPI_DEVICE_ID=XPAR_ADXL_SPI_DEVICE_ID*" $mk] && [string match "*-DHALL_TIMER_HZ=100000000u*" $mk] && [string match "*-lc,-lm*" $mk] && [string match "*-ffp-contract=off*" $mk]}] "the Makefile gets the board's TPU_BASE, timer address and clock, the SPI device-ID macro, -lm and -ffp-contract=off"
-foreach app {tinytpu_test modelv3_int4_test sensor_test} {
+foreach app {tinytpu_test modelv3_int4_test board_link sensor_test} {
     check [file exists [file join $here tinytpu_zcu104_project sw_build $app $app.elf]] "$app.elf produced"
 }
 foreach f {sensor_test.c adxl345.c hall.c adxl345.h hall.h} { if {![file exists [file join $here tinytpu_zcu104_project sw_build sensor_test $f]]} { check 0 "sensor_test gets $f" } }

@@ -16,7 +16,7 @@
 # The same steps the SDK's Run As > Launch on Hardware does with "Reset entire system", "Program FPGA",
 # "Run ps7_init" and "Run ps7_post_config" ticked.
 
-set apps {tinytpu_model_test tinytpu_test modelv2_int4_test modelv3_int4_test}
+set apps {tinytpu_model_test tinytpu_test modelv2_int4_test modelv3_int4_test board_link}
 set app [lindex $argv 0]
 if {$app eq ""} { set app tinytpu_model_test }
 if {[lsearch -exact $apps $app] < 0} {
