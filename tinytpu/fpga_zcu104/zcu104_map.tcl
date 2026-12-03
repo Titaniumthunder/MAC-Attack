@@ -7,3 +7,4 @@ set TMR_BASE   0xA0020000
 set ADC_BASE   0xA0100000
 set AXI_RANGE  0x00010000   ;# 64 KB
 set ADC_RANGE  0x00100000   ;# 1 MB: the capture block's registers and its 300 KB window
+set BOARD_LINK_BAUD 921600       ;# board_link's UART rate: a 300 KB window takes 3.3 s (FT4232HL bridge)

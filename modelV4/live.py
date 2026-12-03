@@ -31,6 +31,7 @@ import prep
 import sensor
 import anomaly_baseline as ab                      # model/
 import paderborn as pb                             # model/
+import sys; sys.path.insert(0, str(c.REPO / "tinytpu" / "board_link" / "pc")); import board_link
 
 LEVELS = ["Normal", "Anomaly", "Warning", "Failing"]
 
@@ -107,6 +108,7 @@ def main():
     source = ReplaySource(a.replay) if a.replay else sensor.SensorSource(sensor.load_config(a.sensor))
     print(f"model {name}; source {a.replay or a.sensor}")
     rows, cal, hot, d = [], None, False, None
+    board = board_link.from_env()
     for k, meas in enumerate(source.read()):
         if a.save_raw:
             sensor.save_raw(c.writable(a.save_raw / "x").parent, k, meas)
@@ -126,6 +128,7 @@ def main():
         d = d.iloc[cal[0]:].reset_index(drop=True)
         s, Z = ab.score(d, cal[1])
         out = network(F.network_inputs(Z, s, d.speed_rpm, F.history(Z), np.full(len(d), hist)))
+        board_link.compare(board, F.network_inputs(Z, s, d.speed_rpm, F.history(Z), np.full(len(d), hist))[-1], out[-1])
         level, shown = F.status(s, cal[1]["tau"], out[:, :3].argmax(1), out[:, 3])
         hot = bool(F.temperature_warning(d.timestamp, d.T1_C)[-1])
         if len(d) % 20 == 0:

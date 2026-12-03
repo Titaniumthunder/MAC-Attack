@@ -252,6 +252,10 @@ check [expr {[string match "*-DTPU_BASE=0xA0000000u*" $mk] && [string match "*-D
 foreach app {tinytpu_test modelv3_int4_test board_link sensor_test} {
     check [file exists [file join $here tinytpu_zcu104_project sw_build $app $app.elf]] "$app.elf produced"
 }
+proc app_mk {proj app} { set fh [open [file join $proj sw_build $app Makefile]]; set t [read $fh]; close $fh; return $t }
+set p104 [file join $here tinytpu_zcu104_project]
+check [expr {[string match "*-DBOARD_LINK_BAUD=921600*" [app_mk $p104 board_link]] && ![string match "*BAUD*" [app_mk $p104 sensor_test]]}] "only board_link is built for 921600 baud"
+foreach f {board_link.c sensor_io.h hall.c} { check [file exists [file join $p104 sw_build board_link $f]] "board_link gets $f" }
 foreach f {sensor_test.c sensor_io.h hall.c hall.h} { check [file exists [file join $here tinytpu_zcu104_project sw_build sensor_test $f]] "sensor_test gets $f" }
 
 # --- run_on_board.tcl
@@ -324,6 +328,8 @@ check [expr {[string match "*SDK BUILD OK*" $out] && [string match "*-DADC_BASE=
 foreach app {tinytpu_test modelv3_int4_test board_link sensor_test} {
     check [file exists [file join $zed tinytpu_zed_sensor_project sw_build $app $app.elf]] "sensor $app.elf"
 }
+check [string match "*-DBOARD_LINK_BAUD=230400*" [app_mk [file join $zed tinytpu_zed_sensor_project] board_link]] "ZedBoard sensor board_link is built for 230400 baud"
+check [expr {![string match "*BAUD*" [app_mk [file join $zed tinytpu_zed_project] board_link]]}] "the PE-only board_link keeps 115200" 
 
 file delete -force $tmp
 puts [expr {$fails ? "\nTCL DRY RUN FAILED: $fails check(s)" : "\nALL TCL DRY-RUN CHECKS PASSED"}]

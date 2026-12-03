@@ -48,7 +48,7 @@ set shared [file join $here .. fpga_zed sw]
 set apps [list \
     tinytpu_test      [list $shared tinytpu_test.c model_data.h] \
     modelv3_int4_test [list $shared modelv3_int4_test.c modelv3_int4_flow.h modelv3_int4.h] \
-    board_link        [list $shared ../../board_link/board_link.c modelv3_int4_flow.h modelv3_int4.h] \
+    board_link        [list $shared ../../board_link/board_link.c modelv3_int4_flow.h modelv3_int4.h sensor_io.h hall.c hall.h] \
     sensor_test       [list $shared sensor_test.c sensor_io.h hall.c hall.h]]
 
 # The BSP (standalone, psu_cortexa53_0) and an empty application, once
@@ -86,6 +86,11 @@ dict for {app spec} $apps {
     file mkdir $d
     foreach f {Makefile lscript.ld Xilinx.spec empty_application_bsp} { file copy -force [file join $base $f] $d }
     foreach f [lrange $spec 1 end] { file copy -force [file join [lindex $spec 0] $f] $d }
+    if {$app eq "board_link"} {
+        # a window is 300 KB: board_link talks faster than the other programs' 115200
+        set f [open [file join $d Makefile] r]; set text [read $f]; close $f
+        set f [open [file join $d Makefile] w]; puts -nonewline $f [string map [list "CFLAGS := " "CFLAGS := -DBOARD_LINK_BAUD=$BOARD_LINK_BAUD "] $text]; close $f
+    }
     puts "Building $app ..."
     if {[catch {exec make -C $d 2>@1} msg]} { puts $msg }
     set elf [file join $d executable.elf]

@@ -1,0 +1,21 @@
+{
+ "//": "The sensor behind a board (ZedBoard or ZCU104 sensor build, tinytpu/board_link). Copy to sensor.json and set the port.",
+ "backend": "board",
+ "//port": "the board's serial port (COM5, /dev/ttyUSB1); null = $BOARD_PORT. baud null = try 115200, 921600, 230400",
+ "board": {"port": null, "baud": null},
+ "fs": 96000,
+ "seconds": 1.6,
+ "interval_s": 18.0,
+
+ "//units": "AD7988-1 codes: volts_per_count = VREF / 65536 (VREF 5 V assumed: measure it)",
+ "units": "counts",
+ "volts_per_count": 7.62939453125e-05,
+ "vdd": 5.0,
+ "sensitivity_mv_per_g_at_5v": 20.0,
+ "ratiometric": true,
+ "offset": "vdd/2",
+
+ "//rpm": "sidecar: the speed the board measured from the Hall sensor with each window. Or {source: fixed, value: ...}",
+ "rpm": {"source": "sidecar"},
+ "temperature": {"source": "none"}
+}

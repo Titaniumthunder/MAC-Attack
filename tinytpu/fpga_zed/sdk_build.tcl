@@ -52,15 +52,20 @@ set apps {
     board_link         {../../board_link/board_link.c modelv3_int4_flow.h modelv3_int4.h}
 }
 set defs ""
+set app_defs {}
 if {$sensor} {
     set apps {
         tinytpu_test       {tinytpu_test.c model_data.h}
         modelv3_int4_test  {modelv3_int4_test.c modelv3_int4_flow.h modelv3_int4.h}
-        board_link         {../../board_link/board_link.c modelv3_int4_flow.h modelv3_int4.h}
+        board_link         {../../board_link/board_link.c modelv3_int4_flow.h modelv3_int4.h sensor_io.h hall.c hall.h}
         sensor_test        {sensor_test.c sensor_io.h hall.c hall.h}
     }
+    # board_link's baud rate. The ZedBoard's USB-UART bridge (Cypress CY7C64225) is reported to stop at 230400; if the
+    # PC cannot talk to it there, use 115200 (a window then takes 27 s, longer than the 18 s between measurements)
+    set BAUD 230400
     # the addresses of create_tinytpu_zed_sensor_project.tcl; FCLK_CLK0 is 100 MHz
     set defs "-DTPU_BASE=0x43C00000u -DADC_BASE=0x43D00000u -DHALL_TIMER_BASE=0x43C10000u -DHALL_TIMER_HZ=100000000u"
+    set app_defs [list board_link "-DBOARD_LINK_BAUD=$BAUD"]
 }
 
 # The BSP (standalone, ps7_cortexa9_0) and an empty application, once
@@ -80,12 +85,19 @@ if {[catch {exec make -C $base empty_application_bsp/ps7_cortexa9_0/lib/libxil.a
     exit 1
 }
 
+# flags for one program only, in front of the ones every program gets
+proc add_defs {mk flags} {
+    set f [open $mk r]; set text [read $f]; close $f
+    set f [open $mk w]; puts -nonewline $f [string map [list "CFLAGS := " "CFLAGS := $flags "] $text]; close $f
+}
+
 set missing 0
 dict for {app files} $apps {
     set d [file join $out $app]
     file mkdir $d
     foreach f {Makefile lscript.ld Xilinx.spec empty_application_bsp} { file copy -force [file join $base $f] $d }
     foreach f $files { file copy -force [file join $here sw $f] $d }
+    if {[dict exists $app_defs $app]} { add_defs [file join $d Makefile] [dict get $app_defs $app] }
     puts "Building $app ..."
     if {[catch {exec make -C $d 2>@1} msg]} { puts $msg }
     set elf [file join $d executable.elf]

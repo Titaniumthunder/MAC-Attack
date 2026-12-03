@@ -1,19 +1,26 @@
-"""PC side of the board link (../board_link.c): sends one measurement's 13 model inputs, gets the board's result.
+"""PC side of the board link (../board_link.c): sends one measurement's 13 model inputs and gets the board's result;
+from a sensor build it also gets windows of the ADC.
 
   python board_link.py --port COM5 --golden        replay every MV4_X row and compare with Python's expected results
+  python board_link.py --port COM5 --window        capture one window, check its CRC, print what it took
   python board_link.py --port /dev/ttyUSB1         only connect (READY / PING)
 
 From live.py (see ../README.md): board = from_env()  and, per measurement, compare(board, inputs_row, outputs_row).
 Needs pyserial. BoardLink never hangs: every wait has a deadline, and a request is retried once.
 """
-import argparse, math, os, re, statistics, sys, time
+import argparse, array, math, os, re, statistics, sys, time, zlib
 from pathlib import Path
 
-import serial
+try:
+    import serial                                   # pyserial; only a BoardLink needs it, so live.py imports this without
+except ImportError:
+    serial = None
 
 HEADER = Path(__file__).resolve().parents[2] / "fpga_zed" / "sw" / "modelv3_int4.h"
 STATUS = ("healthy", "developing", "faulty")
 N_IN, TOL = 13, 1e-9
+BAUDS = (115200, 921600, 230400)                    # the PE-only build, the ZCU104 sensor build, the ZedBoard sensor build
+N_WINDOW, FS_WINDOW = 153600, 96000
 
 
 class BoardError(Exception):
@@ -21,13 +28,36 @@ class BoardError(Exception):
 
 
 class BoardLink:
-    def __init__(self, port, timeout=2.0, connect_timeout=10.0):
+    """baud: None tries BAUDS in turn (the programs are built for different ones)."""
+
+    def __init__(self, port, timeout=2.0, connect_timeout=10.0, baud=None):
+        if serial is None:
+            raise BoardError("pyserial is not installed in this Python")
         self.timeout, self.seq, self.buf = timeout, 0, b""
+        bauds = (int(baud),) if baud else BAUDS
         try:
-            self.ser = serial.Serial(port, 115200, timeout=0.05, write_timeout=timeout)    # 8N1 is the default
+            self.ser = serial.Serial(port, bauds[0], timeout=0.05, write_timeout=timeout)    # 8N1 is the default
         except (serial.SerialException, OSError, ValueError) as e:
             raise BoardError(f"cannot open {port}: {e}") from e
-        self.pe = self._connect(connect_timeout)
+        deadline = time.monotonic() + connect_timeout
+        while True:
+            for rate in bauds:
+                try:
+                    if self.ser.baudrate != rate:
+                        self.ser.baudrate = rate
+                        self.ser.reset_input_buffer()
+                    left = deadline - time.monotonic()
+                    self.pe = self._connect(left if len(bauds) == 1 else min(1.2, left))
+                    self.baud = rate
+                    return
+                except BoardError:
+                    pass
+                except (serial.SerialException, OSError, ValueError):
+                    pass                            # this port cannot run at this rate
+                if time.monotonic() >= deadline:
+                    self.ser.close()
+                    raise BoardError(f"no board_link answered in {connect_timeout:g} s at {', '.join(map(str, bauds))} baud "
+                                     "(program running? right port?)")
 
     def close(self):
         self.ser.close()
@@ -64,7 +94,7 @@ class BoardLink:
                     return "pe=1" in line
                 if line == "PONG":
                     return None
-        raise BoardError(f"no board_link answered in {limit:g} s (program running? right port? 115200 8N1?)")
+        raise BoardError(f"no board_link answered in {limit:g} s")
 
     def run(self, inputs):
         """inputs: the 13 values of one measurement -> {seq, status, health, out, us_arm, us_pe}."""
@@ -77,6 +107,67 @@ class BoardLink:
             return self._attempts(request)
         except BoardError as e:
             raise BoardError(f"request {self.seq} failed: {e}") from e
+
+    def _bytes(self, n, deadline):
+        """Exactly n bytes, or a BoardError at the deadline."""
+        parts, have = [self.buf[:n]], len(self.buf[:n])
+        self.buf = self.buf[n:]
+        while have < n:
+            if time.monotonic() >= deadline:
+                raise BoardError(f"only {have} of {n} bytes arrived")
+            try:
+                chunk = self.ser.read(max(1, min(n - have, self.ser.in_waiting)))
+            except (serial.SerialException, OSError) as e:
+                raise BoardError(f"serial port lost: {e}") from e
+            parts.append(chunk)
+            have += len(chunk)
+        return b"".join(parts)
+
+    def _drain(self, limit):
+        """Discards what the board is still sending (a failed window), until the line is quiet."""
+        self.buf, end, quiet = b"", time.monotonic() + limit, time.monotonic() + 0.3
+        while time.monotonic() < min(end, quiet):
+            try:
+                if self.ser.read(max(1, self.ser.in_waiting)):
+                    quiet = time.monotonic() + 0.3
+            except (serial.SerialException, OSError) as e:
+                raise BoardError(f"serial port lost: {e}") from e
+
+    def window(self):
+        """One 1.6 s window from a sensor build -> {seq, fs, rpm, codes (array of uint16), seconds, transfer_s}."""
+        send_s = (2 * N_WINDOW + 4) * 10 / self.baud            # 8N1: 10 bits per byte
+        why = ""
+        for _ in range(2):
+            self.seq += 1
+            start = time.monotonic()
+            self._write(f"W {self.seq}\n")
+            deadline = start + 5.0 + self.timeout               # the capture itself takes 1.6 s
+            why = "no answer"
+            while (line := self._line(deadline)) is not None:
+                f = line.split()
+                if len(f) >= 2 and f[0] == "E" and f[1] in (str(self.seq), "-"):
+                    raise BoardError(f"window {self.seq}: board says: " + " ".join(f[2:]))   # a retry would not help
+                if len(f) == 5 and f[0] == "W" and f[1] == str(self.seq) and all(t.isdigit() for t in f[2:]):
+                    n, fs, rpm = int(f[2]), int(f[3]), int(f[4])
+                    if n != N_WINDOW:
+                        why = f"the board announces {n} samples"
+                        break
+                    t0 = time.monotonic()
+                    try:
+                        data = self._bytes(2 * n + 4, t0 + 2.0 + 1.5 * send_s)
+                    except BoardError as e:
+                        why = str(e)
+                        break
+                    if zlib.crc32(data[:-4], zlib.crc32(line.encode("ascii"))) != int.from_bytes(data[-4:], "little"):
+                        why = "CRC mismatch"
+                        break
+                    codes = array.array("H", data[:-4])
+                    if sys.byteorder == "big":
+                        codes.byteswap()
+                    return {"seq": self.seq, "fs": fs, "rpm": rpm, "codes": codes,
+                            "seconds": time.monotonic() - start, "transfer_s": time.monotonic() - t0}
+            self._drain(2.0 + send_s)
+        raise BoardError(f"window {self.seq} failed, also after one retry: {why}")
 
     def _attempts(self, request):
         why = ""
@@ -126,10 +217,22 @@ def differences(reply, out):
 
 # ---------- the hook for live.py ----------
 
+_links = {}                                         # a serial port has one owner: the sensor backend and the hook share it
+
+
+def open_link(port=None, baud=None):
+    """The one BoardLink on this port (default $BOARD_PORT, $BOARD_BAUD)."""
+    port = port or os.environ.get("BOARD_PORT")
+    if not port:
+        raise BoardError("no port: set BOARD_PORT, or board.port in the sensor configuration")
+    if port not in _links:
+        _links[port] = BoardLink(port, baud=baud or os.environ.get("BOARD_BAUD"))
+    return _links[port]
+
+
 def from_env():
-    """A BoardLink on $BOARD_PORT, or None when it is not set (live.py then runs as before)."""
-    port = os.environ.get("BOARD_PORT")
-    return BoardLink(port) if port else None
+    """The BoardLink on $BOARD_PORT, or None when it is not set (live.py then runs as before)."""
+    return open_link() if os.environ.get("BOARD_PORT") else None
 
 
 def compare(board, inputs, outputs):
@@ -186,12 +289,23 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--port", required=True, help="serial port: COM5, /dev/ttyUSB1, ...")
     ap.add_argument("--golden", action="store_true", help="replay every MV4_X row and compare")
+    ap.add_argument("--window", action="store_true", help="capture one window (sensor builds)")
+    ap.add_argument("--save", type=Path, help="with --window: write the codes here (uint16 little-endian)")
+    ap.add_argument("--baud", type=int, help="only this rate (default: try " + ", ".join(map(str, BAUDS)) + ")")
     ap.add_argument("--timeout", type=float, default=2.0, help="seconds to wait for one answer")
     a = ap.parse_args()
     try:
-        board = BoardLink(a.port, timeout=a.timeout)
-        print(f"connected on {a.port}" + ("" if board.pe is None else f", pe={int(board.pe)}"))
+        board = BoardLink(a.port, timeout=a.timeout, baud=a.baud)
+        print(f"connected on {a.port} at {board.baud} baud" + ("" if board.pe is None else f", pe={int(board.pe)}"))
         ok = run_golden(board) if a.golden else True
+        if a.window:
+            w = board.window()
+            c = w["codes"]
+            print(f"window: {len(c)} samples at {w['fs']} S/s, rpm {w['rpm']}, CRC ok; codes {min(c)}..{max(c)}, "
+                  f"mean {sum(c) / len(c):.0f}; {w['seconds']:.2f} s in all, {w['transfer_s']:.2f} s of it the transfer "
+                  f"({2 * len(c) / max(w['transfer_s'], 1e-9) / 1000:.0f} kB/s)")
+            if a.save:
+                a.save.write_bytes(c.tobytes())
         board.close()
     except BoardError as e:
         print(f"FAILED: {e}")
