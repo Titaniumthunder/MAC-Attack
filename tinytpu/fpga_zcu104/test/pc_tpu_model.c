@@ -3,6 +3,7 @@
  * CMD / RESULT / STATUS / ID). The PE answers only at PC_TPU_BASE: a program built with another TPU_BASE finds nothing there,
  * which is how the test shows the -DTPU_BASE override really reaches the program.
  * This is NOT the RTL (the xsim co-simulation is); it checks the C programs and the address, not the Verilog. */
+#define _POSIX_C_SOURCE 199309L                   /* clock_gettime under -std=c99 on Linux (macOS shows it anyway) */
 #include <stdint.h>
 #include <stdio.h>
 #include <time.h>

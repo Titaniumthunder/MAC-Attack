@@ -1,0 +1,55 @@
+﻿ZCU104 board run, 2 Dec 2026 (PS UART0, COM4, 115200 8N1). Bitstream: build_bitstream.tcl, WNS +4.202 ns, WHS +0.027 ns, 70 RAMB36.
+Programs: sdk_build.tcl; run: xsct run_on_board.tcl tinytpu_test, then modelv3_int4_test.
+
+
+==================================================================
+ Tiny-TPU: one INT4 processing element on the ZedBoard (model 8-4-2)
+==================================================================
+PASS  ID register                                  0x54505534 "TPU4"
+PASS  golden command stream                        72/72 READs exact, 624 commands
+      input  0: healthy  logits -2.763876 +3.942041
+      input  1: healthy  logits -2.763876 +3.942041
+      input  2: healthy  logits -2.210015 +3.166636
+      input  3: healthy  logits -2.210015 +3.166636
+      input  4: healthy  logits -2.763876 +3.942041
+      input  5: healthy  logits -2.763876 +3.942041
+      input  6: healthy  logits -2.763876 +3.942041
+      input  7: healthy  logits -2.763876 +3.942041
+      input  8: healthy  logits -2.763876 +3.942041
+      input  9: healthy  logits -2.763876 +3.942041
+      input 10: healthy  logits -2.763876 +3.942041
+      input 11: healthy  logits -2.763876 +3.942041
+PASS  host flow = Python reference                 12/12 classes, 12/12 logits, operand mismatches 0
+PASS  all INT4 products                            256/256
+PASS  16-bit overflow flag                         668 x 49 = 32732 (ovf 0), +49 -> ovf 1, CLEAR -> 0 (ovf 0)
+
+ Time per inference: with the PE 6840 ns, ARM alone 810 ns
+ (each PE command is one AXI write; the PE path is 52 writes and 12 reads per inference)
+
+==================================================================
+ ALL TINY-TPU TESTS PASSED (5/5)
+==================================================================
+
+==================================================================
+ modelV3 INT4 13-32-16-4 on Tiny-TPU Version 1 (one INT4 PE)
+==================================================================
+PASS  ID register                                  0x54505534 "TPU4"
+      row  0: healthy    health  99.9 %
+      row  1: healthy    health  99.9 %
+      row  2: healthy    health  99.3 %
+      row  3: healthy    health  99.3 %
+      row  4: healthy    health  99.3 %
+      row  5: healthy    health  99.2 %
+      row  6: faulty     health   9.9 %
+      row  7: faulty     health   9.9 %
+      ... status over all 64 rows: 31 healthy, 0 developing, 33 faulty
+PASS  host flow on the PE = Python, exactly        64/64 rows; inputs 64, sums 3328/3328, outputs 64
+PASS  no 16-bit overflow                           flag stayed 0
+PASS  ARM alone = PE                               64/64 rows
+
+ Time per inference: with the PE 90 us, ARM alone 10 us (1096 PE commands per inference)
+
+==================================================================
+ ALL MODELV3 INT4 TESTS PASSED (4/4)
+==================================================================
+

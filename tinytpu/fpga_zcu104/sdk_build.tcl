@@ -84,7 +84,10 @@ set missing 0
 dict for {app spec} $apps {
     set d [file join $out $app]
     file mkdir $d
-    foreach f {Makefile lscript.ld Xilinx.spec empty_application_bsp} { file copy -force [file join $base $f] $d }
+    # Xilinx.spec: the A9 template has one, the A53's (2019.1) does not, and the Makefile does not use it
+    foreach f {Makefile lscript.ld Xilinx.spec empty_application_bsp} {
+        if {[file exists [file join $base $f]]} { file copy -force [file join $base $f] $d }
+    }
     foreach f [lrange $spec 1 end] { file copy -force [file join [lindex $spec 0] $f] $d }
     if {$app eq "board_link"} {
         # a window is 300 KB: board_link talks faster than the other programs' 115200

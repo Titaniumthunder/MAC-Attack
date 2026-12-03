@@ -84,10 +84,12 @@ This Mac (Apple M5 Pro, macOS 27.2.1, 2 Dec; the C row is the PC build at -O2, 5
 | PC, C | 1.63 ms | 0.17 us | - | 1.63 ms | features within 3.7e-15; INT4 inputs same; outputs same |
 | PC, Python and NumPy | 3.06 ms | 16.04 us | - | 3.31 ms | (the reference) |
 | ZedBoard (Cortex-A9) | not measured | | | | |
-| ZCU104 (Cortex-A53) | not measured | | | | |
+| ZCU104 (Cortex-A53) | 78.94 ms | 12.11 us | 89.92 us | 78.96 ms | features within 3.7e-15; INT4 inputs same; outputs same |
 
-For the slide: on this Mac the model is a negligible part of the time and the features are the work (the boards are not
-measured yet). The model with the PE is
+The ZCU104 row was measured on the board on 2 Dec (`sdk_build.tcl` Release build, -O2, 20 runs, the board's own counter;
+`--golden` on the same board: 64/64). The ZedBoard is not measured yet.
+
+For the slide: the model is a negligible part of the time and the features are the work. The model with the PE is
 expected to be slower than the ARM alone (every multiply-add is a bus write): the PE shows the arithmetic in hardware,
 not a speedup. The Python model time is NumPy's per-call overhead, not arithmetic.
 
