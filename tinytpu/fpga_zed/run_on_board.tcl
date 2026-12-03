@@ -44,15 +44,18 @@ if {$tcl_platform(platform) eq "windows"} {
 
 puts "Programming the ZedBoard and starting $app ..."
 connect
-targets -set -nocase -filter {name =~ "APU*"}
+# Only this board's cable (the one with the xc7z020): a ZCU104 on the same PC also has a target named "APU"
+set cable [dict get [lindex [targets -target-properties -filter {name =~ "xc7z020*"}] 0] jtag_cable_name]
+puts "JTAG cable: $cable"
+targets -set -nocase -filter "name =~ \"APU*\" && jtag_cable_name == \"$cable\""
 rst -system
 after 3000
-targets -set -nocase -filter {name =~ "xc7z020*"}
+targets -set -nocase -filter "name =~ \"xc7z020*\" && jtag_cable_name == \"$cable\""
 fpga -file $bit
-targets -set -nocase -filter {name =~ "APU*"}
+targets -set -nocase -filter "name =~ \"APU*\" && jtag_cable_name == \"$cable\""
 loadhw -hw $hdf -mem-ranges [list {0x40000000 0xbfffffff}]
 configparams force-mem-access 1
-targets -set -nocase -filter {name =~ "*A9*#0"}
+targets -set -nocase -filter "name =~ \"*A9*#0\" && jtag_cable_name == \"$cable\""
 source $init
 ps7_init
 ps7_post_config

@@ -278,6 +278,7 @@ proc board_run {procs {app tinytpu_test}} {
         proc after {args} {}
         proc targets {args} {
             note targets $args
+            if {[lsearch $args -target-properties] >= 0} { return [list [dict create name PSU jtag_cable_name "Fake ZCU104 cable"]] }
             if {[lsearch $args -set] >= 0} {
                 set f [lindex $args end]
                 if {[string match {*xczu7**} $f] || [string match {*A53*#0*} $f] || [string match {*PSU*} $f] || [string match {*APU**} $f] || [string match {*"PL"*} $f]} { return }

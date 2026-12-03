@@ -46,10 +46,14 @@ if {$tcl_platform(platform) eq "windows"} {
     foreach v {hdf bit init elf} { set $v [file attributes [set $v] -shortname] }
 }
 
-# The first target pattern that matches (JTAG target names differ a little between tool versions)
+# The first target pattern that matches (JTAG target names differ a little between tool versions), on this board's
+# cable only once it is known: a ZedBoard on the same PC also has a target named "APU"
+set cable ""
 proc select_target {patterns} {
+    global cable
+    set on [expr {$cable eq "" ? "" : " && jtag_cable_name == \"$cable\""}]
     foreach p $patterns {
-        if {![catch {targets -set -nocase -filter "name =~ \"$p\""}]} { return $p }
+        if {![catch {targets -set -nocase -filter "name =~ \"$p\"$on"}]} { return $p }
     }
     error "no JTAG target matches any of: $patterns (targets: [targets])"
 }
@@ -57,11 +61,14 @@ proc select_target {patterns} {
 puts "Programming the ZCU104 and starting $app ..."
 connect
 select_target {*PSU*}
+set cable [dict get [lindex [targets -target-properties -filter {name =~ "*PSU*"}] 0] jtag_cable_name]
+puts "JTAG cable: $cable"
 mask_write 0xFFCA0038 0x1C0 0x1C0      ;# as the SDK's launch scripts do: lets the PS's DAP see the A53s
 select_target {APU*}
 rst -system
 after 3000
-select_target {PL xczu7* *xczu7*}
+# "PS TAP" is the target fpga programs through; from "PL", fpga searches every cable and stops if it finds two FPGAs
+select_target {{PS TAP} PL xczu7* *xczu7*}
 fpga -file $bit
 select_target {APU*}
 loadhw -hw $hdf -mem-ranges [list {0x80000000 0xbfffffff} {0x400000000 0x5ffffffff} {0x1000000000 0x7fffffffff}]

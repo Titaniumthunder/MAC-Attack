@@ -81,13 +81,17 @@ This Mac (Apple M5 Pro, macOS 27.2.1, 2 Dec; the C row is the PC build at -O2, 5
 
 | Platform | Features (codes -> 7) | Model, ARM alone | Model with the PE | Total: features + inputs + model (no PE) | Against Python's values |
 |---|---|---|---|---|---|
-| PC, C | 1.63 ms | 0.17 us | - | 1.63 ms | features within 3.7e-15; INT4 inputs same; outputs same |
-| PC, Python and NumPy | 3.06 ms | 16.04 us | - | 3.31 ms | (the reference) |
-| ZedBoard (Cortex-A9) | not measured | | | | |
+| PC, C (Apple M5 Pro Mac) | 1.63 ms | 0.17 us | - | 1.63 ms | features within 3.7e-15; INT4 inputs same; outputs same |
+| PC, Python and NumPy (Apple M5 Pro Mac) | 3.06 ms | 16.04 us | - | 3.31 ms | (the reference) |
+| ZedBoard (Cortex-A9) | 163.29 ms | 19.58 us | 224.61 us | 163.31 ms | features within 3.7e-15; INT4 inputs same; outputs same |
 | ZCU104 (Cortex-A53) | 78.94 ms | 12.11 us | 89.92 us | 78.96 ms | features within 3.7e-15; INT4 inputs same; outputs same |
 
 The ZCU104 row was measured on the board on 2 Dec (`sdk_build.tcl` Release build, -O2, 20 runs, the board's own counter;
-`--golden` on the same board: 64/64). The ZedBoard is not measured yet.
+`--golden` on the same board: 64/64), with only the ZCU104 connected. The ZedBoard row likewise (committed PE-only
+bitstream, `sdk_build.tcl` -O2, `--golden` 64/64), from the later run with both boards on one Windows PC, benched at the
+same time; in that run the ZCU104 gave 78.93 ms / 12.11 us / 90.59 us / 78.95 ms, the same as its row. The boards' own
+test programs agree with the bench: `modelv3_int4_test` prints 224 us with the PE on the ZedBoard and 90 us on the
+ZCU104 (`../fpga_zed/board_run_2026-12-02.txt`, `../fpga_zcu104/board_run_2026-12-02.txt`).
 
 For the slide: the model is a negligible part of the time and the features are the work. The model with the PE is
 expected to be slower than the ARM alone (every multiply-add is a bus write): the PE shows the arithmetic in hardware,
@@ -146,7 +150,7 @@ tinytpu\board_link\.venv\Scripts\pip install pyserial
 1. `cd tinytpu\fpga_zed`, `vivado.bat -mode batch -source build_sensor_bitstream.tcl`, `xsct.bat sdk_build.tcl sensor`,
    `xsct.bat run_on_board.tcl board_link sensor`.
 
-**ZCU104** (never built yet: see `../fpga_zcu104/README.md` first)
+**ZCU104** (built and run on the board 2 Dec: `../fpga_zcu104/board_run_2026-12-02.txt`)
 1. `cd tinytpu\fpga_zcu104`, `vivado.bat -mode batch -source build_bitstream.tcl`, `xsct.bat sdk_build.tcl` (builds
    `board_link` too), `xsct.bat run_on_board.tcl board_link`.
 2. COM port: PS UART0 on the J164 cable, the bridge's channel B: normally the lowest-numbered COM port it adds
