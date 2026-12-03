@@ -48,7 +48,7 @@ set shared [file join $here .. fpga_zed sw]
 set apps [list \
     tinytpu_test      [list $shared tinytpu_test.c model_data.h] \
     modelv3_int4_test [list $shared modelv3_int4_test.c modelv3_int4_flow.h modelv3_int4.h] \
-    board_link        [list $shared ../../board_link/board_link.c modelv3_int4_flow.h modelv3_int4.h sensor_io.h hall.c hall.h] \
+    board_link        [list $shared ../../board_link/board_link.c ../../board_link/bench_window.h mg_features.h ../../../modelV4/chainsim/spec/feature_coeffs.h modelv3_int4_flow.h modelv3_int4.h sensor_io.h hall.c hall.h] \
     sensor_test       [list $shared sensor_test.c sensor_io.h hall.c hall.h]]
 
 # The BSP (standalone, psu_cortexa53_0) and an empty application, once

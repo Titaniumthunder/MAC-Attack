@@ -13,7 +13,8 @@ py=${PYTHON:-"$repo/.venv/bin/python"}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 # -ffp-contract=off as in the board builds: the outputs are compared with Python's doubles
-cc="cc -std=c99 -O2 -Wall -Wextra -Werror -Wno-missing-braces -ffp-contract=off -DBOARD_LINK_PC -D_DEFAULT_SOURCE -D_DARWIN_C_SOURCE -I$t/fpga_zed/sim/xsim_cosim/include -I$t/fpga_zed/sw"
+repo=$(cd "$here/../.." && pwd)
+cc="cc -std=c99 -O2 -Wall -Wextra -Werror -Wno-missing-braces -ffp-contract=off -DBOARD_LINK_PC -D_DEFAULT_SOURCE -D_DARWIN_C_SOURCE -I$t/fpga_zed/sim/xsim_cosim/include -I$t/fpga_zed/sw -I$repo/modelV4/chainsim/spec"
 model="$t/fpga_zcu104/test/pc_tpu_model.c"
 $cc -DPC_TPU_BASE=0x43C00000u "$here/board_link.c" "$model" -lm -o "$work/board_pe"
 # the PE model sits at another address: the program finds no PE and runs on the ARM alone
@@ -30,6 +31,7 @@ $cc -w -DROUNDS=1 -DPC_TPU_BASE=0x43C00000u "$t/fpga_zed/sw/modelv3_int4_test.c"
 "$work/v3test" | grep -q "ALL MODELV3 INT4 TESTS PASSED (4/4)" && echo "PASS  modelv3_int4_test (host flow now shared): 4/4"
 "$py" "$here/test/test_board_link.py" "$work"
 "$py" "$here/test/test_window.py" "$work"
+"$py" "$here/test/test_bench.py" "$work"
 feat="cc -std=c99 -D_DEFAULT_SOURCE -D_DARWIN_C_SOURCE -O2 -Wall -Wextra -Werror -Wno-missing-braces -DPC_TPU_BASE=0x43C00000u
       -I$t/fpga_zed/sim/xsim_cosim/include -I$t/fpga_zed/sw -I$repo/modelV4/chainsim/spec $here/test/features_cli.c $model -lm"
 if "$py" -c 'import numpy, pandas, scipy, sklearn, matplotlib' 2>/dev/null && command -v node >/dev/null; then

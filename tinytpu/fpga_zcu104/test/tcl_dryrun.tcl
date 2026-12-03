@@ -12,6 +12,9 @@ set zsrc [file join $src .. fpga_zed]
 foreach f [glob -directory $zsrc *.tcl *.xdc *.v] { file copy $f [file join $tree fpga_zed] }
 foreach f [glob -directory [file join $zsrc sw] *.c *.h] { file copy $f [file join $tree fpga_zed sw] }
 file copy [file join $src .. board_link board_link.c] [file join $tree board_link]
+file copy [file join $src .. board_link bench_window.h] [file join $tree board_link]
+file mkdir [file join $tmp modelV4 chainsim spec]
+file copy [file join $src .. .. modelV4 chainsim spec feature_coeffs.h] [file join $tmp modelV4 chainsim spec]
 file copy [file join $src .. chip src tiny_tpu_pe.v] [file join $tree chip src]
 set here [file join $tree fpga_zcu104]
 
@@ -255,7 +258,7 @@ foreach app {tinytpu_test modelv3_int4_test board_link sensor_test} {
 proc app_mk {proj app} { set fh [open [file join $proj sw_build $app Makefile]]; set t [read $fh]; close $fh; return $t }
 set p104 [file join $here tinytpu_zcu104_project]
 check [expr {[string match "*-DBOARD_LINK_BAUD=921600*" [app_mk $p104 board_link]] && ![string match "*BAUD*" [app_mk $p104 sensor_test]]}] "only board_link is built for 921600 baud"
-foreach f {board_link.c sensor_io.h hall.c} { check [file exists [file join $p104 sw_build board_link $f]] "board_link gets $f" }
+foreach f {board_link.c sensor_io.h hall.c bench_window.h mg_features.h feature_coeffs.h} { check [file exists [file join $p104 sw_build board_link $f]] "board_link gets $f" }
 foreach f {sensor_test.c sensor_io.h hall.c hall.h} { check [file exists [file join $here tinytpu_zcu104_project sw_build sensor_test $f]] "sensor_test gets $f" }
 
 # --- run_on_board.tcl

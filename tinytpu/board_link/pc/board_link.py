@@ -3,6 +3,7 @@ from a sensor build it also gets windows of the ADC.
 
   python board_link.py --port COM5 --golden        replay every MV4_X row and compare with Python's expected results
   python board_link.py --port COM5 --window        capture one window, check its CRC, print what it took
+  python board_link.py --port COM5 --bench 20 --name "ZCU104 (A53)"      the speed bench: one Markdown table row
   python board_link.py --port /dev/ttyUSB1         only connect (READY / PING)
 
 From live.py (see ../README.md): board = from_env()  and, per measurement, compare(board, inputs_row, outputs_row).
@@ -169,6 +170,21 @@ class BoardLink:
             self._drain(2.0 + send_s)
         raise BoardError(f"window {self.seq} failed, also after one retry: {why}")
 
+    def bench(self, n):
+        """The board's speed bench on its built-in window -> {n, us_features, us_arm, us_pe, us_total, diff, in_ok, out_ok}."""
+        self.seq += 1
+        self._write(f"B {self.seq} {n}\n")
+        deadline = time.monotonic() + 15.0 + 2.0 * n
+        while (line := self._line(deadline)) is not None:
+            f = line.split()
+            if len(f) >= 2 and f[0] == "E" and f[1] in (str(self.seq), "-"):
+                raise BoardError("bench: board says: " + " ".join(f[2:]))
+            if len(f) == 10 and f[0] == "B" and f[1] == str(self.seq):
+                v = [float(t) for t in f[3:8]]
+                return {"n": int(f[2]), "us_features": v[0], "us_arm": v[1], "us_pe": v[2], "us_total": v[3], "diff": v[4],
+                        "in_ok": f[8] == "1", "out_ok": f[9] == "1"}
+        raise BoardError(f"bench {self.seq}: no answer")
+
     def _attempts(self, request):
         why = ""
         for _ in range(2):                                                    # the request and one retry
@@ -251,6 +267,23 @@ def compare(board, inputs, outputs):
     return not bad
 
 
+# ---------- the speed bench ----------
+
+BENCH_HEADER = ("| Platform | Features (codes -> 7) | Model, ARM alone | Model with the PE | Total: features + inputs + "
+                "model (no PE) | Against Python's values |\n|---|---|---|---|---|---|")
+
+
+def duration(us):
+    return "-" if us < 0 else f"{us / 1000:.2f} ms" if us >= 1000 else f"{us:.2f} us"
+
+
+def bench_row(name, r):
+    match = (f"features within {r['diff']:.1e}; INT4 inputs {'same' if r['in_ok'] else 'DIFFER'}; "
+             f"outputs {'same' if r['out_ok'] else 'DIFFER'}")
+    return (f"| {name} | {duration(r['us_features'])} | {duration(r['us_arm'])} | {duration(r['us_pe'])} | "
+            f"{duration(r['us_total'])} | {match} |")
+
+
 # ---------- golden replay ----------
 
 def golden(header=HEADER):
@@ -291,6 +324,8 @@ def main():
     ap.add_argument("--golden", action="store_true", help="replay every MV4_X row and compare")
     ap.add_argument("--window", action="store_true", help="capture one window (sensor builds)")
     ap.add_argument("--save", type=Path, help="with --window: write the codes here (uint16 little-endian)")
+    ap.add_argument("--bench", type=int, metavar="N", help="run the board's speed bench N times (1 to 1000)")
+    ap.add_argument("--name", default="board", help="with --bench: the platform's name in the table row")
     ap.add_argument("--baud", type=int, help="only this rate (default: try " + ", ".join(map(str, BAUDS)) + ")")
     ap.add_argument("--timeout", type=float, default=2.0, help="seconds to wait for one answer")
     a = ap.parse_args()
@@ -306,6 +341,10 @@ def main():
                   f"({2 * len(c) / max(w['transfer_s'], 1e-9) / 1000:.0f} kB/s)")
             if a.save:
                 a.save.write_bytes(c.tobytes())
+        if a.bench:
+            r = board.bench(a.bench)
+            print(f"{BENCH_HEADER}\n{bench_row(a.name, r)}\n(medians of {r['n']} runs, timed by the board's own counter)")
+            ok = ok and r["in_ok"] and r["out_ok"] and r["diff"] < 1e-9
         board.close()
     except BoardError as e:
         print(f"FAILED: {e}")

@@ -55,6 +55,10 @@ uint32_t Xil_In32(uintptr_t addr)
 void XTime_GetTime(XTime *t)
 {
     struct timespec ts;
+#ifdef CLOCK_MONOTONIC_RAW                        /* macOS's CLOCK_MONOTONIC only counts whole microseconds */
+    clock_gettime(CLOCK_MONOTONIC_RAW, &ts);
+#else
     clock_gettime(CLOCK_MONOTONIC, &ts);
+#endif
     *t = ((XTime)ts.tv_sec * 1000000000ull + (XTime)ts.tv_nsec) / 10ull;     /* 100 MHz counts */
 }

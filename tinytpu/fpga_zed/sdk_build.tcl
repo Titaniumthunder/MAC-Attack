@@ -49,7 +49,7 @@ set apps {
     tinytpu_test       {tinytpu_test.c model_data.h}
     modelv2_int4_test  {modelv2_int4_test.c modelv2_int4.h}
     modelv3_int4_test  {modelv3_int4_test.c modelv3_int4_flow.h modelv3_int4.h}
-    board_link         {../../board_link/board_link.c modelv3_int4_flow.h modelv3_int4.h}
+    board_link         {../../board_link/board_link.c ../../board_link/bench_window.h mg_features.h ../../../modelV4/chainsim/spec/feature_coeffs.h modelv3_int4_flow.h modelv3_int4.h}
 }
 set defs ""
 set app_defs {}
@@ -57,7 +57,7 @@ if {$sensor} {
     set apps {
         tinytpu_test       {tinytpu_test.c model_data.h}
         modelv3_int4_test  {modelv3_int4_test.c modelv3_int4_flow.h modelv3_int4.h}
-        board_link         {../../board_link/board_link.c modelv3_int4_flow.h modelv3_int4.h sensor_io.h hall.c hall.h}
+        board_link         {../../board_link/board_link.c ../../board_link/bench_window.h mg_features.h ../../../modelV4/chainsim/spec/feature_coeffs.h modelv3_int4_flow.h modelv3_int4.h sensor_io.h hall.c hall.h}
         sensor_test        {sensor_test.c sensor_io.h hall.c hall.h}
     }
     # board_link's baud rate. The ZedBoard's USB-UART bridge (Cypress CY7C64225) is reported to stop at 230400; if the

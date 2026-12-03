@@ -12,6 +12,8 @@ sensor** (sensor builds only): a Mac or PC has no SPI, so the board captures the
 | `board_link.c` | The board program. One source for the ZedBoard, the ZCU104 and the PC build. The model flow is `../fpga_zed/sw/modelv3_int4_flow.h`; the capture is `../fpga_zed/sw/sensor_io.h` |
 | `pc/board_link.py` | PC side (pyserial): `BoardLink(port).run(inputs)` / `.window()`, `open_link()`, the `compare()` hook, `--golden`, `--window` |
 | `pc/timing.py` | Times feature extraction and the model on the PC |
+| `bench_window.h`, `pc/make_bench_window.py` | The speed bench's fixed window (generated, 940 KB) with Python's values for it |
+| `../fpga_zed/sw/mg_features.h` | The features in C (pipeline.to_42k + window_features + the 13 inputs), used by the bench |
 | `run_tests.sh`, `test/` | Every test that runs without a board |
 
 ## Protocol (8N1, lines end in `\n` or `\r\n`)
@@ -24,6 +26,8 @@ sensor** (sensor builds only): a Mac or PC has no SPI, so the board captures the
 | board | `S <seq> <status> <health%> <out0> <out1> <out2> <out3> <us_arm> <us_pe>` (`us_pe` = -1 without a PE) |
 | PC | `W <seq>` (sensor builds) |
 | board | `W <seq> <samples> <fs> <rpm>`, then 153,600 samples as raw uint16 little-endian, then 4 bytes: CRC-32 (zlib's) of the header text and the samples. About 1.6 s of capture first. `rpm` 0 = fewer than two Hall pulses |
+| PC | `B <seq> <n>` (n = 1 to 1000) |
+| board | `B <seq> <n> <us_features> <us_arm> <us_pe> <us_total> <features rel diff> <inputs ok> <outputs ok>` |
 | board | `E <seq or -> <reason>` for anything malformed, a build without the capture block, or a failed capture; it keeps running |
 
 `status` is the network's class (healthy / developing / faulty, the largest of out0..2) and `health%` is
@@ -59,6 +63,33 @@ python -u modelV4/live.py --model modelV4/v3/export/20261118-230616_A_int4_int4/
 turned into the 13 inputs on the PC, run on the PC **and** on the board, and compared (`board: same result`). One link
 owns the port. Commissioning needs 100 healthy measurements (about 30 minutes).
 
+## Speed bench (the slide): features and model on the PC, the ZedBoard and the ZCU104
+
+Every platform processes the same window (chainsim's `healthy_0`: 153,600 codes at 96 kHz, built into the program) and
+reports medians. **Features** = codes to g, `to_42k`, `window_features`. **Model** = the INT4 inference alone (13 inputs
+to 4 outputs, quantization included). **Total** = features, baseline z-scores, the 13 inputs and the model on the ARM
+without the PE. Boards are timed with `XTime`, as `modelv3_int4_test` does. The last column compares with Python's
+values stored beside the window.
+
+```
+python board_link.py --port COM5 --bench 20 --name "ZedBoard (Cortex-A9)"      # any board_link build, PE-only too
+python board_link.py --port COM6 --bench 20 --name "ZCU104 (Cortex-A53)"
+python pc/timing.py                                                            # the Python row (modelV4's packages)
+```
+
+This Mac (Apple M5 Pro, macOS 27.2.1, 2 Dec; the C row is the PC build at -O2, 500 runs; Python 200 runs):
+
+| Platform | Features (codes -> 7) | Model, ARM alone | Model with the PE | Total: features + inputs + model (no PE) | Against Python's values |
+|---|---|---|---|---|---|
+| PC, C | 1.63 ms | 0.17 us | - | 1.63 ms | features within 3.7e-15; INT4 inputs same; outputs same |
+| PC, Python and NumPy | 3.06 ms | 16.04 us | - | 3.31 ms | (the reference) |
+| ZedBoard (Cortex-A9) | not measured | | | | |
+| ZCU104 (Cortex-A53) | not measured | | | | |
+
+For the slide: the model is a negligible part of the time everywhere; the features are the work. The model with the PE is
+expected to be slower than the ARM alone (every multiply-add is a bus write): the PE shows the arithmetic in hardware,
+not a speedup. The Python model time is NumPy's per-call overhead, not arithmetic.
+
 ## Run all tests (macOS / Linux, or WSL on Windows)
 
 ```bash
@@ -81,12 +112,14 @@ py -m venv tinytpu\board_link\.venv
 tinytpu\board_link\.venv\Scripts\pip install pyserial
 ```
 
-**ZedBoard** (use the committed project: `build_bitstream.tcl` would overwrite it)
+**ZedBoard, PE-only** (use the committed project: `build_bitstream.tcl` would overwrite it; for `--golden` and `--bench`)
 1. Open `tinytpu\fpga_zed\tinytpu_zed_project\tinytpu_zed.xpr`; File > Export > Export Hardware (include bitstream,
    Local to Project); File > Launch SDK.
 2. BSP `model_v2_test_bsp` (standalone, `ps7_cortexa9_0`) as in `../fpga_zed/README.md`. File > New > Application
-   Project `board_link`, Empty Application; copy into its `src`: `board_link\board_link.c`,
-   `fpga_zed\sw\modelv3_int4_flow.h`, `fpga_zed\sw\modelv3_int4.h`. Release; add library `m`.
+   Project `board_link`, Empty Application; copy into its `src`: `board_link\board_link.c`, `board_link\bench_window.h`,
+   `fpga_zed\sw\modelv3_int4_flow.h`, `fpga_zed\sw\modelv3_int4.h`, `fpga_zed\sw\mg_features.h`,
+   `modelV4\chainsim\spec\feature_coeffs.h`. Release (-O2); add library `m` and the compiler flag `-ffp-contract=off`.
+   Without the GUI: `xsct.bat sdk_build.tcl` after `build_bitstream.tcl` (which overwrites the committed project).
 3. Board: J17 (JTAG) and J14 (UART), boot jumpers on JTAG. Run As > Run Configurations: Reset entire system, Program
    FPGA, ps7_init, ps7_post_config.
 4. COM port: the one the J14 cable adds (Device Manager > Ports).
