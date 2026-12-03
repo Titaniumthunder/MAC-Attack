@@ -73,10 +73,12 @@ hsi::open_hw_design $hdf
 set base [file join $out base]
 hsi::generate_app -hw [hsi::current_hw_design] -os standalone -proc ps7_cortexa9_0 -app empty_application \
                   -sw tinytpu_bsp -dir $base
-# Release flags, and libm (the hardware test uses rint() and fabs())
+# Release flags, and libm (the hardware test uses rint() and fabs()). -ffp-contract=off in every program: the outputs are
+# compared with Python's doubles, which a fused multiply-add would round differently. (The Cortex-A9's VFPv3 has no fused
+# instruction, so here it changes nothing; the ZCU104's A53 does fuse.)
 set mk [file join $base Makefile]
 set f [open $mk r]; set text [read $f]; close $f
-set text [string map [list "CFLAGS := " "CFLAGS := -O2 -Wall $defs " "-lxil,-lgcc,-lc," "-lxil,-lgcc,-lc,-lm,"] $text]
+set text [string map [list "CFLAGS := " "CFLAGS := -O2 -Wall -ffp-contract=off $defs " "-lxil,-lgcc,-lc," "-lxil,-lgcc,-lc,-lm,"] $text]
 set f [open $mk w]; puts -nonewline $f $text; close $f
 puts "Building the BSP ..."
 if {[catch {exec make -C $base empty_application_bsp/ps7_cortexa9_0/lib/libxil.a 2>@1} msg]} {

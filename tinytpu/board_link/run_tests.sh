@@ -29,6 +29,12 @@ $cc -UBOARD_LINK_PC -DBOARD_LINK_BAUD=921600 -fsyntax-only -I"$here/test/bsp_stu
 # the test program that now shares the host flow
 $cc -w -DROUNDS=1 -DPC_TPU_BASE=0x43C00000u "$t/fpga_zed/sw/modelv3_int4_test.c" "$model" -lm -o "$work/v3test"
 "$work/v3test" | grep -q "ALL MODELV3 INT4 TESTS PASSED (4/4)" && echo "PASS  modelv3_int4_test (host flow now shared): 4/4"
+# fused multiply-add: the same model test built with it allowed. Where the compiler fuses (ARM64), some outputs round
+# differently in the last bit; the INT4 inputs and the PE sums must not. -ffp-contract=off (above) is Python exactly.
+$cc -w -ffp-contract=fast -DROUNDS=1 -DPC_TPU_BASE=0x43C00000u "$t/fpga_zed/sw/modelv3_int4_test.c" "$model" -lm -o "$work/v3fast"
+fast=$("$work/v3fast" | grep "host flow on the PE = Python" || true)
+echo "$fast" | grep -q "inputs 64, sums 3328/3328" || { echo "FAIL  with -ffp-contract=fast the INT4 inputs or PE sums differ: $fast"; exit 1; }
+echo "PASS  -ffp-contract=fast: INT4 inputs and PE sums identical; $(echo "$fast" | sed 's/.*exactly *//' | cut -d';' -f1) with bit-equal outputs"
 "$py" "$here/test/test_board_link.py" "$work"
 "$py" "$here/test/test_window.py" "$work"
 "$py" "$here/test/test_bench.py" "$work"
@@ -36,7 +42,9 @@ feat="cc -std=c99 -D_DEFAULT_SOURCE -D_DARWIN_C_SOURCE -O2 -Wall -Wextra -Werror
       -I$t/fpga_zed/sim/xsim_cosim/include -I$t/fpga_zed/sw -I$repo/modelV4/chainsim/spec $here/test/features_cli.c $model -lm"
 if "$py" -c 'import numpy, pandas, scipy, sklearn, matplotlib' 2>/dev/null && command -v node >/dev/null; then
     $feat -ffp-contract=off -o "$work/features_off"
-    "$py" "$here/test/test_features.py" "$work/features_off"          # set RECORDINGS_DIR for the motor recordings too
+    $feat -ffp-contract=fast -o "$work/features_fast"
+    # both against Python, and against each other; set RECORDINGS_DIR for the motor recordings too
+    "$py" "$here/test/test_features.py" "$work/features_off" "$work/features_fast"
     "$py" "$here/test/test_live_board.py" "$work"
 else
     echo "SKIPPED: the C feature comparison and the live.py end-to-end test need modelV4's packages (see ../../README.md) and node"

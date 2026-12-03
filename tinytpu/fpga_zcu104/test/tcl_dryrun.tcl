@@ -321,6 +321,7 @@ lassign [sdk_run [file join $zed sdk_build.tcl]] i res
 lassign $res rc msg out
 set mk [makefile [file join $zed tinytpu_zed_project]]
 check [expr {[string match "*SDK BUILD OK*" $out] && ![string match "*ADC_BASE*" $mk] && ![string match "*TPU_BASE*" $mk]}] "PE-only ZedBoard sdk_build.tcl still builds, with no sensor addresses ([lindex [split $msg \n] 0])"
+check [string match "*-ffp-contract=off*" $mk] "ZedBoard programs are built with -ffp-contract=off"
 foreach app {tinytpu_model_test tinytpu_test modelv2_int4_test modelv3_int4_test board_link} {
     check [file exists [file join $zed tinytpu_zed_project sw_build $app $app.elf]] "PE-only $app.elf"
 }

@@ -90,6 +90,21 @@ For the slide: the model is a negligible part of the time everywhere; the featur
 expected to be slower than the ARM alone (every multiply-add is a bus write): the PE shows the arithmetic in hardware,
 not a speedup. The Python model time is NumPy's per-call overhead, not arithmetic.
 
+## Floating-point rounding (fused multiply-add)
+
+Every board program is built with `-ffp-contract=off` (both `sdk_build.tcl` scripts). Measured on this Mac (Apple M5 Pro,
+Apple clang 21, arm64, which fuses by default), 2 Dec, `fast` (162 fused instructions in the feature build) against `off`:
+
+| | `-ffp-contract=off` | `-ffp-contract=fast` |
+|---|---|---|
+| model flow (`modelv3_int4_test`, 64 rows) | 64/64 rows bit-equal to Python | 55/64: 9 rows' double outputs differ in the last bits; INT4 inputs, all 3,328 PE sums and the classes identical |
+| C features, 149 windows, against Python | within 6.5e-13 relative; outputs bit-equal | within 6.5e-13 relative; outputs within 8.9e-16 |
+| `fast` against `off`, features | | not bit-equal; largest difference 2.7e-15 relative; **INT4 inputs identical** |
+
+So a fused multiply-add changes last bits, never an INT4 input, a PE sum or a decision in these tests; it only breaks the
+exact output comparison. **The ZedBoard's Cortex-A9 cannot fuse:** its builds use `-mcpu=cortex-a9 -mfpu=vfpv3` (the
+committed SDK projects), and VFPv3 has no fused multiply-add instruction (VFMA came with VFPv4). The ZCU104's A53 can.
+
 ## Run all tests (macOS / Linux, or WSL on Windows)
 
 ```bash
