@@ -1,100 +1,109 @@
 # MAC Attack
 
-A folded, quantized systolic MAC array accelerator (a "mini TPU").
+**Machine Guardian:** a small model that tells the health of a machine bearing from its vibration, running on a tiny
+chip we designed (**Tiny-TPU**, one INT4 multiply-accumulate unit, SKY130 / Tiny Tapeout) and on FPGA boards.
 
-**Application: Machine Guardian** — machine-fault detection running on a ZedBoard. Since 27 Oct the model's task
-is healthy / faulty from motor vibration (University of Ottawa electric motor dataset, accelerometers; no microphone):
-`docs/log.md` section 2, 27 Oct, and `model/README.md`.
+```
+accelerometer + Hall RPM  ->  PC: modelV4/live.py (features -> 13 model inputs)
+                          ->  serial link (tinytpu/board_link)
+                          ->  board: ARM + Tiny-TPU on the ZedBoard / ZCU104  ->  status and health %
+```
+
+As of 2 Dec 2026 this chain is not live yet: the sensors are not hooked up, and the serial link has run only on a laptop.
 
 ## Folder map
 
-| Folder | What it is | Vivado project |
-|--------|------------|----------------|
-| `mac_attack_accel/` | **Design 1:** 250 MHz matrix multiplier (step 14), finished | `zed/mac_zed_project/mac_zed.xpr` |
-| `mac_attack_accel_MLP/` | **Design 2:** on-chip MLP (step 15c), complete by itself | `zed/mac_zed_project/mac_zed.xpr` (started as a copy of design 1's; FCLK_CLK0 asked 225 MHz, the Zynq gives 214.286 MHz; adds the AXI register slice `mac_rs`) |
-| `model/` | Machine Guardian model: code, feature tables, weights, INT8 exports (see `model/README.md`) | |
-| `docs/` | `log.md` is the one project log (all steps, both designs), plus the brief; `docs/Model/` has every model document, numbered in order (see `docs/Model/README.md`) | |
-| `Alex/` `James/` `Marco/` | Personal working areas | |
-| `archive/` | Files no longer used, kept for history (see `archive/README.md`) | |
-
-Both design folders have `rtl/`, `tb/`, `mac.py` and `zed/`; only design 1 keeps the Arty A7 files
-(`fpga/`, `vivado/`) and the OpenLane chip trial (`openlane/`):
-
 ```
 .
-├── mac_attack_accel/        Design 1 (see mac_attack_accel/README.md)
-│   ├── rtl/                 SystemVerilog RTL (PE, systolic array, mm_core, host_if, UART, chip_top)
-│   ├── tb/                  Testbenches
-│   ├── mac.py               Python golden model
-│   ├── fpga/                Arty A7 top, constraints, synth/bitstream Tcl (design 1 only)
-│   ├── zed/                 ZedBoard AXI wrapper, create_zed_project.tcl, the Vivado/SDK project (board C code in its SDK app)
-│   ├── vivado/              create_project.tcl for the Arty Vivado project (design 1 only)
-│   └── openlane/            OpenLane / SKY130 chip config and sources (design 1 only)
-├── mac_attack_accel_MLP/    Design 2 (see mac_attack_accel_MLP/README.md): rtl/, tb/, mac.py, zed/
-├── model/                   Machine Guardian model (see model/README.md)
-├── docs/                    Project log, brief, shared documents; docs/Model/ = all model documents, numbered
-├── archive/                 Files no longer used (see archive/README.md)
-├── Alex/                    Alex's working area
-├── James/                   James's working area
-└── Marco/                   Marco's working area
+├── modelV4/                 The model on a live accelerometer: live.py, the pipeline, the INT4 flow
+│   ├── base/                Earlier model work (was model/): Ottawa and Paderborn code, results, the on-chip MLP RTL (accel/)
+│   ├── v3/                  modelV3, the trained model modelV4 runs: data, runs, INT4 export
+│   ├── chainsim/            Our sensor chain (ADXL1005 + AD7988-1 ADC) simulated; FEATURE_SPEC.md for the C features
+│   └── tests/
+├── tinytpu/                 The chip and its boards (see tinytpu/README.md)
+│   ├── chip/                Tiny-TPU Version 1: RTL, cocotb test, Tiny Tapeout files
+│   ├── model/               The professor's INT4 starter kit
+│   ├── mac_mlp/             Exports the starter kit's model to C headers (some of its default outputs are removed folders)
+│   ├── rp2350/              MicroPython host drivers for the Tiny Tapeout demo board
+│   ├── fpga_zed/            ZedBoard: AXI wrapper, the committed Vivado project, ARM test programs
+│   ├── fpga_zcu104/         ZCU104: Vivado / SDK scripts and sensor drivers (not built yet, not run on the board)
+│   ├── board_link/          PC <-> board serial link (not run on a board yet)
+│   └── check_signoff.py     Prints a layout run's timing and electrical checks
+├── docs/                    log.md (the project log), Model/ (numbered model documents), guides/, tinytapeout-review/
+├── Alex/                    Vivado report history, notes
+├── James/                   Python golden model of the matrix multiplier, notes
+└── Marco/                   OpenLane results, notes
 ```
+
+Where to start reading: `docs/log.md` (what happened and when), `docs/Model/README.md` (the model, document by
+document), `tinytpu/README.md` (the chip).
+
+**Removed on 1 Dec 2026** (commit `f8d6c87d`): the 8x8 accelerator designs (`mac_attack_accel/`,
+`mac_attack_accel_MLP/`), `model/`, `modelV2/`, `modelV3/`, `archive/` and Tiny-TPU Version 2. They are in git history,
+for example `git show f8d6c87d^:mac_attack_accel/README.md`. Older documents still use those names.
+
+## Setup and running
+
+Python (once per computer, from the repo root; `pandas` and `pytest` are not in the requirements file):
+
+```
+python3 -m venv .venv
+.venv/bin/pip install -r modelV4/base/requirements.txt pandas pytest
+```
+
+On Windows: `py -m venv .venv`, then `.venv\Scripts\pip ...`.
+
+Live model on a sensor (copy `modelV4/sensor_example.json` to `modelV4/sensor.json` and edit it; see
+`modelV4/README.md`):
+
+```
+python modelV4/live.py --model modelV4/v3/export/20261118-230616_A_int4_int4/seed0 --sensor modelV4/sensor.json
+```
+
+Board programs: `tinytpu/fpga_zed/README.md` (ZedBoard), `tinytpu/fpga_zcu104/README.md` (ZCU104),
+`tinytpu/board_link/README.md` (serial link). Vivado / SDK walkthrough: `docs/guides/TinyTPU_Vivado_SDK_guide.pdf`.
+
+## Check that it works (no board needed)
+
+| What | Command (from the repo root) | Needs | On a Mac, 2 Dec |
+|---|---|---|---|
+| Model rules and sensor code | `python -m pytest -q -p no:cacheprovider modelV4/tests` | the setup above | 22 pass, 1 fails (a sensor test, with pandas 3.1) |
+| Serial link | `sh tinytpu/board_link/run_tests.sh` | C compiler, pyserial | pass |
+| ZCU104 scripts and drivers | `sh tinytpu/fpga_zcu104/test/run_pc_tests.sh` | C compiler, tclsh | pass |
+| Tiny-TPU V1 RTL | `cd tinytpu/chip/test && make -B` | cocotb, Icarus Verilog | 2/2 |
+| RP2350 drivers against the RTL | `cd tinytpu/rp2350/sim && python run.py` | cocotb, Icarus Verilog | 2/2 |
 
 ## Who owns what
 
 | Person | Areas |
 |--------|-------|
-| Alex   | RTL / architecture, board bring-up (ZedBoard), chip interface spec, board results |
+| Alex   | RTL / architecture, board bring-up (ZedBoard, ZCU104), chip interface spec, board results |
 | James  | Verification (Python golden model), ML track (motor-fault data, training, INT8/INT4 quantization), equation proofs |
 | Marco  | Physical design (OpenLane / SKY130), fabrication research, power measurement |
 
 ## Rules
 
 1. **Pull before you start, push when you finish.**
-2. **The ZedBoard projects are tracked with their results** (decision of 18 Oct, `docs/log.md` section 2;
-   `.gitignore` lines 1-7 and 33-48), so a teammate can program the board without the 20-minute build. In
-   `zed/mac_zed_project/`, git tracks `mac_zed.xpr`, `mac_zed.srcs/`, `mac_zed.runs/` (bitstream, checkpoints,
-   reports), `mac_zed.hw/`, and in `mac_zed.sdk/` the `.hdf`, hardware platforms, BSP and apps when they exist
-   (design 2 has only the apps so far). Not tracked: `.cache`, `.sim`, `.ip_user_files`, `.Xil`, logs, the SDK
-   `.metadata` and the apps' Debug/Release folders. The 18 Oct rule: only builds that met timing and passed on the
-   board are pushed, by one person at a time.
-   Other Vivado output (e.g. `vivado/mac_attack_project/`) is generated by its Tcl script and not committed.
+2. **The ZedBoard Vivado project is tracked with its results** (`tinytpu/fpga_zed/tinytpu_zed_project/`), so a teammate
+   can program the board without rebuilding: open `tinytpu_zed.xpr`. `build_bitstream.tcl` recreates the project and
+   overwrites it, so run that only on purpose. A new file inside the project stays ignored until `git add -f`
+   (`tinytpu/fpga_zed/.gitignore` lists what is tracked). Push only builds that met timing and passed on the board.
 3. **Clone to a short path with no spaces or non-ASCII characters** (e.g. `C:\work\mac_attack`).
    Vivado 2019.1 rejects non-ASCII paths, and a space breaks File > Launch SDK.
-4. **Large files go to Google Drive, not git** — datasets (e.g. the motor recordings, passed to `model/` with
-   `--data`), big weight files, etc. The tracked ZedBoard projects (rule 2) are the exception.
+4. **Large files go to Google Drive, not git.** Raw bearing recordings go in `modelV4/rawdata/` (ignored by git);
+   the locked test bearings stay unread until a model is frozen.
 
 ## Working together
 
 **One branch per change.** Never edit main directly.
 1. In GitHub Desktop: switch to `main`, **Fetch/Pull**, then **Current branch > New branch**,
-   named `name/topic` (e.g. `alex/fold-16x16`).
+   named `name/topic` (e.g. `alex/zcu104-build`).
 2. Commit as you go, then **Publish branch** and **Create Pull Request**.
 3. The other person reviews the diff on GitHub, then merge into `main` and delete the branch.
 
 **Two different ideas?** Make two branches and two pull requests. Compare them, merge the one you
-pick, close the other (the closed branch stays on GitHub for reference). For variants you want to
-keep long term, use the parameters at the top of the Tcl script (e.g. `P` for 8x8 vs 16x16).
+pick, close the other (the closed branch stays on GitHub for reference).
 
-**Architecture changes go in text files**, so they can be reviewed and merged:
-`build_block_design` in `zed/create_zed_project.tcl` and `rtl/*.sv`. If you try something in the
-Vivado GUI, copy the Tcl commands Vivado logged (Tcl Console, or `vivado.jou`) into the script,
-then rerun the script to check it. Tell the other person when you are editing the Tcl script.
-
-**Rebuilding the Vivado project:** Tools > Run Tcl Script > `zed/create_zed_project.tcl`, only to rebuild a broken
-project: it runs `create_project ... -force` into `zed/mac_zed_project/` (line 29), which deletes the tracked
-project including its SDK apps (`docs/log.md` section 6, 18 Oct). It also builds with `FCLK_MHZ 200` (line 24),
-not the committed clocks (design 1: 250 MHz; design 2: asked 225, actual 214.286 MHz). Normally open `mac_zed.xpr`.
-
-### SDK (C code)
-
-- Edit and save in SDK as usual. The app sources live in
-  `zed/mac_zed_project/mac_zed.sdk/MAC_attack_V2/src/` and are tracked, so commit and push them.
-  For a new version, make a new app (`MAC_attack_V3`) or a branch.
-- To open it later: pull, then in Vivado **File > Launch SDK** (workspace `mac_zed.sdk`). If the app
-  is missing, **File > Import > General > Existing Projects into Workspace**, pick `mac_zed.sdk`.
-- **BSP:** design 1 tracks its BSP (`mac_zed.sdk/MAC_attack_V2_bsp/`) and hardware platform. Design 2 tracks
-  neither, and no `.hdf` yet (TODO, Alex: Export Hardware with the bitstream from Vivado). Where the BSP is missing:
-  **File > New > Board Support Package**, named exactly `MAC_attack_V2_bsp` (hardware platform
-  `system_wrapper_hw_platform_0`, CPU `ps7_cortexa9_0`, OS `standalone`). Without it you get "xil_io.h not found".
-- The SDK app's `mac_test.c` is the current one. The 13 Oct copies that were in each design's `zed/` are in
-  `archive/` (see `archive/README.md`); `James/` keeps its own copy for his golden model.
+**Architecture changes go in text files** (the `.v` / `.sv` sources and the `.tcl` build scripts), so they can be
+reviewed and merged. If you try something in the Vivado GUI, copy the Tcl commands Vivado logged into the script and
+rerun it to check.
