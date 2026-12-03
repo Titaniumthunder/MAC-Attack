@@ -12,6 +12,10 @@
 #ifndef PC_TPU_BASE
 #error "PC_TPU_BASE"
 #endif
+#ifdef PC_SENSOR                               /* pc_sensor_model.c answers the sensor build's addresses */
+int pc_sensor_read(uintptr_t addr, uint32_t *v);
+int pc_sensor_write(uintptr_t addr, uint32_t d);
+#endif
 
 static int16_t acc, result;
 static int ovf;
@@ -21,6 +25,9 @@ static int sext4(uint32_t v) { v &= 15u; return v >= 8 ? (int)v - 16 : (int)v; }
 
 void Xil_Out32(uintptr_t addr, uint32_t d)
 {
+#ifdef PC_SENSOR
+    if (pc_sensor_write(addr, d)) return;
+#endif
     if (addr != (uintptr_t)PC_TPU_BASE) return;               /* only the CMD register is writable */
     cmd_word = d;
     switch ((d >> 8) & 3u) {
@@ -33,6 +40,9 @@ void Xil_Out32(uintptr_t addr, uint32_t d)
 
 uint32_t Xil_In32(uintptr_t addr)
 {
+#ifdef PC_SENSOR
+    { uint32_t v; if (pc_sensor_read(addr, &v)) return v; }
+#endif
     if (addr < (uintptr_t)PC_TPU_BASE || addr >= (uintptr_t)PC_TPU_BASE + 0x10u) return 0xFFFFFFFFu;   /* nothing there */
     switch ((addr - PC_TPU_BASE) >> 2) {
     case 0: return cmd_word;

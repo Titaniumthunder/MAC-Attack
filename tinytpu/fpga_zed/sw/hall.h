@@ -5,9 +5,9 @@
  * into TLR0. The CPU only has to notice new captures and subtract: the time between pulses is exact whatever the
  * CPU was doing. hall_poll() must run more often than the pulses come (the capture register is overwritten by the next
  * pulse: a missed pulse doubles one period). At 1 pulse per revolution that is 100 polls/s for 6,000 RPM with
- * margin; sensor_test.c polls every few milliseconds.
+ * margin; sensor_io.h polls in a tight loop during a capture.
  *
- * The timer sits behind the port (sensor_test.c: the Xilinx register macros; test/test_hall.c: a fake).
+ * The timer sits behind the port (sensor_io.h: the registers; ../../fpga_zcu104/test/test_hall.c: a fake).
  */
 #ifndef HALL_H
 #define HALL_H

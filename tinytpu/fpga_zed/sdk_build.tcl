@@ -15,12 +15,15 @@
 # C:\Users\James Manikyan\... does.) The SDK GUI is still an option; README.md has those steps.
 
 set here [file dirname [file normalize [info script]]]
-set hdf  [file join $here tinytpu_zed_project tinytpu_zed.sdk system_wrapper.hdf]
+# "xsct sdk_build.tcl sensor": the programs for the sensor build (build_sensor_bitstream.tcl) instead of the PE-only one
+set sensor [expr {[lsearch -exact $argv sensor] >= 0}]
+set proj [expr {$sensor ? "tinytpu_zed_sensor" : "tinytpu_zed"}]
+set hdf  [file join $here ${proj}_project ${proj}.sdk system_wrapper.hdf]
 if {![file exists $hdf]} {
-    puts "SDK BUILD FAILED: $hdf not found. Run build_bitstream.tcl first."
+    puts "SDK BUILD FAILED: $hdf not found. Run [expr {$sensor ? {build_sensor_bitstream.tcl} : {build_bitstream.tcl}}] first."
     exit 1
 }
-set out [file join $here tinytpu_zed_project sw_build]
+set out [file join $here ${proj}_project sw_build]
 file delete -force $out
 file mkdir $out
 # make and gcc cannot handle spaces in paths: work in Windows' short (8.3) form of the same folders
@@ -48,6 +51,17 @@ set apps {
     modelv3_int4_test  {modelv3_int4_test.c modelv3_int4_flow.h modelv3_int4.h}
     board_link         {../../board_link/board_link.c modelv3_int4_flow.h modelv3_int4.h}
 }
+set defs ""
+if {$sensor} {
+    set apps {
+        tinytpu_test       {tinytpu_test.c model_data.h}
+        modelv3_int4_test  {modelv3_int4_test.c modelv3_int4_flow.h modelv3_int4.h}
+        board_link         {../../board_link/board_link.c modelv3_int4_flow.h modelv3_int4.h}
+        sensor_test        {sensor_test.c sensor_io.h hall.c hall.h}
+    }
+    # the addresses of create_tinytpu_zed_sensor_project.tcl; FCLK_CLK0 is 100 MHz
+    set defs "-DTPU_BASE=0x43C00000u -DADC_BASE=0x43D00000u -DHALL_TIMER_BASE=0x43C10000u -DHALL_TIMER_HZ=100000000u"
+}
 
 # The BSP (standalone, ps7_cortexa9_0) and an empty application, once
 hsi::open_hw_design $hdf
@@ -57,7 +71,7 @@ hsi::generate_app -hw [hsi::current_hw_design] -os standalone -proc ps7_cortexa9
 # Release flags, and libm (the hardware test uses rint() and fabs())
 set mk [file join $base Makefile]
 set f [open $mk r]; set text [read $f]; close $f
-set text [string map {"CFLAGS := " "CFLAGS := -O2 -Wall " "-lxil,-lgcc,-lc," "-lxil,-lgcc,-lc,-lm,"} $text]
+set text [string map [list "CFLAGS := " "CFLAGS := -O2 -Wall $defs " "-lxil,-lgcc,-lc," "-lxil,-lgcc,-lc,-lm,"] $text]
 set f [open $mk w]; puts -nonewline $f $text; close $f
 puts "Building the BSP ..."
 if {[catch {exec make -C $base empty_application_bsp/ps7_cortexa9_0/lib/libxil.a 2>@1} msg]} {
@@ -87,4 +101,4 @@ if {$missing} {
     puts "SDK BUILD FAILED: $missing program(s) did not build."
     exit 1
 }
-puts "SDK BUILD OK: next, xsct run_on_board.tcl <app>, e.g. xsct run_on_board.tcl tinytpu_model_test"
+puts "SDK BUILD OK: next, xsct run_on_board.tcl <app>[expr {$sensor ? { sensor} : {}}], e.g. xsct run_on_board.tcl tinytpu_test[expr {$sensor ? { sensor} : {}}]"

@@ -1,4 +1,4 @@
-# Builds Tiny-TPU Version 1 + the sensor interfaces for the ZCU104 from nothing to an exported hardware file (Vivado 2019.1).
+# Builds Tiny-TPU Version 1 + the sensors for the ZCU104 from nothing to an exported hardware file (Vivado 2019.1).
 #
 # From a Command Prompt (no GUI):
 #   cd tinytpu\fpga_zcu104
@@ -30,7 +30,7 @@ if {[get_property PROGRESS [get_runs synth_1]] ne "100%"} {
 # A pin constraint on a port the wrapper does not have is only a warning; the bitstream step then stops on unplaced
 # I/O. Say it here, with the real port names.
 open_run synth_1 -name synth_1
-set xdc_ports {spi_ss_io[0] spi_io0_io spi_io1_io spi_sck_io hall_in}
+set xdc_ports {adc_cnv adc_sck adc_sdo hall_in}
 set bad {}
 foreach p $xdc_ports { if {[llength [get_ports -quiet $p]] == 0} { lappend bad $p } }
 if {[llength $bad]} {
@@ -54,6 +54,7 @@ report_timing_summary -file $rpt
 set wns [get_property SLACK [get_timing_paths -max_paths 1 -nworst 1 -setup]]
 set whs [get_property SLACK [get_timing_paths -max_paths 1 -nworst 1 -hold]]
 report_utilization -file [file join $here tinytpu_zcu104_project utilization.rpt]
+set bram [regexp -inline -line {^.*Block RAM Tile.*$} [report_utilization -return_string]]
 
 # Hardware export, what File > Export > Export Hardware (include bitstream) writes in 2019.1: system_wrapper.hdf, a zip
 # that holds the bitstream and psu_init.tcl. The run writes it as system_wrapper.sysdef; if it did not, make it the way
@@ -79,6 +80,7 @@ puts ""
 puts "Bitstream: $bit"
 puts "Hardware:  [file join $sdk system_wrapper.hdf]"
 puts "Timing:    WNS $wns ns, WHS $whs ns (report: $rpt)"
+puts "Block RAM: [lindex $bram 0]  (the capture window is about 75 RAMB36)"
 if {$wns < 0 || $whs < 0} {
     puts "BUILD FAILED: timing not met. Lower PL_CLK_MHZ in zcu104_map.tcl and run this again."
 } else {

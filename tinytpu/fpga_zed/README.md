@@ -22,6 +22,9 @@ accelerator and its `MAC_model_*` apps, and the `modelV2/` and `modelV3/` code. 
 | `sw/tinytpu_model.h` | Its model and rows, written by `../mac_mlp/export_mac_mlp.py` |
 | `sim/xsim_cosim/` | Runs either ARM program against the RTL in **Vivado's simulator** (DPI-C; only Vivado needed): `run_xsim_cosim.bat <program>` |
 | `build_bitstream.tcl`, `sdk_build.tcl`, `run_on_board.tcl` | No-GUI build and board run (16 Nov) |
+| `ad7988_capture.v`, `sensor_bd.tcl`, `sw/sensor_io.h`, `sw/hall.c`, `sw/sensor_test.c` | The sensors, shared with the ZCU104: capture block, block-design steps, ARM driver, Hall driver, board check (2 Dec) |
+| `create_tinytpu_zed_sensor_project.tcl`, `build_sensor_bitstream.tcl`, `zed_sensor_pmod.xdc` | The ZedBoard sensor build, a separate project: "Sensor build" below |
+| `sim_capture/` | cocotb simulation of the capture block against a model of the AD7988-1 (`python run.py`; needs cocotb, Icarus) |
 
 ## Open the committed project and run it (no rebuild)
 
@@ -101,3 +104,83 @@ Create Block Design `system` -> add ZYNQ7 Processing System, Run Block Automatio
 enable M_AXI_GP0 and set FCLK_CLK0 to 100 MHz -> drag `tiny_tpu_axi` from Sources into the diagram ->
 Run Connection Automation (connects AXI, clock and reset) -> Address Editor: assign -> Validate -> Create HDL
 Wrapper (let Vivado manage) -> set it as top.
+
+## Sensor build: AD7988-1 ADC and Hall sensor (2 Dec 2026)
+
+**Not built in Vivado, not run on a board.** Tested on a Mac: the RTL in Icarus against a model of the ADC, the C
+driver against a model of the registers, the Tcl scripts with the tool commands faked. The PE-only project above, its
+scripts' default behaviour and its programs are unchanged.
+
+```
+ ADXL1005 (EVAL-ADXL1005Z, 5 V) -> AD7988-1 (EVAL-AD7988-1-PMDZ) -> Pmod -> ad7988_capture -> block RAM -> ARM
+ Hall sensor -> Pmod pin -> AXI Timer capture -> ARM
+```
+
+| Address (ZedBoard) | Block |
+|---|---|
+| `0x43C00000` | tiny_tpu_axi (as in the PE-only build) |
+| `0x43C10000` | AXI Timer: Hall pulses on capturetrig0 |
+| `0x43D00000` (1 MB) | ad7988_capture: registers, and the window from `+0x80000` (its header lists them) |
+
+**The capture block** reads the ADC in the datasheet's "CS mode, 3-wire" (AD7988-1 Rev. H, Table 4 and Figure 34):
+CNV high 9.6 us (a conversion takes up to 9.5 us), then 16 bits at SCK = 25 MHz (minimum period allowed: 12 ns) in the
+0.8 us that are left. Each bit is sampled 40 ns after the SCK edge that launches it; the ADC needs up to 11 ns (tDSDO),
+so 29 ns remain for the FPGA's own delays and the round trip on the board. In simulation 12 ns of delay each way still
+reads every sample and 18 ns corrupts them. The rate is a fractional divider of the PL clock: exactly 96,000 per second
+on average; at 100 MHz the periods are 1042, 1042, 1041 clocks, each CNV edge within 7 ns of the ideal one.
+
+**Block RAM:** the 153,600-sample window is 76,800 x 32 bits = 75 RAMB36 by arithmetic, 54 % of the XC7Z020's 140.
+`build_sensor_bitstream.tcl` prints Vivado's own figure.
+
+Build and run (Command Prompt, in this folder):
+```
+C:\Xilinx\Vivado\2019.1\bin\vivado.bat -mode batch -source build_sensor_bitstream.tcl    (ends with BUILD OK)
+C:\Xilinx\SDK\2019.1\bin\xsct.bat sdk_build.tcl sensor
+C:\Xilinx\SDK\2019.1\bin\xsct.bat run_on_board.tcl sensor_test sensor
+```
+
+### Pins (ZedBoard)
+
+Sources: [ZedBoard Hardware User's Guide v2.2](https://files.digilent.com/resources/programmable-logic/zedboard/ZedBoard_HW_UG_v2_2.pdf)
+section 2.9.2 (Figure 12, Table 16); [Digilent's Zedboard-Master.xdc](https://raw.githubusercontent.com/Digilent/digilent-xdc/master/Zedboard-Master.xdc)
+(same pins); ADC board pinout from ADI's [pmod_pinout.png](https://media.githubusercontent.com/media/analogdevicesinc/system-level/main/docs/solutions/reference-designs/pulsar_adc/images/pmod_pinout.png).
+
+| Net | FPGA pin | IOSTANDARD | Bank | Connector, pin | Goes to |
+|---|---|---|---|---|---|
+| `adc_cnv` | Y11 | LVCMOS33 | 13, 3.3 V | JA, 1 | ADC board CNV |
+| `adc_sdo` | Y10 | LVCMOS33, pull-down | 13, 3.3 V | JA, 3 | ADC board MISO (SDO) |
+| `adc_sck` | AA9 | LVCMOS33 | 13, 3.3 V | JA, 4 | ADC board SCLK |
+| (ground) | | | | JA, 5 and 11 | ADC board GND |
+| (3.3 V) | | | | JA, 6 and 12 | ADC board VCC |
+| `hall_in` | W12 | LVCMOS33, pull-up | 13, 3.3 V | JB, 1 | Hall sensor output |
+
+JA pin 2 is not connected on the ADC board. Between the FPGA and the Pmod pins the guide names only ESD arrays
+(TE SESD1004Q4UG), no level translator; that they pass 25 MHz is expected, not stated.
+
+### The ADC board (both FPGA boards)
+
+- **It needs its own supplies: +7.5 V and -2.5 V on its screw terminal** (ADI's
+  [photo](https://media.githubusercontent.com/media/analogdevicesinc/system-level/main/docs/solutions/reference-designs/pulsar_adc/images/pmod_power_supplies.png)
+  and [text](https://raw.githubusercontent.com/analogdevicesinc/system-level/main/docs/solutions/reference-designs/pulsar_adc/pulsar-adc-pmods.rst)),
+  with their ground joined to the FPGA board's. The Pmod's 3.3 V alone is not enough. Connect them switched off.
+- **Not confirmed (no schematic could be read):** VREF (assumed 5 V), that its logic runs at the Pmod's 3.3 V (an ADI
+  change note says VIO is tied to VCC, without naming the revision), and the input circuit between the SMB connector and
+  the ADC: if it divides or biases the signal, the ADXL1005 may need a buffer and `volts_per_count` changes.
+- **Hall sensor: part unknown.** Its output must never exceed 3.3 V at the FPGA pin: open-collector with a 4.7-10 kOhm
+  pull-up to **3.3 V** (never 5 V); a push-pull output from a 5 V supply needs a divider or level shifter.
+
+### Check before plugging in
+
+1. Board off, nothing on the Pmod: with a multimeter, Pmod pins 5 and 11 have continuity to ground. Power on: pins 6
+   and 12 read 3.3 V.
+2. Run `sensor_test` with the ADC board **not** plugged in. Every window must say `every code is 0`. Join pin 3 to pin 6
+   through about 1 kOhm: `every code is 65535`. That proves the SDO pin.
+3. While it runs, DC volts on pin 1 (CNV) read about 3.0 V (high 92 % of the time) and on pin 4 (SCK) about 0.1 V.
+   With a scope: CNV 96 kHz, 9.6 us high; SCK in bursts of 16 at 25 MHz.
+4. Hall output, **before** it touches the FPGA: power the sensor, turn the magnet past it, and measure its output with
+   the pull-up fitted: it must stay between 0 and 3.3 V.
+5. ADC board: supplies off, wire +7.5 V / GND / -2.5 V, check polarity at the terminal with the meter, plug into the
+   Pmod, then switch on. Sensor at rest into VIN+ (VIN- to ground): `sensor_test` should show a mean near **2.500 V**.
+   Anything else (1.25 V, for example) means the input circuit is not what is assumed: stop and check it. Measure VREF
+   if you can reach it and set `ADC_VREF` / `volts_per_count`.
+

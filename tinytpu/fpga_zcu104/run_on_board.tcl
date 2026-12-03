@@ -14,7 +14,7 @@
 #   4. The terminal shows the test and its last line:
 #        tinytpu_test         ALL TINY-TPU TESTS PASSED (5/5)
 #        modelv3_int4_test    ALL MODELV3 INT4 TESTS PASSED (4/4)
-#        sensor_test          ADXL345 DEVID 0xE5, then one line a second
+#        sensor_test          one line per 1.6 s window: codes, volts, rms g, rpm
 #   Run it again with another program name for the next test (it resets the board and reloads everything).
 #
 # The steps of ../fpga_zed/run_on_board.tcl (rst -system, the hardware definition loaded, force-mem-access around the
