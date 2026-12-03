@@ -25,6 +25,7 @@ from the repo (git history, commit `f8d6c87d`, for example `git show f8d6c87d^:t
 | `fpga_zed/` | Version 1 on the ZedBoard: AXI wrapper around the same `tiny_tpu_pe.v`, Vivado script, ARM test program |
 | `check_signoff.py` | Prints a layout run's electrical / timing / physical checks from its `metrics.csv` |
 | `rp2350/` | The host side: MicroPython drivers for the demo board's RP2350, model files, cocotb tests that run the same drivers against the RTL (`rp2350/README.md`) |
+| `run_all_tests.sh` | Every test that runs without a board |
 | `fpga_zcu104/` | Version 1 on the ZCU104, with the AD7988-1 ADC and Hall sensor: Vivado / SDK scripts (`fpga_zcu104/README.md`) |
 | `board_link/` | PC <-> board serial link (`board_link/README.md`) |
 | `mac_mlp/` | Writes the professor's model to the ZedBoard header (`mac_mlp/README.md`) |

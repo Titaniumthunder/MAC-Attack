@@ -9,7 +9,8 @@ accelerometer + Hall RPM  ->  PC: modelV4/live.py (features -> 13 model inputs)
                           ->  board: ARM + Tiny-TPU on the ZedBoard / ZCU104  ->  status and health %
 ```
 
-As of 2 Dec 2026 this chain is not live yet: the sensors are not hooked up, and the serial link has run only on a laptop.
+As of 2 Dec 2026 this chain is not live yet: the sensors have not arrived. The board side (ADC capture, serial link) is
+written and runs only against models on a laptop. A board captures the ADC for the PC, which has no SPI: `tinytpu/board_link/README.md`.
 
 ## Folder map
 
@@ -26,7 +27,7 @@ As of 2 Dec 2026 this chain is not live yet: the sensors are not hooked up, and 
 │   ├── mac_mlp/             Exports the starter kit's model to the ZedBoard C header
 │   ├── rp2350/              MicroPython host drivers for the Tiny Tapeout demo board
 │   ├── fpga_zed/            ZedBoard: AXI wrapper, the committed Vivado project, ARM test programs
-│   ├── fpga_zcu104/         ZCU104: Vivado / SDK scripts and sensor drivers (not built yet, not run on the board)
+│   ├── fpga_zcu104/         ZCU104: Vivado / SDK scripts, with the ADC and Hall sensor (not built yet, not run on the board)
 │   ├── board_link/          PC <-> board serial link (not run on a board yet)
 │   └── check_signoff.py     Prints a layout run's timing and electrical checks
 ├── docs/                    log.md (the project log), Model/ (numbered model documents), guides/, tinytapeout-review/
@@ -64,6 +65,8 @@ Board programs: `tinytpu/fpga_zed/README.md` (ZedBoard), `tinytpu/fpga_zcu104/RE
 `tinytpu/board_link/README.md` (serial link). Vivado / SDK walkthrough: `docs/guides/TinyTPU_Vivado_SDK_guide.pdf`.
 
 ## Check that it works (no board needed)
+
+Everything at once (see the script's header for what it needs): `sh tinytpu/run_all_tests.sh`. One by one:
 
 | What | Command (from the repo root) | Needs | On a Mac, 2 Dec |
 |---|---|---|---|
