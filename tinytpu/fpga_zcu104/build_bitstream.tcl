@@ -82,7 +82,8 @@ puts "Hardware:  [file join $sdk system_wrapper.hdf]"
 puts "Timing:    WNS $wns ns, WHS $whs ns (report: $rpt)"
 puts "Block RAM: [lindex $bram 0]  (the capture window is about 75 RAMB36)"
 if {$wns < 0 || $whs < 0} {
-    puts "BUILD FAILED: timing not met. Lower PL_CLK_MHZ in zcu104_map.tcl and run this again."
+    puts "BUILD FAILED: timing not met. Look at the failing path in the report. PL_CLK_MHZ in zcu104_map.tcl can be lowered,"
+    puts "  but not below 85: the ADC read would no longer fit in a sample period (ad7988_capture then refuses to build)."
 } else {
     puts "BUILD OK: next, sdk_build.tcl (or the SDK by hand, README.md)."
 }

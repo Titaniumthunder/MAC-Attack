@@ -278,7 +278,8 @@ def duration(us):
 
 
 def bench_row(name, r):
-    match = (f"features within {r['diff']:.1e}; INT4 inputs {'same' if r['in_ok'] else 'DIFFER'}; "
+    match = ("(the reference)" if r.get("reference") else
+             f"features within {r['diff']:.1e}; INT4 inputs {'same' if r['in_ok'] else 'DIFFER'}; "
              f"outputs {'same' if r['out_ok'] else 'DIFFER'}")
     return (f"| {name} | {duration(r['us_features'])} | {duration(r['us_arm'])} | {duration(r['us_pe'])} | "
             f"{duration(r['us_total'])} | {match} |")

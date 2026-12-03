@@ -57,7 +57,7 @@ def cpu():
 
 def python_bench(int4, runs):
     """The same window and the same stages as the board's B command, with modelV4's code."""
-    codes, rpm, base, prev, raw_py, a0_py, out_py = make_bench_window.values()
+    codes, rpm, base, prev = make_bench_window.values()[:4]
     cfg = sensor.load_config(REPO / "modelV4/sensor_board_example.json")
     x16 = codes.astype(np.uint16)
 
@@ -75,10 +75,9 @@ def python_bench(int4, runs):
     x = inputs(f)
     t_features, t_model = bench(features, runs)[0], bench(lambda: int4(x), runs)[0]
     t_total = bench(lambda: int4(inputs(features())), runs)[0]
-    got = np.array([f[f"accA_{n}"] for n, _ in c.FEATURES])
+    # the values stored with the window were computed by this same code: there is nothing to compare Python with
     return {"us_features": t_features * 1e6, "us_arm": t_model * 1e6, "us_pe": -1, "us_total": t_total * 1e6,
-            "diff": float(np.abs(got / raw_py - 1).max()), "in_ok": True,
-            "out_ok": bool(np.abs(int4(x)[0] - out_py).max() < 1e-9)}
+            "reference": True}
 
 
 def main():

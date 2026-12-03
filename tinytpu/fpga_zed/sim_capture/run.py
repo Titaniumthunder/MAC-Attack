@@ -1,6 +1,7 @@
 # Simulates ../ad7988_capture.v against a behavioral AD7988-1 (cocotb + Icarus Verilog).
 # Usage (from anywhere):  python run.py        needs cocotb and iverilog
 import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -19,6 +20,12 @@ BUILDS = {
 }
 
 failed = 0
+# a clock too slow for the read must not build (80 MHz: the 16 bits would run into the next conversion)
+slow = subprocess.run(["iverilog", "-g2005", "-o", os.devnull, "-Pad7988_capture.CLK_HZ=80000000", str(sources[0])],
+                      capture_output=True, text=True)
+refused = slow.returncode != 0 and "does_not_fit" in slow.stderr
+print(f"capture block, 80 MHz clock: {'refused at elaboration, as it must be' if refused else 'FAILED: it built'}", flush=True)
+failed += not refused
 for name, params in BUILDS.items():
     build = here / "sim_build" / name
     runner = get_runner("icarus")

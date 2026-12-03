@@ -76,6 +76,14 @@ module ad7988_capture #(
   wire clk = s_axi_aclk;
   wire rst = ~s_axi_aresetn;
 
+  // CNV high, then the 16-bit read, must end before the next CNV: at the shipped values CLK_HZ must be about 85 MHz
+  // or more. A slower clock stops the build here, on a module that does not exist and whose name says why.
+  generate
+    if (CNV + LEAD + 32 * SCK_HALF > CLK_HZ / FS_HZ) begin : g_clock_too_slow
+      ERROR_ad7988_capture_the_read_does_not_fit_in_the_sample_period u_error ();
+    end
+  endgenerate
+
   assign s_axi_bresp = 2'b00;
   assign s_axi_rresp = 2'b00;
 
@@ -176,23 +184,25 @@ module ad7988_capture #(
 
   // ---------------------------------------------------------------- window RAM: one write port, one read port, no reset
   (* ram_style = "block" *) reg [31:0] mem [0:WORDS-1];
-  reg [31:0] mem_q;
+  reg [31:0] mem_q, mem_r;
 
   wire ar_take = s_axi_arvalid & s_axi_arready;
 
   always @(posedge clk) if (sample_done & count[0]) mem[count[AW:1]] <= {sample, even_half};
   always @(posedge clk) if (ar_take) mem_q <= mem[s_axi_araddr[AW+1:2]];
+  always @(posedge clk) mem_r <= mem_q;      // a second stage for the way out of the RAM
 
   // ---------------------------------------------------------------- AXI read channel
-  reg        rd_pending, rd_window, rd_inside;
+  reg        rd_pending, rd_ready, rd_window, rd_inside;
   reg [4:0]  rd_reg;
 
   always @(posedge clk) begin
     if (rst) begin
       s_axi_arready <= 1'b0; s_axi_rvalid <= 1'b0; s_axi_rdata <= 32'd0;
-      rd_pending <= 1'b0; rd_window <= 1'b0; rd_inside <= 1'b0; rd_reg <= 5'd0; early <= 1'b0;
+      rd_pending <= 1'b0; rd_ready <= 1'b0; rd_window <= 1'b0; rd_inside <= 1'b0; rd_reg <= 5'd0; early <= 1'b0;
     end else begin
-      s_axi_arready <= s_axi_arvalid & ~s_axi_arready & ~s_axi_rvalid & ~rd_pending;
+      s_axi_arready <= s_axi_arvalid & ~s_axi_arready & ~s_axi_rvalid & ~rd_pending & ~rd_ready;
+      rd_ready      <= rd_pending;
       if (start_cmd & ~busy) early <= 1'b0;
       if (ar_take) begin
         rd_pending <= 1'b1;
@@ -201,11 +211,11 @@ module ad7988_capture #(
         rd_reg     <= s_axi_araddr[6:2];
         if (s_axi_araddr[19] & busy) early <= 1'b1;
       end
-      if (rd_pending) begin
-        rd_pending   <= 1'b0;
+      if (rd_pending) rd_pending <= 1'b0;
+      if (rd_ready) begin
         s_axi_rvalid <= 1'b1;
         if (~rd_inside)     s_axi_rdata <= 32'd0;
-        else if (rd_window) s_axi_rdata <= mem_q;
+        else if (rd_window) s_axi_rdata <= mem_r;
         else case (rd_reg)
           5'd1:    s_axi_rdata <= {28'd0, early, overrun, done, busy};
           5'd2:    s_axi_rdata <= count;

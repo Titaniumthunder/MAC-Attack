@@ -75,7 +75,7 @@ scipy_taps = signal.firwin(321, 1 / 16, window=("kaiser", 5.0)) * 7
 x = np.random.default_rng(1).standard_normal(N)
 # the header was generated on another computer: its math library may round a tap one unit in the last place differently
 worst = np.abs(taps - scipy_taps).max()
-check(len(taps) == 321 and worst < 1e-16 and np.abs(signal.resample_poly(x, 7, 16) - signal.resample_poly(x, 7, 16, window=taps / 7)).max() < 1e-12,
+check(len(taps) == 321 and worst < 1e-14 and np.abs(signal.resample_poly(x, 7, 16) - signal.resample_poly(x, 7, 16, window=taps / 7)).max() < 1e-12,
       f"feature_coeffs.h: the 321 taps are scipy's resample_poly(7, 16) filter (largest difference {worst:.1e}, {int((taps != scipy_taps).sum())} taps not bit-equal)")
 sos = np.array([float(v) for v in re.findall(r"[-+]?\d+\.?\d*(?:e[-+]?\d+)?", re.search(r"MG_SOS\[4\]\[6\] = \{(.*?)\};", h, re.S)[1])]).reshape(4, 6)
 check(np.array_equal(sos, F.LP), "feature_coeffs.h: the 4 biquads are exactly the pipeline's")

@@ -4,9 +4,10 @@
 chip we designed (**Tiny-TPU**, one INT4 multiply-accumulate unit, SKY130 / Tiny Tapeout) and on FPGA boards.
 
 ```
-accelerometer + Hall RPM  ->  PC: modelV4/live.py (features -> 13 model inputs)
-                          ->  serial link (tinytpu/board_link)
-                          ->  board: ARM + Tiny-TPU on the ZedBoard / ZCU104  ->  status and health %
+accelerometer -> ADC, Hall RPM  ->  board (ZedBoard / ZCU104): captures a window
+                                ->  serial link (tinytpu/board_link)
+                                ->  PC: modelV4/live.py (features -> 13 model inputs -> status and health %)
+                                ->  the same 13 inputs back to the board: ARM + Tiny-TPU, compared with the PC
 ```
 
 As of 2 Dec 2026 this chain is not live yet: the sensors have not arrived. The board side (ADC capture, serial link) is

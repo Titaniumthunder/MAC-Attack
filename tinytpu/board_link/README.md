@@ -86,7 +86,8 @@ This Mac (Apple M5 Pro, macOS 27.2.1, 2 Dec; the C row is the PC build at -O2, 5
 | ZedBoard (Cortex-A9) | not measured | | | | |
 | ZCU104 (Cortex-A53) | not measured | | | | |
 
-For the slide: the model is a negligible part of the time everywhere; the features are the work. The model with the PE is
+For the slide: on this Mac the model is a negligible part of the time and the features are the work (the boards are not
+measured yet). The model with the PE is
 expected to be slower than the ARM alone (every multiply-add is a bus write): the PE shows the arithmetic in hardware,
 not a speedup. The Python model time is NumPy's per-call overhead, not arithmetic.
 
