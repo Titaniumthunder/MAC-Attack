@@ -5,7 +5,8 @@
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 t="$here/.."
-py=${PYTHON:-"$here/../../.venv/bin/python"}
+repo=$(cd "$here/../.." && pwd)
+py=${PYTHON:-"$repo/.venv/bin/python"}
 [ -x "$py" ] || py="$here/.venv/bin/python"
 [ -x "$py" ] || py=python3
 "$py" -c 'import serial' 2>/dev/null || { echo "pyserial is missing:  python3 -m venv $here/.venv && $here/.venv/bin/pip install pyserial"; exit 1; }
@@ -29,8 +30,12 @@ $cc -w -DROUNDS=1 -DPC_TPU_BASE=0x43C00000u "$t/fpga_zed/sw/modelv3_int4_test.c"
 "$work/v3test" | grep -q "ALL MODELV3 INT4 TESTS PASSED (4/4)" && echo "PASS  modelv3_int4_test (host flow now shared): 4/4"
 "$py" "$here/test/test_board_link.py" "$work"
 "$py" "$here/test/test_window.py" "$work"
+feat="cc -std=c99 -D_DEFAULT_SOURCE -D_DARWIN_C_SOURCE -O2 -Wall -Wextra -Werror -Wno-missing-braces -DPC_TPU_BASE=0x43C00000u
+      -I$t/fpga_zed/sim/xsim_cosim/include -I$t/fpga_zed/sw -I$repo/modelV4/chainsim/spec $here/test/features_cli.c $model -lm"
 if "$py" -c 'import numpy, pandas, scipy, sklearn, matplotlib' 2>/dev/null && command -v node >/dev/null; then
+    $feat -ffp-contract=off -o "$work/features_off"
+    "$py" "$here/test/test_features.py" "$work/features_off"          # set RECORDINGS_DIR for the motor recordings too
     "$py" "$here/test/test_live_board.py" "$work"
 else
-    echo "SKIPPED: the live.py end-to-end test needs modelV4's packages (see ../../README.md) and node"
+    echo "SKIPPED: the C feature comparison and the live.py end-to-end test need modelV4's packages (see ../../README.md) and node"
 fi
