@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine Guardian · live</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f4f3f0; --surface: #fcfcfb; --border: #e4e3df; --grid: #ecebe7; --axis: #b9b8b3;
+  --ink: #0b0b0b; --ink2: #52514e; --ink3: #7a7975;
+  --s1: #2a78d6; --s1-soft: rgba(42,120,214,.16); --s2: #eb6834;
+  --good: #0ca30c; --warning: #fab219; --serious: #ec835a; --critical: #d03b3b;
+  --band: rgba(42,120,214,.07);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --bg: #111110; --surface: #1a1a19; --border: #2e2e2c; --grid: #262624; --axis: #55544f;
+    --ink: #f0efec; --ink2: #c3c2b7; --ink3: #8f8e88;
+    --s1: #3987e5; --s1-soft: rgba(57,135,229,.22); --s2: #d95926; --band: rgba(57,135,229,.10);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111110; --surface: #1a1a19; --border: #2e2e2c; --grid: #262624; --axis: #55544f;
+  --ink: #f0efec; --ink2: #c3c2b7; --ink3: #8f8e88;
+  --s1: #3987e5; --s1-soft: rgba(57,135,229,.22); --s2: #d95926; --band: rgba(57,135,229,.10);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { display: flex; align-items: center; gap: 16px; padding: 14px 24px; border-bottom: 1px solid var(--border); background: var(--surface); flex-wrap: wrap; }
+header h1 { font-size: 18px; margin: 0; font-weight: 650; }
+header .src { color: var(--ink2); font-size: 13px; }
+header .spacer { flex: 1; }
+.ctl { display: flex; gap: 8px; align-items: center; }
+button, select { font: inherit; font-size: 13px; padding: 5px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--ink); cursor: pointer; }
+button:hover, select:hover { border-color: var(--axis); }
+.conn { font-size: 12px; color: var(--ink3); }
+main { padding: 18px 24px 40px; display: grid; gap: 16px; max-width: 1500px; margin: 0 auto; }
+.tiles { display: grid; grid-template-columns: 1.4fr repeat(5, 1fr); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.card h2 { font-size: 13px; font-weight: 600; color: var(--ink2); margin: 0 0 8px; }
+.card .sub { font-size: 12px; color: var(--ink3); }
+.big { font-size: 30px; font-weight: 650; letter-spacing: -.5px; line-height: 1.15; }
+.status { display: flex; align-items: center; gap: 12px; }
+.status .icon { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 20px; flex: none; }
+.meter { height: 6px; border-radius: 3px; background: var(--grid); margin-top: 8px; overflow: hidden; }
+.meter > div { height: 100%; background: var(--s1); border-radius: 3px; transition: width .3s; }
+.grid2 { display: grid; grid-template-columns: 1.55fr 1fr; gap: 16px; }
+.stack { display: grid; gap: 16px; align-content: start; }
+canvas { width: 100%; display: block; }
+.legend { display: flex; gap: 14px; font-size: 12px; color: var(--ink2); margin: -2px 0 6px; flex-wrap: wrap; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+.events { list-style: none; margin: 0; padding: 0; max-height: 260px; overflow: auto; }
+.events li { padding: 7px 0; border-top: 1px solid var(--grid); font-size: 13px; }
+.events li:first-child { border-top: 0; }
+.events b { font-weight: 600; }
+.events .t { color: var(--ink3); font-size: 12px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+td, th { text-align: left; padding: 5px 8px 5px 0; border-top: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--ink2); font-weight: 600; }
+td.num { font-variant-numeric: tabular-nums; }
+.tip { position: fixed; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 6px; padding: 6px 9px; font-size: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.12); display: none; z-index: 10; white-space: nowrap; }
+.err { background: #fbe9e9; color: #8b1f1f; border: 1px solid #efc2c2; border-radius: 8px; padding: 10px 14px; display: none; }
+.note { font-size: 12px; color: var(--ink3); margin-top: 8px; }
+.start { border: 2px solid var(--s1); }
+.choices { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.choice { display: flex; gap: 10px; align-items: flex-start; border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; cursor: pointer; min-width: 260px; }
+.choice:has(input:checked) { border-color: var(--s1); background: var(--s1-soft); }
+.opts { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+.opts label { display: flex; gap: 6px; align-items: center; }
+button.primary { background: var(--s1); color: #fff; border-color: var(--s1); padding: 8px 26px; font-weight: 600; font-size: 14px; }
+button.primary:disabled { opacity: .5; cursor: default; }
+[hidden] { display: none !important; }
+@media (max-width: 1100px) { .tiles { grid-template-columns: repeat(3, 1fr); } .grid2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Machine Guardian</h1>
+  <span class="src" id="src">connecting…</span>
+  <span class="spacer"></span>
+  <div class="ctl">
+    <span class="conn" id="conn"></span>
+    <select id="speed" title="Replay speed" hidden>
+      <option value="0.5">0.5 / s</option><option value="1">1 / s</option><option value="2">2 / s</option>
+      <option value="5">5 / s</option><option value="10">10 / s</option><option value="25">25 / s</option>
+    </select>
+    <button id="pause" hidden>Pause</button>
+    <button id="stop" hidden>Stop</button>
+    <button id="newrun" hidden>New run</button>
+    <button id="theme" title="Light / dark">◐</button>
+  </div>
+</header>
+<main>
+  <div class="err" id="err"></div>
+  <section class="card start" id="start-panel" hidden>
+    <h2 style="font-size:16px;color:var(--ink)">Start a run</h2>
+    <div class="choices">
+      <label class="choice"><input type="radio" name="kind" value="sensor">
+        <span><b>Live sensors</b><br><span class="sub">the accelerometer and speed sensor connected to this computer, on the motor</span></span></label>
+      <label class="choice"><input type="radio" name="kind" value="replay" checked>
+        <span><b>Simulated test (dataset)</b><br><span class="sub">replays one bearing from the Paderborn run-to-failure data set as if it were live</span></span></label>
+    </div>
+    <div class="opts" id="opt-sensor" hidden>
+      <label>Configuration <select id="cfg"></select></label>
+      <div class="sub" id="cfg-note"></div>
+    </div>
+    <div class="opts" id="opt-replay">
+      <label>Dataset bearing <select id="bearing"></select></label>
+      <label>Speed <select id="rspeed"><option value="1">1 / s</option><option value="2" selected>2 / s</option><option value="5">5 / s</option><option value="10">10 / s</option><option value="25">25 / s</option></select></label>
+      <label><input type="checkbox" id="chain"> through our simulated sensor chain (ADXL1005 + AD7988-1)</label>
+    </div>
+    <div class="opts"><button class="primary" id="go">Start</button><span class="sub" id="start-err" style="color:var(--critical)"></span></div>
+    <div class="note">The first 100 measurements are the motor's healthy baseline (about 30 minutes live, under a minute replayed): keep the motor running normally and the sensor still.</div>
+  </section>
+  <section class="tiles">
+    <div class="card"><h2>Status</h2>
+      <div class="status"><div class="icon" id="st-icon">…</div>
+        <div><div class="big" id="st-text">Starting</div><div class="sub" id="st-sub">&nbsp;</div></div></div></div>
+    <div class="card"><h2>Health</h2><div class="big" id="health">–</div><div class="meter"><div id="health-bar" style="width:0"></div></div></div>
+    <div class="card"><h2>Score / threshold</h2><div class="big" id="score">–</div><div class="sub" id="score-sub">alarm above 1.0</div></div>
+    <div class="card"><h2>Shaft speed</h2><div class="big" id="rpm">–</div><div class="sub">rpm</div></div>
+    <div class="card"><h2>Measurements</h2><div class="big" id="count">0</div><div class="sub" id="count-sub">&nbsp;</div></div>
+    <div class="card"><h2>Inference on this PC</h2><div class="big" id="lat">–</div><div class="sub" id="lat-sub">&nbsp;</div></div>
+  </section>
+
+  <section class="grid2">
+    <div class="stack">
+      <div class="card"><h2>Health % over time</h2><canvas id="c-health" height="200"></canvas></div>
+      <div class="card"><h2>Detector score ÷ threshold over time (log scale)</h2>
+        <div class="legend"><span><i style="background:var(--s1)"></i>score ÷ threshold</span><span><i style="background:var(--ink3)"></i>threshold (1.0)</span></div>
+        <canvas id="c-score" height="200"></canvas>
+        <div class="legend" style="margin-top:8px" id="lvl-legend"></div>
+        <canvas id="c-levels" height="22"></canvas></div>
+      <div class="card"><h2>Vibration RMS per measurement (g)</h2><canvas id="c-rms" height="140"></canvas>
+        <div class="note" id="rms-note">Every measurement, also during the 100-measurement baseline.</div></div>
+    </div>
+    <div class="stack">
+      <div class="card"><h2>Latest capture: waveform (1.6 s, g)</h2><canvas id="c-wave" height="150"></canvas></div>
+      <div class="card"><h2>Latest capture: spectrum (g per band, log–log)</h2>
+        <div class="legend"><span><i style="background:var(--band);border:1px solid var(--axis)"></i>the model's three bands</span></div>
+        <canvas id="c-spec" height="170"></canvas></div>
+      <div class="card"><h2>Latest capture: how far each feature is from healthy (z)</h2><canvas id="c-z" height="190"></canvas>
+        <div class="note">0 = the motor's own healthy baseline; ±3 = far outside it.</div></div>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="card"><h2>Events</h2><ul class="events" id="events"><li class="t">Waiting for the first measurement…</li></ul></div>
+    <div class="card"><h2>Time per measurement on this PC (ms)</h2><table id="timing"></table>
+      <div class="note">The baseline for comparing the ZedBoard ARM, the new board and the FPGA fabric.</div></div>
+  </section>
+
+  <section class="card" id="training"><h2>The model and its training</h2><div id="train-body" class="grid2"></div></section>
+</main>
+<div class="tip" id="tip"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const LEVEL_COLOR = ["--good", "--warning", "--serious", "--critical"];
+const LEVEL_ICON = ["✓", "!", "!", "✕"];
+const rows = []; let st = null, latest = null, lastI = -1;
+
+// ------------------------------------------------------------ chart helpers
+function setup(cv) {
+  const r = window.devicePixelRatio || 1, w = cv.clientWidth, h = +cv.getAttribute("height");
+  if (cv.width !== Math.round(w * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); cv.style.height = h + "px"; }
+  const g = cv.getContext("2d"); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h);
+  g.font = "11px system-ui, sans-serif"; g.textBaseline = "middle";
+  return { g, w, h };
+}
+const fmt = (v, d = 1) => v == null ? "–" : (+v).toFixed(d);
+function niceTicks(lo, hi, n = 4) {
+  const span = hi - lo || 1, step0 = span / n, p = Math.pow(10, Math.floor(Math.log10(step0)));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * p).find(s => s >= step0);
+  const out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(10));
+  return out;
+}
+function frame(c, x0, y0, x1, y1, yticks, ylab, xlab) {
+  const { g } = c; g.strokeStyle = css("--grid"); g.lineWidth = 1; g.fillStyle = css("--ink3"); g.textAlign = "right";
+  for (const t of yticks) { g.beginPath(); g.moveTo(x0, t.y); g.lineTo(x1, t.y); g.stroke(); g.fillText(t.label, x0 - 6, t.y); }
+  g.strokeStyle = css("--axis"); g.beginPath(); g.moveTo(x0, y1); g.lineTo(x1, y1); g.stroke();
+  if (xlab) { g.textAlign = "right"; g.fillText(xlab, x1, y1 + 14); }
+}
+const hover = {};   // canvas id -> function(mx) -> {x, html} or null
+function attachHover(cv) {
+  cv.addEventListener("mousemove", e => {
+    const f = hover[cv.id]; if (!f) return;
+    const r = cv.getBoundingClientRect(), hit = f(e.clientX - r.left, e.clientY - r.top);
+    const tip = $("tip");
+    if (!hit) { tip.style.display = "none"; return; }
+    tip.innerHTML = hit; tip.style.display = "block";
+    tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = (e.clientY + 14) + "px";
+  });
+  cv.addEventListener("mouseleave", () => { $("tip").style.display = "none"; });
+}
+
+// a time series of the rows (x = measurement index); log: log10 y axis
+function series(id, key, opts = {}) {
+  const c = setup($(id)), { g, w, h } = c, x0 = 44, x1 = w - 10, y0 = 8, y1 = h - 22;
+  const pts = rows.filter(r => r[key] != null);
+  const n = rows.length ? rows[rows.length - 1].i + 1 : 1, X = i => x0 + (x1 - x0) * i / Math.max(n - 1, 1);
+  let lo = opts.lo, hi = opts.hi;
+  const vals = pts.map(r => opts.log ? Math.log10(Math.max(r[key], 1e-3)) : r[key]);
+  if (lo == null) lo = Math.min(...vals, opts.log ? -0.5 : 0); if (hi == null) hi = Math.max(...vals, opts.log ? 0.5 : 1);
+  if (!isFinite(lo)) { lo = 0; hi = 1; } if (hi - lo < 1e-9) hi = lo + 1;
+  const Y = v => y1 - (y1 - y0) * ((opts.log ? Math.log10(Math.max(v, 1e-3)) : v) - lo) / (hi - lo);
+  const ticks = opts.log ? [-1, 0, 1, 2].filter(t => t >= lo - 1e-9 && t <= hi + 1e-9).map(t => ({ y: y1 - (y1 - y0) * (t - lo) / (hi - lo), label: String(10 ** t) }))
+                         : niceTicks(lo, hi).map(t => ({ y: Y(t), label: (opts.pct ? t + " %" : t) }));
+  frame(c, x0, y0, x1, y1, ticks, null, n > 1 ? `measurement #${n - 1}` : "");
+  if (st && st.baseline && opts.markBaseline !== false) {        // shade the commissioning baseline
+    const a = X(st.baseline.start), b = X(st.baseline.start + st.ref_n - 1);
+    g.fillStyle = css("--band"); g.fillRect(a, y0, b - a, y1 - y0);
+    g.fillStyle = css("--ink3"); g.textAlign = "left"; g.fillText("baseline", a + 4, y0 + 8);
+  }
+  if (opts.ref != null) { g.strokeStyle = css("--ink3"); g.setLineDash([4, 4]); g.beginPath(); g.moveTo(x0, Y(opts.ref)); g.lineTo(x1, Y(opts.ref)); g.stroke(); g.setLineDash([]); }
+  g.strokeStyle = css("--s1"); g.lineWidth = 2; g.lineJoin = "round"; g.beginPath();
+  pts.forEach((r, k) => { const x = X(r.i), y = Y(r[key]); k ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
+  if (pts.length) { const r = pts[pts.length - 1]; g.fillStyle = css("--s1"); g.beginPath(); g.arc(X(r.i), Y(r[key]), 4, 0, 7); g.fill(); }
+  hover[id] = (mx) => {
+    if (!pts.length || mx < x0 || mx > x1) return null;
+    const i = Math.round((mx - x0) / (x1 - x0) * Math.max(n - 1, 1)), r = rows.find(q => q.i === i);
+    if (!r || r[key] == null) return null;
+    return `<b>#${r.i}</b> ${r.time}<br>${opts.label}: <b>${opts.show(r[key])}</b>` + (r.level != null ? `<br>${st.levels[r.level]}` : "");
+  };
+}
+
+// status strip: one cell per measurement, coloured by level (icon/label in the tooltip and legend)
+function strip() {
+  const c = setup($("c-levels")), { g, w, h } = c, x0 = 44, x1 = w - 10;
+  const n = rows.length ? rows[rows.length - 1].i + 1 : 1, cw = (x1 - x0) / Math.max(n, 1);
+  for (const r of rows) { if (r.level == null) continue; g.fillStyle = css(LEVEL_COLOR[r.level]); g.fillRect(x0 + r.i * cw, 2, Math.max(cw, 1), h - 4); }
+  g.fillStyle = css("--ink3"); g.textAlign = "right"; g.fillText("status", x0 - 6, h / 2);
+  hover["c-levels"] = mx => { const i = Math.floor((mx - x0) / cw), r = rows.find(q => q.i === i); return r && r.level != null ? `<b>#${r.i}</b> ${st.levels[r.level]}` : null; };
+}
+
+function wave() {
+  const c = setup($("c-wave")), { g, w, h } = c, x0 = 44, x1 = w - 10, y0 = 8, y1 = h - 22;
+  if (!latest) return;
+  const mn = latest.wave_min, mx = latest.wave_max, a = Math.max(...mx.map(Math.abs), ...mn.map(Math.abs), 1e-6) * 1.1;
+  const Y = v => y0 + (y1 - y0) * (1 - (v + a) / (2 * a)), X = k => x0 + (x1 - x0) * k / (mn.length - 1);
+  frame(c, x0, y0, x1, y1, niceTicks(-a, a, 4).map(t => ({ y: Y(t), label: t })), null, `${latest.wave_seconds.toFixed(1)} s`);
+  g.fillStyle = css("--s1-soft"); g.strokeStyle = css("--s1"); g.lineWidth = 1; g.beginPath();
+  mx.forEach((v, k) => k ? g.lineTo(X(k), Y(v)) : g.moveTo(X(k), Y(v)));
+  for (let k = mn.length - 1; k >= 0; k--) g.lineTo(X(k), Y(mn[k]));
+  g.closePath(); g.fill(); g.stroke();
+  hover["c-wave"] = m => { if (m < x0 || m > x1) return null; const k = Math.round((m - x0) / (x1 - x0) * (mn.length - 1));
+    return `t ≈ ${(k / (mn.length - 1) * latest.wave_seconds).toFixed(3)} s<br>range <b>${fmt(mn[k], 2)} … ${fmt(mx[k], 2)} g</b>`; };
+}
+
+function spectrum() {
+  const c = setup($("c-spec")), { g, w, h } = c, x0 = 44, x1 = w - 10, y0 = 8, y1 = h - 22;
+  if (!latest) return;
+  const f = latest.spec_f, a = latest.spec_g.map(v => Math.log10(Math.max(v, 1e-6)));
+  const lo = Math.floor(Math.min(...a)), hi = Math.ceil(Math.max(...a));
+  const X = v => x0 + (x1 - x0) * (Math.log10(v) - 1) / (Math.log10(15000) - 1), Y = v => y1 - (y1 - y0) * (v - lo) / (hi - lo || 1);
+  frame(c, x0, y0, x1, y1, Array.from({ length: hi - lo + 1 }, (_, k) => ({ y: Y(lo + k), label: "1e" + (lo + k) })));
+  [[10, 1000, "10 Hz–1 kHz"], [1000, 5000, "1–5 kHz"], [5000, 15000, "5–15 kHz"]].forEach(([p, q, t], k) => {
+    g.fillStyle = k % 2 ? "rgba(0,0,0,0)" : css("--band"); g.fillRect(X(p), y0, X(q) - X(p), y1 - y0);
+    g.fillStyle = css("--ink3"); g.textAlign = "center"; g.fillText(t, (X(p) + X(q)) / 2, y0 + 8);
+    g.strokeStyle = css("--grid"); g.beginPath(); g.moveTo(X(p), y0); g.lineTo(X(p), y1); g.stroke(); });
+  g.fillStyle = css("--ink3"); g.textAlign = "center";
+  [10, 100, 1000, 10000].forEach(v => g.fillText(v >= 1000 ? v / 1000 + " kHz" : v + " Hz", X(v), y1 + 12));
+  g.strokeStyle = css("--s1"); g.lineWidth = 2; g.beginPath(); f.forEach((v, k) => k ? g.lineTo(X(v), Y(a[k])) : g.moveTo(X(v), Y(a[k]))); g.stroke();
+  hover["c-spec"] = m => { if (m < x0 || m > x1) return null; const fv = 10 ** (1 + (m - x0) / (x1 - x0) * (Math.log10(15000) - 1));
+    let k = 0; f.forEach((v, j) => { if (Math.abs(Math.log(v / fv)) < Math.abs(Math.log(f[k] / fv))) k = j; });
+    return `${f[k] >= 1000 ? (f[k] / 1000).toFixed(2) + " kHz" : f[k].toFixed(0) + " Hz"}<br><b>${latest.spec_g[k].toExponential(2)} g</b>`; };
+}
+
+function zbars() {
+  const c = setup($("c-z")), { g, w, h } = c, names = st ? st.features : [], z = latest && latest.z;
+  const x0 = 92, x1 = w - 40, bh = (h - 24) / Math.max(names.length, 1), lim = Math.max(4, ...(z || [0]).map(Math.abs)) * 1.05;
+  const X = v => x0 + (x1 - x0) * (v + lim) / (2 * lim);
+  g.strokeStyle = css("--grid"); [-3, 3].forEach(t => { g.setLineDash([3, 3]); g.beginPath(); g.moveTo(X(t), 4); g.lineTo(X(t), h - 18); g.stroke(); }); g.setLineDash([]);
+  g.fillStyle = css("--ink3"); g.textAlign = "center"; [-3, 0, 3].forEach(t => g.fillText(String(t), X(t), h - 8));
+  g.strokeStyle = css("--axis"); g.beginPath(); g.moveTo(X(0), 4); g.lineTo(X(0), h - 18); g.stroke();
+  names.forEach((n, k) => {
+    const y = 4 + k * bh + bh / 2; g.fillStyle = css("--ink2"); g.textAlign = "right"; g.fillText(n, x0 - 8, y);
+    if (!z) return; const v = z[k], a = X(Math.min(0, v)), b = X(Math.max(0, v));
+    g.fillStyle = css("--s1"); roundRect(g, a, y - bh * 0.3, Math.max(b - a, 1), bh * 0.6, 3); g.fill();
+    g.fillStyle = css("--ink"); g.textAlign = v >= 0 ? "left" : "right"; g.fillText(v.toFixed(1), v >= 0 ? b + 5 : a - 5, y);
+  });
+  if (!z) { g.fillStyle = css("--ink3"); g.textAlign = "center"; g.fillText("available once the baseline is ready", (x0 + x1) / 2, h / 2 - 8); }
+  hover["c-z"] = (mx, my) => { const k = Math.floor((my - 4) / bh); return z && names[k] ? `${names[k]}: <b>z = ${z[k].toFixed(2)}</b>` : null; };
+}
+function roundRect(g, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+
+// ------------------------------------------------------------ tiles, events, timing
+function tiles() {
+  const r = rows[rows.length - 1]; if (!r) return;
+  const lv = r.level;
+  $("st-icon").style.background = lv == null ? css("--ink3") : css(LEVEL_COLOR[lv]);
+  $("st-icon").textContent = lv == null ? "…" : LEVEL_ICON[lv];
+  $("st-text").textContent = lv == null ? "Learning baseline" : st.levels[lv];
+  $("st-sub").textContent = lv == null ? `${Math.min(rows.length, st.ref_n)} of ${st.ref_n} healthy measurements`
+    : `network: ${["healthy", "developing", "faulty"][r.cls]} (P faulty ${(100 * r.p_faulty).toFixed(0)} %)`;
+  $("health").textContent = r.health == null ? "–" : r.health.toFixed(0) + " %";
+  $("health-bar").style.width = (r.health || 0) + "%";
+  $("score").textContent = r.s_over_tau == null ? "–" : r.s_over_tau.toFixed(2);
+  $("rpm").textContent = Math.round(r.rpm).toLocaleString();
+  $("count").textContent = rows.length.toLocaleString();
+  $("count-sub").textContent = st.baseline ? `baseline from #${st.baseline.start}, threshold ${st.baseline.tau.toFixed(2)}` : "commissioning";
+  $("lat").textContent = r.ms.network_1row ? r.ms.network_1row.toFixed(2) + " ms" : "–";
+  $("lat-sub").textContent = `network alone; ${r.ms.total.toFixed(0)} ms for the whole measurement`;
+}
+function events() {
+  if (!st.events.length) return;
+  $("events").innerHTML = st.events.slice().reverse().map(e => {
+    const k = st.levels.indexOf(e.title), dot = k >= 0 ? `<i style="display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:${css(LEVEL_COLOR[k])}"></i>` : "";
+    return `<li>${dot}<b>${e.title}</b> <span class="t">${e.time}</span><br><span class="t">${e.text}</span></li>`; }).join("");
+}
+function timing() {
+  const done = rows.filter(r => r.ms); if (!done.length) return;
+  const keys = [["features", "Resample + filter + 7 features"], ["baseline_inputs", "z-scores, detector, 13 inputs"], ["network_1row", "INT4 network, one inference"], ["total", "Whole measurement"]];
+  const med = k => { const v = done.map(r => r.ms[k]).filter(x => x > 0).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : null; };
+  const last = done[done.length - 1].ms;
+  $("timing").innerHTML = "<tr><th>Stage</th><th>Last</th><th>Median</th></tr>" + keys.map(([k, t]) =>
+    `<tr><td>${t}</td><td class="num">${last[k] ? fmt(last[k], k === "network_1row" ? 3 : 1) : "–"}</td><td class="num">${med(k) == null ? "–" : fmt(med(k), k === "network_1row" ? 3 : 1)}</td></tr>`).join("");
+}
+function legendLevels() {
+  $("lvl-legend").innerHTML = st.levels.map((l, k) => `<span><i style="background:${css(LEVEL_COLOR[k])}"></i>${LEVEL_ICON[k]} ${l}</span>`).join("");
+}
+
+function draw() {
+  if (!st) return;
+  $("src").textContent = `${st.source} · ${st.model}`;
+  tiles(); legendLevels();
+  series("c-health", "health", { lo: 0, hi: 100, pct: true, label: "health", show: v => v.toFixed(1) + " %" });
+  series("c-score", "s_over_tau", { log: true, ref: 1, label: "score ÷ threshold", show: v => v.toFixed(2) });
+  series("c-rms", "rms_g", { label: "RMS", show: v => v.toFixed(3) + " g" });
+  strip(); wave(); spectrum(); zbars(); events(); timing();
+}
+
+// ------------------------------------------------------------ data
+let failures = 0, runId = -1, showStart = false, sourcesKey = "";
+function resetRun() {
+  rows.length = 0; latest = null; lastI = -1;
+  $("events").innerHTML = '<li class="t">Waiting for the first measurement…</li>'; $("timing").innerHTML = "";
+  ["st-text", "health", "score", "rpm", "lat"].forEach(id => $(id).textContent = "–"); $("count").textContent = "0";
+  $("st-text").textContent = "Starting"; $("st-sub").innerHTML = "&nbsp;"; $("health-bar").style.width = "0";
+}
+function fillSources(src) {
+  const key = JSON.stringify(src); if (key === sourcesKey) return; sourcesKey = key;
+  const b = $("bearing"), keep = b.value;
+  b.innerHTML = src.bearings.map(x => `<option${x === "B03" ? " selected" : ""}>${x}</option>`).join("") || "<option disabled>no recordings on disk</option>";
+  if (keep && src.bearings.includes(keep)) b.value = keep;
+  $("cfg").innerHTML = src.sensor_configs.map(x => `<option>${x}</option>`).join("") || "<option value=''>none found</option>";
+  $("cfg-note").textContent = src.sensor_configs.length ? "" : `Copy ${src.example} to modelV4/sensor.json and set it up for your ADC (see dashboard/README.md).`;
+}
+async function poll() {
+  try {
+    const r = await fetch(`/api/state?since=${rows.length}&run=${runId}`, { cache: "no-store" }), s = await r.json();
+    failures = 0;
+    if (s.run_id !== runId) { resetRun(); runId = s.run_id; }
+    fillSources(s.sources);
+    const running = !s.idle && !s.done && !s.stopped;
+    $("start-panel").hidden = running ? true : !(s.idle || showStart);
+    $("pause").hidden = $("stop").hidden = !running; $("newrun").hidden = running || s.idle;
+    if (s.idle) { st = null; $("src").textContent = "Ready: pick a source and press Start"; $("conn").textContent = "idle"; }
+    else {
+      st = s; for (const row of s.rows) rows.push(row);
+      if (s.latest && s.latest.i !== lastI) { latest = s.latest; lastI = s.latest.i; }
+      $("conn").textContent = s.error ? "stopped with an error" : s.stopped ? "stopped" : s.done ? "source finished" : s.paused ? "paused" : "live";
+      $("pause").textContent = s.paused ? "Resume" : "Pause";
+      $("speed").hidden = !(running && s.speed); if (s.speed) $("speed").value = String(s.speed);
+      $("err").style.display = s.error ? "block" : "none"; if (s.error) $("err").textContent = "The run stopped: " + s.error;
+      draw();
+    }
+  } catch (e) { if (++failures > 2) $("conn").textContent = "server not reachable: start it again"; }
+  setTimeout(poll, 600);
+}
+const post = (u) => fetch(u, { method: "POST" }).then(r => r.json());
+$("pause").onclick = () => post(`/api/pause?on=${st && st.paused ? 0 : 1}`);
+$("speed").onchange = e => post(`/api/speed?v=${e.target.value}`);
+$("stop").onclick = () => { showStart = false; post("/api/stop"); };
+$("newrun").onclick = () => { showStart = true; $("start-panel").hidden = false; };
+document.querySelectorAll("input[name=kind]").forEach(r => r.onchange = () => {
+  const k = document.querySelector("input[name=kind]:checked").value; $("opt-sensor").hidden = k !== "sensor"; $("opt-replay").hidden = k !== "replay"; });
+$("go").onclick = async () => {
+  const k = document.querySelector("input[name=kind]:checked").value;
+  const q = k === "sensor" ? `kind=sensor&config=${encodeURIComponent($("cfg").value)}`
+    : `kind=replay&bearing=${$("bearing").value}&speed=${$("rspeed").value}&chain=${$("chain").checked ? 1 : 0}`;
+  $("go").disabled = true; $("start-err").textContent = "";
+  const res = await post(`/api/start?${q}`).catch(e => ({ error: String(e) }));
+  $("go").disabled = false;
+  if (res.error) { $("start-err").textContent = res.error; return; }
+  showStart = false; $("err").style.display = "none";
+};
+$("theme").onclick = () => { const d = document.documentElement, dark = d.dataset.theme ? d.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; d.dataset.theme = dark ? "light" : "dark"; draw(); };
+addEventListener("resize", draw);
+document.querySelectorAll("canvas").forEach(attachHover);
+
+fetch("/training.json").then(r => r.json()).then(t => {
+  const tab = (rows, head) => `<table>${head ? "<tr>" + head.map(h => `<th>${h}</th>`).join("") + "</tr>" : ""}${rows.map(r => "<tr>" + r.map((v, k) => k ? `<td class="num">${v}</td>` : `<th>${v}</th>`).join("") + "</tr>").join("")}</table>`;
+  $("train-body").innerHTML = `<div><h2>Data</h2>${tab(t.data)}<h2 style="margin-top:14px">Model</h2>${tab(t.model)}</div>
+    <div><h2>Results (validation)</h2>${tab(t.results, t.results_columns)}<div class="note">${t.caveat}</div><div class="note">${t._source}</div></div>`;
+});
+poll();
+</script>
+</body>
+</html>

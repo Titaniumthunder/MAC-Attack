@@ -1,0 +1,29 @@
+{
+ "_source": "Computed 30 Nov - 1 Dec 2026 from modelV4/v3 (modelV3's runs) and modelV4/rawdata; see docs/Model/18_modelV4_sensor_chain_simulation.md. Validation folds only: each bearing scored by networks that never trained on it, 7 bearings x 3 seeds.",
+ "data": [
+  ["Training bearings", "7 run-to-failure bearings (Paderborn: B02, B03, B04, B08, B09, B11, B12)"],
+  ["Raw recordings", "21.6 GB"],
+  ["Raw vibration samples", "1,559,142,400 (about 1.56 billion)"],
+  ["Measurements", "8,943 captures of 1.6 s (47.5 h of bearing run time)"],
+  ["Labels", "1,050 healthy, 4,509 faulty, 3,384 unlabelled"],
+  ["Held-out check", "University of Ottawa: 16 bearings, never trained on"]
+ ],
+ "model": [
+  ["Network", "13 inputs -> 32 -> 16 -> 4 outputs (status + health %)"],
+  ["Precision", "4-bit integer (INT4), quantization-aware training"],
+  ["Size", "992 weights = 496 bytes; 992 multiply-adds per inference"],
+  ["Hardware target", "Tiny-TPU Version 1: one INT4 x INT4 processing element"]
+ ],
+ "results_columns": ["", "Recorded data", "Through our sensor chain (simulated)"],
+ "results": [
+  ["Accuracy", "99.3 %", "99.3 %"],
+  ["F1 score", "0.995", "0.995"],
+  ["Alarm precision", "100 %", "100 %"],
+  ["Alarm recall", "99.2 %", "99.1 %"],
+  ["ROC-AUC", "0.999", "0.999"],
+  ["Failures caught", "21 / 21", "21 / 21"],
+  ["False alarms on healthy rows", "0 / 3,150", "0 / 3,150"],
+  ["Ottawa (unseen rig)", "100 %", "100 %"]
+ ],
+ "caveat": "Labels come from the anomaly detector, whose score is also a network input, so part of the agreement is by construction. 7 bearings from one test rig; never yet run on our motor."
+}

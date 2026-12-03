@@ -86,3 +86,9 @@ so no retrain. Run the AD7988-1 at 96 kSPS (not 42: the eval board's RC is the o
 the sensor's supply to the Pmod's VREF (5 V with 5 V; 3.3 V if VREF is 2.5 V). Mount the axis radially and
 horizontally on the bearing housing; the startup baseline needs 100 healthy measurements. The C feature spec for
 the ZCU104's ARM, its constants and test vectors are there too. See `chainsim/README.md`.
+
+## Live dashboard (`dashboard/`, 1 Dec 2026)
+
+Double-click `dashboard/Start Machine Guardian.bat`, choose live sensors or a simulated test (dataset), press Start:
+modelV4 running on the PC with status, health %, score, waveform, spectrum, z-scores, events, per-stage timing and the
+training numbers. See `dashboard/README.md`.

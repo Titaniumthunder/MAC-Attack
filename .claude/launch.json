@@ -2,6 +2,12 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "dashboard",
+      "runtimeExecutable": "C:/Users/James Manikyan/AppData/Local/Microsoft/WindowsApps/PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0/python.exe",
+      "runtimeArgs": ["modelV4/dashboard/server.py", "--port", "8050"],
+      "port": 8050
+    },
+    {
       "name": "training-dashboard",
       "runtimeExecutable": "model/.venv/bin/python",
       "runtimeArgs": ["-m", "http.server", "8765", "--bind", "127.0.0.1", "--directory", "model"],
