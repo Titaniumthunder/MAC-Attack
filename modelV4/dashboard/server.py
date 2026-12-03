@@ -30,6 +30,12 @@ STATIC = {"/": ("index.html", "text/html; charset=utf-8"), "/training.json": ("t
 
 
 _sources_cache = [0.0, None]
+SAVED = False                                       # --saved-features: replay only the feature tables in git (no raw data)
+
+
+def sensor_mod():
+    import sensor
+    return sensor
 
 
 def available_sources():
@@ -42,6 +48,8 @@ def available_sources():
     15, 19) are never offered."""
     if time.monotonic() - _sources_cache[0] < 10 and _sources_cache[1]:
         return _sources_cache[1]
+    if SAVED:
+        return _saved_sources()
     on_disk = sorted(p.name for p in c.PADERBORN_RAW.glob("B*") if (p / "vibrationData").is_dir()
                      and any((p / "vibrationData").iterdir()) and p.name not in c.PAD_LOCKED)
     test = [{"id": b, "label": f"{b} (Paderborn run-to-failure bearing)", "kind": "replay",
@@ -59,6 +67,25 @@ def available_sources():
     sensors = sorted(str(p.relative_to(c.REPO)).replace("\\", "/") for p in c.HERE.glob("*.json")
                      if p.name not in ("frozen.json", "sensor_example.json") and "sensor" in p.name)
     out = {"test": test, "training": training, "sensor_configs": sensors, "example": "modelV4/sensor_example.json"}
+    _sources_cache[:] = [time.monotonic(), out]
+    return out
+
+
+def _saved_sources():
+    """--saved-features: the recordings whose features are saved in git (modelV4/v3/data). No B01 (never processed)."""
+    import pandas as pd
+    data = c.V3 / "data"
+    ott = set(pd.read_csv(data / "ottawa.csv", usecols=["bearing"]).bearing) if (data / "ottawa.csv").exists() else set()
+    test = [{"id": f"U{n:02d}", "label": f"U{n:02d} (Ottawa, {c.OTT_TYPE[n]} fault)", "kind": "ottawa",
+             "note": f"University of Ottawa bearing {n}, a different test rig, never used in training: its healthy, "
+                     "developing and faulty recordings in a row, 26 windows after a 5-window baseline. Judge it by the "
+                     "network's call under Status (healthy / faulty): with only 5 baseline windows the score's threshold "
+                     "is tight, so Anomaly or Warning can show on healthy windows."}
+            for n in c.OTT_DEV if n in ott]
+    training = [{"id": b, "label": f"{b} (Paderborn)", "kind": "replay", "note": f"The deployed model was trained on {b}."}
+                for b in c.PAD_DEV if (data / f"paderborn_{b}.csv").exists()]
+    out = {"test": test, "training": training, "sensor_configs": [], "example": "modelV4/sensor_example.json",
+           "saved": True}
     _sources_cache[:] = [time.monotonic(), out]
     return out
 
@@ -88,7 +115,23 @@ class Controller:
         """model: "unseen" (a dataset bearing is scored by the network that never saw it; the default) or "deployed"
         (the exported model, trained on all 7 development bearings: what runs on our motor)."""
         net = self.model
-        if kind == "replay":
+        if kind in ("replay", "ottawa") and not bearing:
+            raise ValueError("No recording chosen. If the list is empty, the recordings are not on this computer: copy "
+                             "the modelV4/rawdata folder (22 GB, not in git) from a computer that has it, then reload "
+                             "the page, or use 'Start Machine Guardian (no raw data)', which needs none.")
+        if SAVED and kind in ("replay", "ottawa"):  # no raw data: the saved features of the same recordings
+            if chain:
+                raise ValueError("The simulated sensor chain needs the raw recordings; this dashboard runs from saved features.")
+            if kind == "replay":
+                if bearing not in c.PAD_DEV:
+                    raise ValueError(f"no saved features for {bearing!r}")
+                source, g_per_unit = E.SavedPaderborn(bearing), 1.0                   # tables are in g
+                if model == "unseen":
+                    net = E.unseen_model(bearing)
+            else:
+                source, g_per_unit = E.SavedOttawa(int(str(bearing).lstrip("Uu"))), 1 / 9.80665   # m/s^2
+            kind = "saved"
+        elif kind == "replay":
             folder = c.PADERBORN_RAW / bearing
             src = available_sources()
             if bearing not in [b["id"] for b in src["test"] + src["training"] if b["kind"] == "replay"]:
@@ -117,20 +160,30 @@ class Controller:
             raise ValueError(f"unknown source {kind!r}")
         if net is self.model:                       # the export: say what it was trained on
             name, hist, floor, fn = live.load_model(self.model)
-            seen = (f"{bearing} was never used in training" if kind in ("replay", "ottawa") and bearing not in c.PAD_DEV
-                    else f"trained on {bearing}" if kind == "replay" else "the model that runs on our motor")
+            seen = (f"{bearing} was never used in training" if kind in ("replay", "ottawa", "saved") and bearing not in c.PAD_DEV
+                    else f"trained on {bearing}" if kind in ("replay", "saved") else "the model that runs on our motor")
             net = (f"deployed model ({name}; trained on all 7 development bearings; {seen})", hist, floor, fn)
         eng = E.Engine(net, source, speed=speed, g_per_unit=g_per_unit)
+        if isinstance(getattr(source, "adc", None), sensor_mod().SoundCardADC):   # live audio: locked, stoppable capture
+            source.adc = D.LockedSoundCard(source.adc, lambda: eng.stop)
         with self.lock:
+            old = self.eng
             self.stop()
+        t = getattr(old, "thread", None)            # let the old run's recording finish before the new one records
+        if t is not None and t.is_alive():
+            t.join(timeout=10)
+        with self.lock:
             self.eng, self.run_id = eng, self.run_id + 1
-        threading.Thread(target=eng.run, daemon=True).start()
+        eng.thread = threading.Thread(target=eng.run, daemon=True)
+        eng.thread.start()
         print(f"started: {E.describe(source)}", flush=True)
 
     def recording(self):
-        """True while a live-sensor run is using the audio input (no rescan then: it restarts the audio library)."""
+        """True while a live-sensor run's thread is alive, including the second or two after Stop while its last capture
+        finishes: no rescan or signal check then (a rescan restarts the audio library under the recording)."""
         e = self.eng
-        return e is not None and not e.stop and not e.done and E.describe(e.source) == "Live sensors on the motor"
+        t = getattr(e, "thread", None)
+        return e is not None and t is not None and t.is_alive() and E.describe(e.source) == "Live sensors on the motor"
 
     def stop(self):
         if self.eng is not None:
@@ -141,9 +194,9 @@ class Controller:
         with self.lock:
             eng, rid = self.eng, self.run_id
         if eng is None:
-            return {"idle": True, "run_id": rid, "sources": available_sources()}
+            return {"idle": True, "run_id": rid, "sources": available_sources(), "saved": SAVED}
         s = eng.state(since if run == rid else 0)
-        s.update(idle=False, run_id=rid, stopped=eng.stop, sources=available_sources())
+        s.update(idle=False, run_id=rid, stopped=eng.stop, sources=available_sources(), saved=SAVED)
         return s
 
 
@@ -232,7 +285,11 @@ def main():
     ap.add_argument("--port", type=int, default=8050)
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--open", action="store_true", help="open the page in the browser")
+    ap.add_argument("--saved-features", action="store_true", help="replay recordings from the feature tables saved in git "
+                    "(modelV4/v3/data): no raw data needed; no waveform, spectrum, sensor chain or B01")
     a = ap.parse_args()
+    global SAVED
+    SAVED = a.saved_features
     url = f"http://127.0.0.1:{a.port}/"
     with socket.socket() as s:                      # already running (e.g. a second double-click): just show it
         if s.connect_ex(("127.0.0.1", a.port)) == 0:

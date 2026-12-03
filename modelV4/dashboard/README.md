@@ -31,6 +31,18 @@ Closing its window stops the dashboard, and starting it again while it runs just
 Python and the page needs no internet, so it runs the same on every system. The recorded data (`modelV4/rawdata/`,
 22 GB) is not in git: copy it onto another computer to use Test data and Training data there.
 
+**No raw recordings on this computer?** Use **Start Machine Guardian (no raw data)** instead: `.bat` on Windows,
+`.command` on a Mac, `start_machine_guardian_no_raw_data.sh` on Linux. It replays the same recordings from the
+features saved in git (`modelV4/v3/data`, a few MB), so it works straight after a clone or pull.
+- **Same answers:** status, health %, alarms and the fair-test models are the same as with the raw recordings, because
+  the model only ever sees these features. Checked: B03 fair test Failing at 550, B12 at 599, B03 deployed at 548, and
+  Ottawa U05's calls and health all equal the raw replays.
+- **What it cannot show:** the waveform and the spectrum (they need the signal), the simulated sensor chain, and B01
+  (never processed into features).
+- **Live sensors** work as usual.
+- **Port 8051**, so it can run next to the full dashboard (8050). It is the same program started with
+  `--saved-features`.
+
 On the page, pick one of three sources and press **Start**:
 
 | Choice | What runs | Model |
@@ -103,6 +115,18 @@ bearing. Leave the motor running healthy for the first 100 measurements, and do 
 Advanced: the AD7988-1 Pmod path (a board writing capture files into a folder) still works through a sensor
 configuration file (`modelV4/sensor_example.json`; "Advanced" on the page, or `--sensor`).
 
+## Checked (2 Dec 2026: no-raw-data version, live-run crash fix)
+
+- Saved-features mode lists the 7 training and 16 Ottawa bearings, with the results above. It refuses the sensor
+  chain and B01 with a clear message.
+- A Start with no recording chosen (the empty list on a computer without the raw data) now says what to do instead of
+  "TypeError ... PosixPath".
+- **Crash fixed:** starting a live run while the previous one was still finishing its last capture crashed the server
+  (Windows access violation), because two recordings overlapped in the audio library. Every recording, rescan and
+  signal check now holds one lock; Stop interrupts the wait between captures; and a new run waits for the old one's
+  recording to end. A soak test (8 live start/stop cycles, including Start right after Stop, with rescans and signal
+  checks fired at the same time) passes. Before the fix it crashed in cycle 2.
+
 ## Checked (2 Dec 2026: test / training data, Ottawa, live sensors, Mac and Linux)
 
 - Data groups: Test = B01 + 16 Ottawa bearings; Training = the 7 development bearings.
@@ -150,6 +174,7 @@ Not checked: a real sensor, a USB audio interface or a serial rpm source (none h
 | File | What |
 |---|---|
 | `Start Machine Guardian.bat` / `.command` / `start_machine_guardian.sh` | Double-click launchers for Windows / Mac / Linux |
+| `Start Machine Guardian (no raw data).bat` / `.command` / `start_machine_guardian_no_raw_data.sh` | The same, replaying saved features (no raw data needed), port 8051 |
 | `devices.py` | Finds the audio inputs and serial ports, signal and speed checks (`python devices.py` lists them) |
 | `server.py` | Serves the page, `/api/state` (JSON) and Start / Stop / Pause; starts and replaces the engine |
 | `engine.py` | live.py's loop in a thread, plus waveform, spectrum, z-scores, events and timing; the Ottawa replay and the fair-test networks |

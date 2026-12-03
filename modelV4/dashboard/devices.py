@@ -11,9 +11,13 @@ Speed: a microcontroller counting the Hall sensor's pulses and printing the rpm,
 
 Needs the sounddevice and pyserial packages; missing() says which are absent (the launchers install them).
 """
-import re, sys, time
+import re, sys, threading, time
 
 import numpy as np
+
+# One lock around every call into the audio library: rescanning restarts it, and a restart while another thread is
+# recording or listing devices is a native crash (access violation), not a Python error.
+AUDIO_LOCK = threading.Lock()
 
 VIRTUAL = ("voicemeeter", "vb-audio", "sonar", "sound mapper", "primary sound capture", "stereo mix", "virtual",
            "cable output", "blackhole", "soundflower", "loopback", "teams audio", "zoomaudio", "nvidia broadcast",
@@ -43,6 +47,11 @@ def _key(name):
 def audio_inputs(rescan=True):
     """[{index, name, host, rate, channels, virtual, headset, new, score}], best first. rescan: ask the OS again (only
     while nothing is recording: it restarts the audio library)."""
+    with AUDIO_LOCK:
+        return _audio_inputs(rescan)
+
+
+def _audio_inputs(rescan):
     global _first_seen
     import sounddevice as sd
     if rescan:
@@ -108,10 +117,36 @@ def pick_serial(ports):
     return usb[0] if len(usb) == 1 else None
 
 
+class LockedSoundCard:
+    """sensor.SoundCardADC for the dashboard: every recording holds AUDIO_LOCK (so a rescan or a signal check can never
+    restart the audio library under it, nor two recordings overlap), and the wait between captures ends as soon as
+    should_stop() says so, so Stop takes effect within a capture instead of after the whole interval."""
+
+    def __init__(self, base, should_stop):
+        self.sd, self.spec, self.fs, self.n, self.interval = base.sd, base.spec, base.fs, base.n, base.interval
+        self.should_stop = should_stop
+
+    def captures(self):
+        import pandas as pd
+        nxt = time.monotonic()
+        while not self.should_stop():
+            while time.monotonic() < nxt:
+                if self.should_stop():
+                    return
+                time.sleep(0.05)
+            nxt = time.monotonic() + self.interval
+            t = pd.Timestamp.now()
+            with AUDIO_LOCK:
+                x = self.sd.rec(self.n, samplerate=self.fs, channels=self.spec["channels"], dtype="float32",
+                                device=self.spec["device"], blocking=True)
+            yield np.asarray(x)[:, self.spec["channel"]].astype(np.float64), self.fs, {}, t
+
+
 def check_audio(index, rate, seconds=0.5, fullscale_v=1.0, vdd=5.0):
     """Record briefly from one input: is anything there? Returns levels in input full scale and in g."""
     import sounddevice as sd
-    x = sd.rec(int(seconds * rate), samplerate=rate, channels=1, dtype="float32", device=index, blocking=True)[:, 0]
+    with AUDIO_LOCK:
+        x = sd.rec(int(seconds * rate), samplerate=rate, channels=1, dtype="float32", device=index, blocking=True)[:, 0]
     x = x.astype(float) - x.mean()
     sens = 0.020 * vdd / 5                          # V/g, ratiometric
     rms, peak = float(np.sqrt((x * x).mean())), float(np.abs(x).max())

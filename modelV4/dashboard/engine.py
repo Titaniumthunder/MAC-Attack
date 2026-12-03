@@ -100,6 +100,45 @@ def unseen_model(bearing, seed=0):
     return name, max(cfg["history"], 1), np.array(c.SIGMA_FLOOR), lambda X: I.forward_int(np.asarray(X, np.float64), m)[2]
 
 
+FEATURE_COLS = [f"accA_{k}" for k, _ in c.FEATURES]
+
+
+class SavedPaderborn:
+    """A Paderborn bearing replayed from its saved feature table (modelV4/v3/data/paderborn_<B>.csv, in git): the 7
+    features of every measurement, as prep.py computed them from the raw recording, plus speed and temperature. Same
+    rows, order and warm-up skip as the raw replay, so status, health and alarms are the same; only the signal itself
+    (waveform, spectrum) is not there."""
+
+    def __init__(self, exp):
+        c.assert_unlocked([exp])
+        self.exp, self.path = exp, c.V3 / "data" / f"paderborn_{exp}.csv"
+        if not self.path.exists():
+            raise ValueError(f"no saved features for {exp} ({self.path.name} is not in modelV4/v3/data)")
+
+    def read(self):
+        t = pd.read_csv(self.path, parse_dates=["timestamp"])
+        for r in t[~t.warmup.astype(bool)].itertuples():
+            yield {"features": {k: float(getattr(r, k)) for k in FEATURE_COLS}, "fs": None, "rpm": float(r.speed_rpm),
+                   "temp_c": float(r.T1_C), "time": r.timestamp}
+
+
+class SavedOttawa(OttawaReplay):
+    """An Ottawa bearing replayed from the saved window features (modelV4/v3/data/ottawa.csv, in git), in the order and
+    with the baseline windows of OttawaReplay."""
+
+    def read(self):
+        t = pd.read_csv(c.V3 / "data" / "ottawa.csv")
+        t = t[(t.bearing == self.n) & (t.role != "skip")].sort_values(["stage", "win"])
+        if t.empty:
+            raise ValueError(f"no saved features for Ottawa bearing {self.n}")
+        t0 = pd.Timestamp("2023-05-08 12:00")
+        for r in t.itertuples():
+            i = int(r.win) * (c.WIN // 2)
+            yield {"features": {k: float(getattr(r, k)) for k in FEATURE_COLS}, "fs": None, "rpm": float(r.speed_rpm),
+                   "temp_c": np.nan, "time": t0 + pd.Timedelta(minutes=10 * int(r.stage), seconds=i / c.FS), "role": r.role,
+                   "label": f"{OTT_STAGES[int(r.stage)]} recording, {i / c.FS:.1f}-{(i + c.WIN) / c.FS:.1f} s"}
+
+
 def _spectrum(x):
     """Amplitude spectrum of one 42 kHz window in log-spaced bins (g RMS per bin), for display only."""
     d = x - x.mean()
@@ -150,13 +189,17 @@ class Engine:
             if self.stop:
                 return
             t1 = time.perf_counter()
-            if meas.get("x42") is not None:             # already at 42 kHz and filtered (Ottawa)
-                x = np.asarray(meas["x42"], float)
+            x = None
+            if meas.get("features") is not None:        # saved features (no raw recording on this computer)
+                feats = meas["features"]
             else:
-                x = F.to_42k(np.asarray(meas["samples"], float), meas["fs"])[:c.WIN]
-            if len(x) < c.WIN:
-                raise ValueError(f"capture {k}: {len(x)} samples at 42 kHz, need {c.WIN} (1.6 s)")
-            feats = F.window_features(x)
+                if meas.get("x42") is not None:         # already at 42 kHz and filtered (Ottawa)
+                    x = np.asarray(meas["x42"], float)
+                else:
+                    x = F.to_42k(np.asarray(meas["samples"], float), meas["fs"])[:c.WIN]
+                if len(x) < c.WIN:
+                    raise ValueError(f"capture {k}: {len(x)} samples at 42 kHz, need {c.WIN} (1.6 s)")
+                feats = F.window_features(x)
             t2 = time.perf_counter()
             if not np.isfinite(list(feats.values())).all() or feats["accA_rms"] * self.g_per_unit < 1e-6:
                 if not getattr(self, "_silent", False):  # a silent or unplugged input: say so once, skip it
@@ -212,12 +255,14 @@ class Engine:
             t5 = time.perf_counter()
             row["ms"] = {"features": round(1e3 * (t2 - t1), 2), "baseline_inputs": round(1e3 * (t3 - t2), 2),
                          "network_1row": round(1e3 * t_one, 3), "total": round(1e3 * (t5 - t1), 2)}
-            wmin, wmax = _envelope(x * self.g_per_unit)
-            f, a = _spectrum(x * self.g_per_unit)
-            latest = {"i": k, "wave_min": np.round(wmin, 4).tolist(), "wave_max": np.round(wmax, 4).tolist(),
-                      "wave_seconds": c.WIN / c.FS, "spec_f": np.round(f, 1).tolist(), "spec_g": [float(f"{v:.4g}") for v in a],
-                      "z": None if z is None else [round(v, 3) for v in z], "fs_in": int(meas["fs"]),
-                      "features": {n: float(feats[f"accA_{k2}"]) for n, (k2, _) in zip(FEATURE_NAMES, c.FEATURES)}}
+            latest = {"i": k, "z": None if z is None else [round(v, 3) for v in z], "fs_in": int(meas.get("fs") or 0),
+                      "wave_min": None, "wave_max": None, "spec_f": None, "spec_g": None, "wave_seconds": c.WIN / c.FS}
+            if x is not None:                           # the signal itself (not there when replaying saved features)
+                wmin, wmax = _envelope(x * self.g_per_unit)
+                f, a = _spectrum(x * self.g_per_unit)
+                latest.update(wave_min=np.round(wmin, 4).tolist(), wave_max=np.round(wmax, 4).tolist(),
+                              spec_f=np.round(f, 1).tolist(), spec_g=[float(f"{v:.4g}") for v in a])
+            latest["features"] = {n: float(feats[f"accA_{k2}"]) for n, (k2, _) in zip(FEATURE_NAMES, c.FEATURES)}
             with self.lock:
                 self.rows.append(row)
                 self.latest = latest
@@ -244,6 +289,10 @@ class Engine:
 
 
 def describe(src):
+    if isinstance(src, SavedOttawa):
+        return f"Test data: Ottawa bearing {src.exp} ({src.kind} fault), from its saved features"
+    if isinstance(src, SavedPaderborn):
+        return f"Dataset bearing {src.exp} (Paderborn), from its saved features"
     if isinstance(src, OttawaReplay):
         return f"Test data: Ottawa bearing {src.exp} ({src.kind} fault), healthy -> developing -> faulty"
     if isinstance(src, ChainReplay):

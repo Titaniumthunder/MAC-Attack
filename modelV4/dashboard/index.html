@@ -263,9 +263,14 @@ function strip() {
   hover["c-levels"] = mx => { const i = Math.floor((mx - x0) / cw), r = rows.find(q => q.i === i); return r && r.level != null ? `<b>#${r.i}</b> ${st.levels[r.level]}` : null; };
 }
 
+function noSignal(c, text) {
+  const { g, w, h } = c; g.fillStyle = css("--ink3"); g.textAlign = "center"; g.fillText(text, w / 2, h / 2);
+}
+const NO_RAW = "Not available: this run uses saved features, not the raw recording";
 function wave() {
   const c = setup($("c-wave")), { g, w, h } = c, x0 = 44, x1 = w - 10, y0 = 8, y1 = h - 22;
   if (!latest) return;
+  if (!latest.wave_min) { hover["c-wave"] = null; return noSignal(c, NO_RAW); }
   const mn = latest.wave_min, mx = latest.wave_max, a = Math.max(...mx.map(Math.abs), ...mn.map(Math.abs), 1e-6) * 1.1;
   const Y = v => y0 + (y1 - y0) * (1 - (v + a) / (2 * a)), X = k => x0 + (x1 - x0) * k / (mn.length - 1);
   frame(c, x0, y0, x1, y1, niceTicks(-a, a, 4).map(t => ({ y: Y(t), label: t })), null, `${latest.wave_seconds.toFixed(1)} s`);
@@ -280,6 +285,7 @@ function wave() {
 function spectrum() {
   const c = setup($("c-spec")), { g, w, h } = c, x0 = 44, x1 = w - 10, y0 = 8, y1 = h - 22;
   if (!latest) return;
+  if (!latest.spec_f) { hover["c-spec"] = null; return noSignal(c, NO_RAW); }
   const f = latest.spec_f, a = latest.spec_g.map(v => Math.log10(Math.max(v, 1e-6)));
   const lo = Math.floor(Math.min(...a)), hi = Math.ceil(Math.max(...a));
   const X = v => x0 + (x1 - x0) * (Math.log10(v) - 1) / (Math.log10(15000) - 1), Y = v => y1 - (y1 - y0) * (v - lo) / (hi - lo || 1);
@@ -361,24 +367,25 @@ function draw() {
 }
 
 // ------------------------------------------------------------ data
-let failures = 0, runId = -1, showStart = false, sourcesKey = "", srcs = null, devs = null;
+let failures = 0, runId = -1, showStart = false, sourcesKey = "", srcs = null, devs = null, savedMode = false;
 const kind = () => document.querySelector("input[name=kind]:checked").value;
 function dataNote() {
   const k = kind(); if (k === "live" || !srcs) return;
   const x = (srcs[k] || []).find(b => b.id === $("bearing").value);
   $("model-l").hidden = k !== "training";
-  $("chain-l").hidden = !x || x.kind !== "replay";
+  $("chain-l").hidden = savedMode || !x || x.kind !== "replay";
   if (!x) { $("bearing-note").textContent = ""; return; }
   $("bearing-note").textContent = k === "test" ? x.note
     : $("model").value === "deployed" ? `${x.note} Good for showing the dashboard, not a test of unseen data.`
     : `Fair test: ${x.id} is scored by the network trained on the other 6 recordings, as in the validation results (99 % accuracy, F1 0.995).`;
 }
 function showKind() {
-  const k = kind(); $("opt-live").hidden = k !== "live"; $("opt-data").hidden = k === "live";
+  const k = kind(); $("opt-live").hidden = k !== "live"; $("opt-data").hidden = k === "live"; $("go").disabled = false;
   $("bearing-note").textContent = "";
   $("start-note").textContent = k === "live"
     ? "The first 100 measurements become this motor's healthy baseline (about 30 minutes at one every 18 s): keep the motor running normally and the sensor still. Nothing is judged until then."
-    : k === "test" ? "Paderborn B01 runs with the deployed model; Ottawa bearings use their own 5 healthy windows as the baseline. Locked test bearings are not offered."
+    : k === "test" ? (savedMode ? "Saved-data mode: the 16 Ottawa bearings (B01 has no saved features). They use their own 5 healthy windows as the baseline. Locked test bearings are not offered."
+                                : "Paderborn B01 runs with the deployed model; Ottawa bearings use their own 5 healthy windows as the baseline. Locked test bearings are not offered.")
     : "Each of these 7 recordings was used to train the deployed model. The fair-test model is the validation network that left it out.";
   if (k === "live") loadDevices(true); else fillData();
 }
@@ -386,8 +393,16 @@ function fillData() {
   if (!srcs) return; const k = kind(); if (k === "live") return;
   const list = srcs[k] || [], b = $("bearing"), keep = b.value;
   $("data-label").textContent = k === "test" ? "Test recording" : "Training recording";
-  b.innerHTML = list.map(x => `<option value="${x.id}">${x.label}</option>`).join("") || "<option disabled>none on this computer</option>";
+  b.innerHTML = list.map(x => `<option value="${x.id}">${x.label}</option>`).join("") || `<option value="">none on this computer</option>`;
   if (list.some(x => x.id === keep)) b.value = keep; else if (k === "training" && list.some(x => x.id === "B03")) b.value = "B03";
+  $("go").disabled = !list.length;
+  if (!list.length) {
+    $("model-l").hidden = $("chain-l").hidden = true;
+    $("bearing-note").innerHTML = `<span style="color:var(--critical)">No recordings on this computer.</span> They are not in git (22 GB): copy the
+      <b>modelV4/rawdata</b> folder from a computer that has it into this copy of the repo, then reload this page. Or open
+      <b>Start Machine Guardian (no raw data)</b> instead: it replays the same recordings from features saved in git. Live sensors work either way.`;
+    return;
+  }
   dataNote();
 }
 function resetRun() {
@@ -398,6 +413,8 @@ function resetRun() {
 }
 function fillSources(src) {
   const key = JSON.stringify(src); if (key === sourcesKey) return; sourcesKey = key; srcs = src;
+  savedMode = !!src.saved;
+  document.querySelector("header h1").innerHTML = savedMode ? 'Machine Guardian <span class="sub" style="font-weight:500">· saved data (no raw recordings needed)</span>' : "Machine Guardian";
   fillData();
   $("cfg").innerHTML = src.sensor_configs.map(x => `<option>${x}</option>`).join("") || "<option value=''>none found</option>";
   $("cfg-note").textContent = src.sensor_configs.length ? "" : ` (copy ${src.example} to modelV4/sensor.json first)`;
@@ -425,7 +442,9 @@ async function loadDevices(rescan) {
   rpmUi();
 }
 function rpmUi() { const f = $("rpmsrc").value === "fixed"; $("rpm-fixed-l").hidden = !f; $("check-rpm").hidden = f; }
-let devTimer = setInterval(() => { if (!$("start-panel").hidden && kind() === "live") loadDevices(true); }, 4000);
+let devBusy = false;                                    // one device request at a time, a rescan every 10 s
+setInterval(async () => { if (devBusy || $("start-panel").hidden || kind() !== "live") return;
+  devBusy = true; try { await loadDevices(true); } finally { devBusy = false; } }, 10000);
 async function poll() {
   try {
     const r = await fetch(`/api/state?since=${rows.length}&run=${runId}`, { cache: "no-store" }), s = await r.json();
@@ -479,7 +498,8 @@ $("go").onclick = async () => {
     q = `kind=live&device=${dev}&rate=${rate}&rpm_source=${ser ? "serial" : "fixed"}&port=${ser ? encodeURIComponent(rs.slice(7)) : ""}`
       + `&rpm=${$("rpm-fixed").value}&vdd=${$("vdd").value}&fullscale_v=${$("fsv").value}&interval_s=${$("interval").value}`;
   } else {
-    const x = (srcs[k] || []).find(b => b.id === $("bearing").value); if (!x) return;
+    const x = (srcs[k] || []).find(b => b.id === $("bearing").value);
+    if (!x) { $("start-err").textContent = "Choose a recording first."; return; }
     q = `kind=${x.kind}&bearing=${x.id}&speed=${$("rspeed").value}&chain=${$("chain").checked && x.kind === "replay" ? 1 : 0}`
       + `&model=${k === "training" ? $("model").value : "deployed"}`;
   }
