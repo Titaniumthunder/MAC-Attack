@@ -23,7 +23,7 @@ As of 2 Dec 2026 this chain is not live yet: the sensors are not hooked up, and 
 ├── tinytpu/                 The chip and its boards (see tinytpu/README.md)
 │   ├── chip/                Tiny-TPU Version 1: RTL, cocotb test, Tiny Tapeout files
 │   ├── model/               The professor's INT4 starter kit
-│   ├── mac_mlp/             Exports the starter kit's model to C headers (some of its default outputs are removed folders)
+│   ├── mac_mlp/             Exports the starter kit's model to the ZedBoard C header
 │   ├── rp2350/              MicroPython host drivers for the Tiny Tapeout demo board
 │   ├── fpga_zed/            ZedBoard: AXI wrapper, the committed Vivado project, ARM test programs
 │   ├── fpga_zcu104/         ZCU104: Vivado / SDK scripts and sensor drivers (not built yet, not run on the board)

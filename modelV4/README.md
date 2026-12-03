@@ -2,10 +2,10 @@
 
 modelV4 is its own folder, a copy of modelV3's code (30 Nov 2026) plus the live sensor input. It has **no trained
 model of its own yet**: `live.py` runs modelV3's exported model, read only. `config.writable` refuses any write under
-`modelV3/` or `model/`, and the scripts that write outside the folder now use modelV4 names
+`modelV4/v3/` or `modelV4/base/` (modelV3 and the old `model/` folder, moved there on 1 Dec 2026), and the scripts that write outside the folder now use modelV4 names
 (`docs/Model/19_modelV4_bearing_status_and_health.pdf`, `tinytpu/fpga_zed/sw/modelv4_int4.h`), so nothing run from
-here can overwrite modelV3. `../modelV3/README.md` and `../modelV2/README.md` explain the pipeline, the network and
-the INT4 host flow; all of it applies here.
+here can overwrite modelV3. `v3/README.md` and `v3/README_modelV2.md` explain the pipeline, the network and
+the INT4 host flow; all of it applies here (their commands use the folders from before the move).
 
 What is new:
 
@@ -15,14 +15,14 @@ What is new:
 | `sensor_example.json` | Its configuration; copy to `sensor.json` and edit |
 | `live.py` | `--sensor` (new) or `--replay`; runs an INT4 export (`quant4.json`, the Tiny-TPU Version 1 integer flow) or an INT8 one; `--save-raw` keeps every capture; `--out` writes every row's results |
 | `pipeline.py` | `RESAMPLE` also takes 96 and 192 kHz (sound cards); 42, 64, 128 kHz unchanged |
-| `config.py` | `writable` also refuses `modelV3/` |
+| `config.py` | `writable` also refuses `v3/` |
 | `tests/test_sensor.py` | The sensor input and the model loading (no hardware needed) |
 
 ## Run it
 
 ```
 copy modelV4\sensor_example.json modelV4\sensor.json        # then edit it
-python modelV4/live.py --model modelV3/export/20261118-230616_A_int4_int4/seed0 --sensor modelV4/sensor.json
+python modelV4/live.py --model modelV4/v3/export/20261118-230616_A_int4_int4/seed0 --sensor modelV4/sensor.json
 ```
 
 It prints one line per measurement and keeps `modelV4/live_status.html` up to date. The first 100 measurements

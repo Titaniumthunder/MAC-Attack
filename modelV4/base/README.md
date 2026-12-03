@@ -1,9 +1,12 @@
 # Machine Guardian model (motor faults, University of Ottawa dataset)
 
 > **This README describes the original Ottawa model (step 01–02 of the model's history), which is no longer the
-> current model.** The current model is the frozen modelV2 (`modelV2/`, document
-> `docs/Model/13_modelV2_bearing_status_and_health.pdf`); see `docs/Model/README.md` for the reading order of every
-> model document.
+> current model.** `modelV4/` runs modelV3's INT4 export (`../v3/`); see `docs/Model/README.md` for the reading
+> order of every model document.
+>
+> **Moved 1 Dec 2026:** this folder was `model/`, so read `model/` below as `modelV4/base/`. The accelerator's
+> `mac.py`, `rtl/` and `tb/` are now in `accel/`. `modelV2/` and `mac_attack_accel_MLP/` were removed (git history,
+> commit `f8d6c87d`). The commands below were not rerun after the move; for the Python setup use the root README.
 
 The model the on-chip MLP (`mac_attack_accel_MLP/`, step 15) runs: healthy or faulty, from the vibration of an electric
 motor. **Start with `docs/Model/01_Ottawa_three_accelerometer_model_E0-E3.pdf`** (in the repo's top folder): the whole system from the data to the chip, with every
