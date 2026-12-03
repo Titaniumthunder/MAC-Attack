@@ -2,7 +2,7 @@
 
 Every document about the Machine Guardian model is in this folder, numbered in the order the work happened, so reading
 01, 02, 03, ... follows our progress; the highest number is the newest document. **The current model** is
-`13_modelV2_bearing_status_and_health.pdf`, the frozen modelV2 (code in `modelV2/`); `14` is a review of it, `15` is its first run on the ZedBoard, and `16` runs both models on the Tiny-TPU chip RTL. Lettered files (`07a`, `02b`) are
+`13_modelV2_bearing_status_and_health.pdf`, the frozen modelV2 (its code was removed from the repo on 1 Dec 2026; `modelV4/` now runs modelV3, `17_modelV3_how_it_works.pdf`); `14` is a review of it, `15` is its first run on the ZedBoard, and `16` runs both models on the Tiny-TPU chip RTL. Lettered files (`07a`, `02b`) are
 supporting records for the document with the same number and sit in a `supporting_*` subfolder.
 
 ## The progression
@@ -89,10 +89,13 @@ of the order. A document that replaces an older one keeps its own number; move t
 it is wrong, not just because it is old.
 
 Markdown sources and raw outputs (results tables, `*_REPORT.md` files that the builders turn into these PDFs, run
-folders) stay next to the code that writes them, in `model/results/` and `modelV2/`; this folder holds the finished
+folders) stay next to the code that writes them, in `modelV4/base/results/`; this folder holds the finished
 documents.
 
 ## Rebuilding
+
+Since 1 Dec 2026 `model/` below is `modelV4/base/`, and `modelV2/` is only in git history (commit `f8d6c87d`). The
+builders were not rerun after the move.
 
 The builder scripts (in `model/report/` unless shown) write to these names:
 

@@ -11,25 +11,29 @@
 #        tinytpu_test         ALL TINY-TPU TESTS PASSED (5/5)
 #        modelv2_int4_test    ALL MODELV2 INT4 TESTS PASSED (4/4)
 #        modelv3_int4_test    ALL MODELV3 INT4 TESTS PASSED (4/4)
+#   The sensor build (build_sensor_bitstream.tcl, sdk_build.tcl sensor) takes a second word:
+#        xsct run_on_board.tcl sensor_test sensor        (or tinytpu_test, modelv3_int4_test, board_link)
 #   Run it again with another program name for the next test (it resets the board and reloads everything).
 #
 # The same steps the SDK's Run As > Launch on Hardware does with "Reset entire system", "Program FPGA",
 # "Run ps7_init" and "Run ps7_post_config" ticked.
 
-set apps {tinytpu_model_test tinytpu_test modelv2_int4_test modelv3_int4_test board_link}
+set sensor [expr {[lindex $argv 1] eq "sensor"}]
+set apps [expr {$sensor ? {tinytpu_test modelv3_int4_test board_link sensor_test} : {tinytpu_model_test tinytpu_test modelv2_int4_test modelv3_int4_test board_link}}]
 set app [lindex $argv 0]
-if {$app eq ""} { set app tinytpu_model_test }
+if {$app eq ""} { set app [lindex $apps 0] }
 if {[lsearch -exact $apps $app] < 0} {
     puts "Unknown program '$app'. One of: $apps"
     exit 1
 }
 
 set here [file dirname [file normalize [info script]]]
-set sdk  [file join $here tinytpu_zed_project tinytpu_zed.sdk]
+set proj [expr {$sensor ? "tinytpu_zed_sensor" : "tinytpu_zed"}]
+set sdk  [file join $here ${proj}_project ${proj}.sdk]
 set hdf  [file join $sdk system_wrapper.hdf]
 set bit  [file join $sdk system_wrapper.bit]
 set init [file join $sdk ps7_init.tcl]
-set elf  [file join $here tinytpu_zed_project sw_build $app $app.elf]
+set elf  [file join $here ${proj}_project sw_build $app $app.elf]
 foreach f [list $hdf $bit $init $elf] {
     if {![file exists $f]} { puts "RUN FAILED: missing $f. Run build_bitstream.tcl and sdk_build.tcl first."; exit 1 }
 }

@@ -18,6 +18,12 @@
       "runtimeExecutable": "model/.venv/bin/python",
       "runtimeArgs": ["-m", "http.server", "8765", "--bind", "127.0.0.1", "--directory", "model"],
       "port": 8765
+    },
+    {
+      "name": "machine-guardian-dashboard",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8050", "--bind", "127.0.0.1", "--directory", "Alex/dashboard"],
+      "port": 8050
     }
   ]
 }

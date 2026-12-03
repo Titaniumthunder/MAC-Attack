@@ -15,13 +15,22 @@ import numpy as np
 import scipy.io as sio
 import torch
 
+import pandas as pd
+
 import config as c                                      # modelV4/
 import live
 import net as N
 import pipeline as F
+import sensor
+
+sys.path.insert(0, str(REPO / "modelV4" / "chainsim"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import reference as ref
+import board_link
+import make_bench_window
 
 EXPORT = REPO / "modelV4/v3/export/20261118-230616_A_int4_int4/seed0"
-RECORDING = REPO / "model/newdata/B08/vibrationData/data_B08_M00001.mat"       # raw data, not in git
+RECORDING = REPO / "modelV4/base/newdata/B08/vibrationData/data_B08_M00001.mat"       # raw data, not in git
 
 
 def bench(fn, runs):
@@ -44,6 +53,31 @@ def cpu():
         return subprocess.run(["sysctl", "-n", "machdep.cpu.brand_string"], capture_output=True, text=True, check=True).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return platform.processor() or platform.machine()
+
+
+def python_bench(int4, runs):
+    """The same window and the same stages as the board's B command, with modelV4's code."""
+    codes, rpm, base, prev = make_bench_window.values()[:4]
+    cfg = sensor.load_config(REPO / "modelV4/sensor_board_example.json")
+    x16 = codes.astype(np.uint16)
+
+    def features():
+        g = sensor.to_g(x16.astype(np.float64), cfg)
+        return F.window_features(F.to_42k(g, 96000)[: c.WIN])
+
+    def inputs(f):
+        Fm = np.array([np.log(f[f"accA_{n}"]) if lg else f[f"accA_{n}"] for n, lg in c.FEATURES])
+        Z, s = ref.zscore(Fm, rpm, base)
+        rows = np.vstack([prev, Z])
+        return F.network_inputs(rows, np.full(4, s[0]), np.full(4, rpm), F.history(rows), np.full(4, c.HIST))[-1:]
+
+    f = features()
+    x = inputs(f)
+    t_features, t_model = bench(features, runs)[0], bench(lambda: int4(x), runs)[0]
+    t_total = bench(lambda: int4(inputs(features())), runs)[0]
+    # the values stored with the window were computed by this same code: there is nothing to compare Python with
+    return {"us_features": t_features * 1e6, "us_arm": t_model * 1e6, "us_pe": -1, "us_total": t_total * 1e6,
+            "reference": True}
 
 
 def main():
@@ -76,6 +110,9 @@ def main():
         print(f"| {label} | {fmt(med)} | {fmt(p95)} |")
     if not RECORDING.exists():
         print("\nNo recorded capture on this computer: synthetic signal only (the time does not depend on the content).")
+    print("\nThe speed bench's window in Python (the row beside board_link.py --bench):\n")
+    print(board_link.BENCH_HEADER)
+    print(board_link.bench_row(f"PC, Python and NumPy ({cpu()})", python_bench(int4, min(a.runs, 100))))
 
 
 if __name__ == "__main__":

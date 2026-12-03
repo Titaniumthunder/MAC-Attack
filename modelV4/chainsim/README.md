@@ -4,7 +4,7 @@ The question: does modelV3 still work when its input comes from the hardware on 
 (`MAC_Attack_Revised_Equipment_BOM_Clean.xlsx`, 11 Nov 2026) instead of the Paderborn rig's sensors? That hardware
 is the **EVAL-ADXL1005Z** wideband accelerometer eval board, the **EVAL-AD7988-1-PMDZ** 16-bit SPI Pmod ADC (at most
 100 kSPS), the ZCU104's ARM, and the Hall-effect RPM sensor. No temperature sensor, so the temperature rule stays
-off. The 30 Nov 2026 answers are below. Nothing here writes under `model/`, `modelV2/` or `modelV3/`
+off. The 30 Nov 2026 answers are below. Nothing here writes under `modelV4/base/` or `modelV4/v3/`
 (`config.writable` refuses it); modelV3's runs and export are only read.
 
 ## Answers

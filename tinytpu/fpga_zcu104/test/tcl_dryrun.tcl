@@ -1,20 +1,20 @@
-# Runs the four Tcl scripts of ../ under plain tclsh with every Vivado / SDK command replaced by a small fake, in a temporary
-# copy of the folder. It catches syntax errors, wrong variable names and logic mistakes (the property check, the address
+# Runs the Tcl scripts of ../ (ZCU104) and ../../fpga_zed (the ZedBoard sensor build, and its SDK script both ways) under
+# plain tclsh with every Vivado / SDK command replaced by a small fake, in a temporary copy of the folders. It catches syntax errors, wrong variable names and logic mistakes (the property check, the address
 # assignment, the order of the board-programming steps); it cannot tell whether Vivado accepts the real names.
 # Usage: tclsh tcl_dryrun.tcl <path of tinytpu/fpga_zcu104>
 set src [file normalize [lindex $argv 0]]
 set tmp [file join [expr {[info exists ::env(TMPDIR)] ? $::env(TMPDIR) : "/tmp"}] zcu104_dryrun_[pid]]
 set tree [file join $tmp tinytpu]
 file delete -force $tmp
-file mkdir [file join $tree fpga_zcu104] [file join $tree fpga_zed sw] [file join $tree chip src]
+file mkdir [file join $tree fpga_zcu104] [file join $tree fpga_zed sw] [file join $tree chip src] [file join $tree board_link]
 foreach f [glob -directory $src *.tcl *.xdc] { file copy $f [file join $tree fpga_zcu104] }
-file copy [file join $src sw] [file join $tree fpga_zcu104 sw]
-file mkdir [file join $tree board_link]
+set zsrc [file join $src .. fpga_zed]
+foreach f [glob -directory $zsrc *.tcl *.xdc *.v] { file copy $f [file join $tree fpga_zed] }
+foreach f [glob -directory [file join $zsrc sw] *.c *.h] { file copy $f [file join $tree fpga_zed sw] }
 file copy [file join $src .. board_link board_link.c] [file join $tree board_link]
-foreach f {tinytpu_test.c model_data.h modelv3_int4_test.c modelv3_int4_flow.h modelv3_int4.h} {
-    file copy [file join $src .. fpga_zed sw $f] [file join $tree fpga_zed sw]
-}
-foreach f {tiny_tpu_axi.v} { file copy [file join $src .. fpga_zed $f] [file join $tree fpga_zed] }
+file copy [file join $src .. board_link bench_window.h] [file join $tree board_link]
+file mkdir [file join $tmp modelV4 chainsim spec]
+file copy [file join $src .. .. modelV4 chainsim spec feature_coeffs.h] [file join $tmp modelV4 chainsim spec]
 file copy [file join $src .. chip src tiny_tpu_pe.v] [file join $tree chip src]
 set here [file join $tree fpga_zcu104]
 
@@ -26,14 +26,16 @@ set stubs {
     # ---- fake block design: cells, their properties and pins
     array set ::PROPS {
         zynq_ultra_ps_e {PSU__USE__M_AXI_GP0 PSU__USE__M_AXI_GP1 PSU__USE__M_AXI_GP2 PSU__MAXIGP0__DATA_WIDTH PSU__CRL_APB__PL0_REF_CTRL__FREQMHZ}
-        axi_quad_spi {C_SPI_MODE C_SCK_RATIO C_NUM_SS_BITS C_NUM_TRANSFER_BITS C_SPI_SLAVE_ONLY}
+        processing_system7 {PCW_FPGA0_PERIPHERAL_FREQMHZ PCW_USE_M_AXI_GP0}
+        ad7988_capture {CLK_HZ FS_HZ N_SAMPLES CNV_CYC LEAD SCK_HALF}
         axi_timer {enable_timer2 COUNT_WIDTH}
         axi_interconnect {NUM_MI NUM_SI}
         proc_sys_reset {}
     }
     array set ::PINS {
         zynq_ultra_ps_e {pl_clk0 pl_resetn0 maxihpm0_fpd_aclk}
-        axi_quad_spi {s_axi_aclk ext_spi_clk s_axi_aresetn}
+        processing_system7 {FCLK_CLK0 FCLK_RESET0_N M_AXI_GP0_ACLK}
+        ad7988_capture {s_axi_aclk s_axi_aresetn adc_cnv adc_sck adc_sdo}
         axi_timer {s_axi_aclk s_axi_aresetn capturetrig0}
         axi_interconnect {ACLK S00_ACLK M00_ACLK M01_ACLK M02_ACLK ARESETN S00_ARESETN M00_ARESETN M01_ARESETN M02_ARESETN}
         proc_sys_reset {slowest_sync_clk ext_reset_in interconnect_aresetn peripheral_aresetn}
@@ -41,7 +43,8 @@ set stubs {
     }
     array set ::IFS {
         zynq_ultra_ps_e {M_AXI_HPM0_FPD:Master}
-        axi_quad_spi {AXI_LITE:Slave SPI_0:Master}
+        processing_system7 {M_AXI_GP0:Master}
+        ad7988_capture {s_axi:Slave}
         axi_timer {S_AXI:Slave}
         axi_interconnect {S00_AXI:Slave M00_AXI:Master M01_AXI:Master M02_AXI:Master}
         tiny_tpu_axi {s_axi:Slave}
@@ -73,7 +76,7 @@ set stubs {
     }
     proc get_property {args} {
         set p [lindex $args 0]; set o [lindex $args 1]
-        if {$p eq "CONFIG.FREQ_HZ"} { return 100000000 }
+        if {$p eq "CONFIG.FREQ_HZ"} { return $::FREQ }
         if {[string match CONFIG.* $p]} {
             set v $::VAL($o.$p)
             if {$::READBACK_WRONG ne "" && $p eq "CONFIG.$::READBACK_WRONG"} { return 1 }
@@ -100,7 +103,6 @@ set stubs {
             foreach e $::IFS($::TYPE($c)) {
                 lassign [split $e :] n m
                 if {[string match *Slave* $f] && $m eq "Slave"} { lappend l $c/$n }
-                if {[string match *VLNV* $f] && $n eq "SPI_0"} { lappend l $c/$n }
             }
             return $l
         }
@@ -138,12 +140,12 @@ set stubs {
     proc close_design {} {}
     proc get_ports {args} { set p [lindex $args end]; return [expr {[lsearch -exact $::PORTS $p] >= 0 ? $p : ""}] }
     proc report_timing_summary {args} {}
-    proc report_utilization {args} {}
+    proc report_utilization {args} { return "| Block RAM Tile    |   75 |     0 |       140 | 53.57 |" }
     proc get_timing_paths {args} { return p }
     proc write_hwdef {args} {}
     proc write_sysdef {args} { note write_sysdef $args }
-    set ::DROP {}; set ::READBACK_WRONG {}
-    set ::PORTS {spi_ss_io[0] spi_io0_io spi_io1_io spi_sck_io hall_in}
+    set ::DROP {}; set ::READBACK_WRONG {}; set ::FREQ 100000000
+    set ::PORTS {adc_cnv adc_sck adc_sdo hall_in}
 }
 
 set fails 0
@@ -170,17 +172,21 @@ set i [new_interp]
 lassign [run $i [file join $here create_tinytpu_zcu104_project.tcl]] rc msg out
 check [expr {$rc == 0 && [string match "*Block design 'system' built*" $out]}] "create script runs through with the stubbed Vivado: $msg"
 check [string match "*tpu*0xA0000000*" [$i eval {array get ::SEG}]] "TPU segment assigned at 0xA0000000"
-check [expr {[$i eval {set ::SEG(SEG_adxl_spi_reg,offset)}] eq "0xA0010000" && [$i eval {set ::SEG(SEG_hall_timer_reg,offset)}] eq "0xA0020000"}] "SPI at 0xA0010000 and the timer at 0xA0020000"
-check [expr {[$i eval {set ::VAL(adxl_spi.CONFIG.C_SCK_RATIO)}] == 32 && [$i eval {set ::VAL(ps.CONFIG.PSU__MAXIGP0__DATA_WIDTH)}] == 32}] "SCK ratio 32 (3.125 MHz at 100 MHz) and 32-bit HPM0 set"
-check [expr {[lsearch -glob [$i eval {set ::LOG}] {net {*hall_in*capturetrig0*}}] >= 0 || [lsearch -glob [$i eval {set ::LOG}] {net hall_in hall_timer/capturetrig0}] >= 0}] "hall_in is wired to capturetrig0"
+check [expr {[$i eval {set ::SEG(SEG_adc_reg,offset)}] eq "0xA0100000" && [$i eval {set ::SEG(SEG_adc_reg,range)}] eq "0x00100000" && [$i eval {set ::SEG(SEG_hall_timer_reg,offset)}] eq "0xA0020000"}] "capture block at 0xA0100000 (1 MB) and the timer at 0xA0020000"
+check [expr {[$i eval {set ::VAL(adc.CONFIG.CLK_HZ)}] == 100000000 && [$i eval {set ::VAL(ps.CONFIG.PSU__MAXIGP0__DATA_WIDTH)}] == 32}] "the capture block is told the PL clock; HPM0 is 32-bit"
+set log [$i eval {set ::LOG}]
+check [expr {[lsearch -exact $log {net hall_in hall_timer/capturetrig0}] >= 0 && [lsearch -exact $log {net adc_cnv adc/adc_cnv}] >= 0 && [lsearch -exact $log {net adc_sdo adc/adc_sdo}] >= 0 && [lsearch -exact $log {net adc_sck adc/adc_sck}] >= 0}] "hall_in and the three ADC pins are wired"
+set i [new_interp]; $i eval {set ::FREQ 99999001}
+run $i [file join $here create_tinytpu_zcu104_project.tcl]
+check [expr {[$i eval {set ::VAL(adc.CONFIG.CLK_HZ)}] == 99999001}] "a PS that gives 99.999001 MHz: the capture block gets exactly that"
 
 # a property name this Vivado does not have must stop the script and name the neighbours
 set i [new_interp]; $i eval {set ::DROP PSU__MAXIGP0__DATA_WIDTH}
 lassign [run $i [file join $here create_tinytpu_zcu104_project.tcl]] rc msg out
 check [expr {[string match "*block design step stopped*has no CONFIG.PSU__MAXIGP0__DATA_WIDTH*" $out]}] "an unknown property name stops the script and says which"
-set i [new_interp]; $i eval {set ::READBACK_WRONG C_SCK_RATIO}
+set i [new_interp]; $i eval {set ::READBACK_WRONG NUM_MI}
 lassign [run $i [file join $here create_tinytpu_zcu104_project.tcl]] rc msg out
-check [string match "*C_SCK_RATIO: set 32, reads back 1*" $out] "a property that reads back differently stops the script"
+check [string match "*NUM_MI: set 3, reads back 1*" $out] "a property that reads back differently stops the script"
 set i [new_interp]; $i eval {array set ::PINS {axi_timer {s_axi_aclk s_axi_aresetn}}}
 lassign [run $i [file join $here create_tinytpu_zcu104_project.tcl]] rc msg out
 check [string match "*no pin hall_timer/capturetrig0*" $out] "a missing pin stops the script and lists the cell's pins"
@@ -193,7 +199,7 @@ $i eval [list set ::IMPL $impl]
 lassign [run $i [file join $here build_bitstream.tcl]] rc msg out
 check [expr {[string match "*BUILD OK*" $out]}] "build_bitstream.tcl reaches BUILD OK with the stubs ([lindex [split $msg \n] 0])"
 check [file exists [file join $here tinytpu_zcu104_project tinytpu_zcu104.sdk system_wrapper.hdf]] "the .hdf is put where sdk_build.tcl looks"
-set i [new_interp]; $i eval [list set ::IMPL $impl]; $i eval {set ::PORTS {spi_io0_io hall_in}}
+set i [new_interp]; $i eval [list set ::IMPL $impl]; $i eval {set ::PORTS {adc_cnv hall_in}}
 lassign [run $i [file join $here build_bitstream.tcl]] rc msg out
 check [string match "*names ports the design does not have*" $out] "a port in the xdc that the design lacks stops the build with the real port names"
 
@@ -214,10 +220,11 @@ set sdkstubs {
     proc hsi::current_hw_design {} { return hw }
     proc hsi::generate_app {args} {
         set d [lindex $args [expr {[lsearch $args -dir] + 1}]]
-        file mkdir [file join $d empty_application_bsp psu_cortexa53_0 include]
+        set proc [lindex $args [expr {[lsearch $args -proc] + 1}]]
+        file mkdir [file join $d empty_application_bsp $proc include]
         foreach f {lscript.ld Xilinx.spec} { set fh [open [file join $d $f] w]; puts $fh x; close $fh }
         set fh [open [file join $d Makefile] w]; puts $fh "CFLAGS := -MMD\nLIBS := -Wl,--start-group,-lxil,-lgcc,-lc,--end-group"; close $fh
-        set fh [open [file join $d empty_application_bsp psu_cortexa53_0 include xparameters.h] w]; puts $fh $::XPAR; close $fh
+        set fh [open [file join $d empty_application_bsp $proc include xparameters.h] w]; puts $fh x; close $fh
     }
     rename exec real_exec
     proc exec {args} {
@@ -231,28 +238,28 @@ set sdkstubs {
         return [real_exec {*}$args]
     }
 }
-proc sdk_run {xpar} {
-    global here sdkstubs
+proc sdk_run {script {args {}}} {
+    global sdkstubs
     set i [new_interp]
-    $i eval [list set ::XPAR $xpar]
+    $i eval [list set argv $args]
     $i eval $sdkstubs
-    return [list $i [run $i [file join $here sdk_build.tcl]]]
+    return [list $i [run $i $script]]
 }
-set realistic "#define XPAR_PSU_QSPI_0_DEVICE_ID 0\n#define XPAR_XQSPIPSU_0_DEVICE_ID XPAR_PSU_QSPI_0_DEVICE_ID\n#define XPAR_ADXL_SPI_DEVICE_ID 0\n#define XPAR_SPI_0_DEVICE_ID XPAR_ADXL_SPI_DEVICE_ID\n"
-lassign [sdk_run $realistic] i res
+proc makefile {dir} { set fh [open [file join $dir sw_build base Makefile]]; set t [read $fh]; close $fh; return $t }
+lassign [sdk_run [file join $here sdk_build.tcl]] i res
 lassign $res rc msg out
 check [string match "*SDK BUILD OK*" $out] "sdk_build.tcl reaches SDK BUILD OK with the stubs ([lindex [split $msg \n] 0])"
 if {![string match "*SDK BUILD OK*" $out]} { puts $out }
-set fh [open [file join $here tinytpu_zcu104_project sw_build base Makefile]]; set mk [read $fh]; close $fh
-check [expr {[string match "*-DTPU_BASE=0xA0000000u*" $mk] && [string match "*-DADXL_SPI_DEVICE_ID=XPAR_ADXL_SPI_DEVICE_ID*" $mk] && [string match "*-DHALL_TIMER_HZ=100000000u*" $mk] && [string match "*-lc,-lm*" $mk] && [string match "*-ffp-contract=off*" $mk]}] "the Makefile gets the board's TPU_BASE, timer address and clock, the SPI device-ID macro, -lm and -ffp-contract=off"
+set mk [makefile [file join $here tinytpu_zcu104_project]]
+check [expr {[string match "*-DTPU_BASE=0xA0000000u*" $mk] && [string match "*-DADC_BASE=0xA0100000u*" $mk] && [string match "*-DHALL_TIMER_BASE=0xA0020000u*" $mk] && [string match "*-DHALL_TIMER_HZ=100000000u*" $mk] && [string match "*-lc,-lm*" $mk] && [string match "*-ffp-contract=off*" $mk]}] "the Makefile gets the board's addresses, timer clock, -lm and -ffp-contract=off"
 foreach app {tinytpu_test modelv3_int4_test board_link sensor_test} {
     check [file exists [file join $here tinytpu_zcu104_project sw_build $app $app.elf]] "$app.elf produced"
 }
-foreach f {sensor_test.c adxl345.c hall.c adxl345.h hall.h} { if {![file exists [file join $here tinytpu_zcu104_project sw_build sensor_test $f]]} { check 0 "sensor_test gets $f" } }
-lassign [sdk_run "#define XPAR_PSU_QSPI_0_DEVICE_ID 0\n#define XPAR_XQSPIPSU_0_DEVICE_ID XPAR_PSU_QSPI_0_DEVICE_ID\n#define XPAR_SPI_0_DEVICE_ID 0\n"] i res
-check [expr {[string match "*has no XPAR_ADXL_SPI_DEVICE_ID*" [lindex $res 2]] && [string match "*XPAR_PSU_QSPI_0_DEVICE_ID*" [lindex $res 2]]}] "a BSP without XPAR_ADXL_SPI_DEVICE_ID (only the QSPI and alias macros) stops the build and lists what it has"
-lassign [sdk_run "#define NOTHING 1\n"] i res
-check [string match "*has no XPAR_ADXL_SPI_DEVICE_ID*" [lindex $res 2]] "a BSP with no SPI macro at all stops the build"
+proc app_mk {proj app} { set fh [open [file join $proj sw_build $app Makefile]]; set t [read $fh]; close $fh; return $t }
+set p104 [file join $here tinytpu_zcu104_project]
+check [expr {[string match "*-DBOARD_LINK_BAUD=921600*" [app_mk $p104 board_link]] && ![string match "*BAUD*" [app_mk $p104 sensor_test]]}] "only board_link is built for 921600 baud"
+foreach f {board_link.c sensor_io.h hall.c bench_window.h mg_features.h feature_coeffs.h} { check [file exists [file join $p104 sw_build board_link $f]] "board_link gets $f" }
+foreach f {sensor_test.c sensor_io.h hall.c hall.h} { check [file exists [file join $here tinytpu_zcu104_project sw_build sensor_test $f]] "sensor_test gets $f" }
 
 # --- run_on_board.tcl
 set fh [open [file join $sdk system_wrapper.bit] w]; puts $fh x; close $fh
@@ -294,6 +301,39 @@ foreach o $order { if {[lsearch $want $o] >= 0} { lappend seen $o } }
 check [expr {$seen eq $want}] "order: reset the system, bitstream, hardware definition, psu_init, isolation removal, reset config, then reset the A53, download, run ($seen)"
 lassign [board_run {psu_init psu_ps_pl_reset_config}] i res
 check [string match "*has no psu_ps_pl_isolation_removal*" [lindex $res 2]] "a psu_init.tcl without a needed proc stops with the list of procs it has"
+
+# --- the ZedBoard sensor build, and the ZedBoard SDK script both ways
+set zed [file join $tree fpga_zed]
+set i [new_interp]
+lassign [run $i [file join $zed create_tinytpu_zed_sensor_project.tcl]] rc msg out
+check [expr {$rc == 0 && [string match "*Block design 'system' built*" $out]}] "ZedBoard sensor create script runs through: $msg [string range $out 0 300]"
+check [expr {[$i eval {set ::SEG(SEG_tpu_reg,offset)}] eq "0x43C00000" && [$i eval {set ::SEG(SEG_adc_reg,offset)}] eq "0x43D00000" && [$i eval {set ::SEG(SEG_hall_timer_reg,offset)}] eq "0x43C10000"}] "ZedBoard addresses: PE 0x43C00000 (as before), capture 0x43D00000, timer 0x43C10000"
+set i [new_interp]; $i eval [list set ::IMPL $impl]
+lassign [run $i [file join $zed build_sensor_bitstream.tcl]] rc msg out
+check [expr {[string match "*Block RAM Tile*BUILD OK*" $out]}] "build_sensor_bitstream.tcl reaches BUILD OK and prints the block RAM line ([lindex [split $msg \n] 0])"
+check [expr {![file exists [file join $zed tinytpu_zed_project]]}] "the sensor build writes nothing into the PE-only project"
+file mkdir [file join $fakesdk gnu aarch32 nt gcc-arm-none-eabi bin]
+foreach proj {tinytpu_zed tinytpu_zed_sensor} {
+    set d [file join $zed ${proj}_project ${proj}.sdk]; file mkdir $d
+    set fh [open [file join $d system_wrapper.hdf] w]; puts $fh x; close $fh
+}
+lassign [sdk_run [file join $zed sdk_build.tcl]] i res
+lassign $res rc msg out
+set mk [makefile [file join $zed tinytpu_zed_project]]
+check [expr {[string match "*SDK BUILD OK*" $out] && ![string match "*ADC_BASE*" $mk] && ![string match "*TPU_BASE*" $mk]}] "PE-only ZedBoard sdk_build.tcl still builds, with no sensor addresses ([lindex [split $msg \n] 0])"
+check [string match "*-ffp-contract=off*" $mk] "ZedBoard programs are built with -ffp-contract=off"
+foreach app {tinytpu_model_test tinytpu_test modelv2_int4_test modelv3_int4_test board_link} {
+    check [file exists [file join $zed tinytpu_zed_project sw_build $app $app.elf]] "PE-only $app.elf"
+}
+lassign [sdk_run [file join $zed sdk_build.tcl] sensor] i res
+lassign $res rc msg out
+set mk [makefile [file join $zed tinytpu_zed_sensor_project]]
+check [expr {[string match "*SDK BUILD OK*" $out] && [string match "*-DADC_BASE=0x43D00000u*" $mk] && [string match "*-DHALL_TIMER_BASE=0x43C10000u*" $mk]}] "sdk_build.tcl sensor builds with the sensor addresses ([lindex [split $msg \n] 0])"
+foreach app {tinytpu_test modelv3_int4_test board_link sensor_test} {
+    check [file exists [file join $zed tinytpu_zed_sensor_project sw_build $app $app.elf]] "sensor $app.elf"
+}
+check [string match "*-DBOARD_LINK_BAUD=230400*" [app_mk [file join $zed tinytpu_zed_sensor_project] board_link]] "ZedBoard sensor board_link is built for 230400 baud"
+check [expr {![string match "*BAUD*" [app_mk [file join $zed tinytpu_zed_project] board_link]]}] "the PE-only board_link keeps 115200" 
 
 file delete -force $tmp
 puts [expr {$fails ? "\nTCL DRY RUN FAILED: $fails check(s)" : "\nALL TCL DRY-RUN CHECKS PASSED"}]

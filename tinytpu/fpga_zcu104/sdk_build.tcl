@@ -4,10 +4,11 @@
 #   cd tinytpu\fpga_zcu104
 #   C:\Xilinx\SDK\2019.1\bin\xsct.bat sdk_build.tcl
 #
-# Three programs, Release (-O2), 64-bit bare metal, linked with libm, each in tinytpu_zcu104_project/sw_build/<app>/<app>.elf:
+# Four programs, Release (-O2), 64-bit bare metal, linked with libm, each in tinytpu_zcu104_project/sw_build/<app>/<app>.elf:
 #   tinytpu_test         the PE's own hardware test         (../fpga_zed/sw, unchanged: the shared source)
 #   modelv3_int4_test    modelV3 INT4 on the PE             (../fpga_zed/sw, unchanged)
-#   sensor_test          ADXL345 over SPI + Hall RPM        (sw/)
+#   board_link           the serial link to the PC           (../board_link)
+#   sensor_test          AD7988-1 capture + Hall RPM        (../fpga_zed/sw, shared with the ZedBoard sensor build)
 # The shared programs get the ZCU104 address of the PE as -DTPU_BASE (their default, 0x43C00000, is the ZedBoard's).
 # Then: xsct run_on_board.tcl <app>.
 #
@@ -42,14 +43,13 @@ foreach d [list [file join $sdk gnu aarch64 nt aarch64-none bin] [file join $sdk
     set ::env(PATH) "[file nativename $d];$::env(PATH)"
 }
 
-# app -> the sources it needs: {folder file ...}, folder = shared (the ZedBoard's sw/) or here
+# app -> the sources it needs: {folder file ...}, folder = shared (the ZedBoard's sw/)
 set shared [file join $here .. fpga_zed sw]
-set mine   [file join $here sw]
 set apps [list \
     tinytpu_test      [list $shared tinytpu_test.c model_data.h] \
     modelv3_int4_test [list $shared modelv3_int4_test.c modelv3_int4_flow.h modelv3_int4.h] \
-    board_link        [list $shared ../../board_link/board_link.c modelv3_int4_flow.h modelv3_int4.h] \
-    sensor_test       [list $mine sensor_test.c adxl345.c adxl345.h hall.c hall.h]]
+    board_link        [list $shared ../../board_link/board_link.c ../../board_link/bench_window.h mg_features.h ../../../modelV4/chainsim/spec/feature_coeffs.h modelv3_int4_flow.h modelv3_int4.h sensor_io.h hall.c hall.h] \
+    sensor_test       [list $shared sensor_test.c sensor_io.h hall.c hall.h]]
 
 # The BSP (standalone, psu_cortexa53_0) and an empty application, once
 hsi::open_hw_design $hdf
@@ -64,26 +64,12 @@ if {[catch {exec make -C $base empty_application_bsp/psu_cortexa53_0/lib/libxil.
     exit 1
 }
 
-# The SPI driver's device ID is a macro named after the block design's instance (adxl_spi). The BSP's xparameters.h
-# has other SPI-looking ones (the PS's own QSPI, the canonical XPAR_SPI_0_... alias), so the exact name is required, and
-# the others are listed when it is missing.
-set spi_id XPAR_ADXL_SPI_DEVICE_ID
-set xpar [lindex [glob -nocomplain -directory $base -types f */*/include/xparameters.h */*/*/include/xparameters.h] 0]
-if {$xpar eq ""} { puts "SDK BUILD FAILED: no xparameters.h under $base"; exit 1 }
-set f [open $xpar r]; set xtext [read $f]; close $f
-if {![regexp "#define\\s+$spi_id\\s" $xtext]} {
-    set others [lsort -unique [regexp -all -inline {XPAR_[A-Z0-9_]*SPI[A-Z0-9_]*_DEVICE_ID} $xtext]]
-    puts "SDK BUILD FAILED: $xpar has no $spi_id (the AXI Quad SPI instance in the block design must be named adxl_spi)."
-    puts "  SPI device-ID macros it does have: $others"
-    exit 1
-}
-
 # Release flags, the board's addresses, and libm (the hardware test uses rint() and fabs()).
 # -ffp-contract=off: the Cortex-A53 has fused multiply-add and gcc's default is to use it (the ZedBoard's Cortex-A9 has
 # none), which would round z = s * SA * SW + B differently from Python and fail modelv3_int4_test's exact comparison.
 # (Seen as a PREDICTION for the A53: on the Mac's compiler, which fuses by default, 55 of the 64 rows match, 64 with it off.)
 set hz [expr {int($PL_CLK_MHZ * 1000000)}]
-set defs "-DTPU_BASE=${TPU_BASE}u -DHALL_TIMER_BASE=${TMR_BASE}u -DHALL_TIMER_HZ=${hz}u -DADXL_SPI_DEVICE_ID=$spi_id"
+set defs "-DTPU_BASE=${TPU_BASE}u -DADC_BASE=${ADC_BASE}u -DHALL_TIMER_BASE=${TMR_BASE}u -DHALL_TIMER_HZ=${hz}u"
 set mk [file join $base Makefile]
 set f [open $mk r]; set text [read $f]; close $f
 set text [string map [list "CFLAGS := " "CFLAGS := -O2 -Wall -ffp-contract=off $defs " "-lxil,-lgcc,-lc," "-lxil,-lgcc,-lc,-lm,"] $text]
@@ -98,8 +84,16 @@ set missing 0
 dict for {app spec} $apps {
     set d [file join $out $app]
     file mkdir $d
-    foreach f {Makefile lscript.ld Xilinx.spec empty_application_bsp} { file copy -force [file join $base $f] $d }
+    # Xilinx.spec: the A9 template has one, the A53's (2019.1) does not, and the Makefile does not use it
+    foreach f {Makefile lscript.ld Xilinx.spec empty_application_bsp} {
+        if {[file exists [file join $base $f]]} { file copy -force [file join $base $f] $d }
+    }
     foreach f [lrange $spec 1 end] { file copy -force [file join [lindex $spec 0] $f] $d }
+    if {$app eq "board_link"} {
+        # a window is 300 KB: board_link talks faster than the other programs' 115200
+        set f [open [file join $d Makefile] r]; set text [read $f]; close $f
+        set f [open [file join $d Makefile] w]; puts -nonewline $f [string map [list "CFLAGS := " "CFLAGS := -DBOARD_LINK_BAUD=$BOARD_LINK_BAUD "] $text]; close $f
+    }
     puts "Building $app ..."
     if {[catch {exec make -C $d 2>@1} msg]} { puts $msg }
     set elf [file join $d executable.elf]
@@ -115,4 +109,4 @@ if {$missing} {
     puts "SDK BUILD FAILED: $missing program(s) did not build."
     exit 1
 }
-puts "SDK BUILD OK (TPU_BASE ${TPU_BASE}, SPI device ID $spi_id): next, xsct run_on_board.tcl <app>, e.g. xsct run_on_board.tcl tinytpu_test"
+puts "SDK BUILD OK (TPU_BASE ${TPU_BASE}, ADC_BASE ${ADC_BASE}): next, xsct run_on_board.tcl <app>, e.g. xsct run_on_board.tcl tinytpu_test"

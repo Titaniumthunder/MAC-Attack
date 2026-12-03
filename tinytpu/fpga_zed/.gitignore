@@ -14,3 +14,8 @@ sim/results.xml
 sim/__pycache__/
 sim/xsim_cosim/build_*/
 .Xil/
+sim_capture/sim_build/
+# the sensor build (all of it is build output)
+tinytpu_zed_sensor_project/
+build_sensor_bitstream.log
+sim_capture/__pycache__/

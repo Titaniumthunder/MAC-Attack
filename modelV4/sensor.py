@@ -7,7 +7,7 @@ Each measurement is one capture of at least 1.6 s. SensorSource.read() yields wh
 {"samples": acceleration in g, "fs": Hz, "rpm": shaft speed, "temp_c": deg C or NaN, "time": pandas.Timestamp,
  "clipped": fraction of samples near the sensor's range}.
 
-Two acquisition backends, because the ADC is not chosen yet:
+Acquisition backends:
   folder     any DAQ program (oscilloscope, DAQ card, MCU over USB) writes one file per capture into a folder:
              .npy (1-D), .wav or .csv (one column, optional header). An optional sidecar <name>.json can give fs, rpm,
              temp_c, time (ISO 8601) and vdd for that capture. Write each file under another name and rename it
@@ -15,6 +15,10 @@ Two acquisition backends, because the ADC is not chosen yet:
              and, if "sidecar_required", once its sidecar exists. Files are taken in name order, each once.
   soundcard  a USB audio interface through the sounddevice package (24-bit, 96 or 192 kHz). Audio inputs are
              AC-coupled; the pipeline removes DC anyway. Its -3 dB low cutoff should be below 10 Hz.
+  board      the ZedBoard or ZCU104 sensor build over its serial port (tinytpu/board_link): one 1.6 s window of the
+             AD7988-1 at 96 kHz every interval_s, units "counts", and the shaft speed the board measured with its Hall
+             sensor as the sidecar's rpm (sensor_board_example.json). board.port, or $BOARD_PORT; live.py's own board
+             check uses the same link. Needs pyserial.
 
 Sample rate: 42, 44.1, 48, 64, 96, 128 or 192 kHz (pipeline.RESAMPLE); 44.1 and 48 kHz only through a USB audio
 interface, whose converter filters out the ADXL1005's resonance itself. The equipment list's ADC (EVAL-AD7988-1-PMDZ, 16-bit,
@@ -32,7 +36,7 @@ Speed (rpm, required: it is a network input and the baseline is corrected for it
 (a value, e.g. the drive's set speed), "sidecar" (from the capture's sidecar, folder backend only), "serial" (the
 last number in a line read from a serial port, pyserial), or for temperature "none" (the temperature rule is off).
 """
-import json, re, time
+import json, re, sys, time
 from pathlib import Path
 
 import numpy as np
@@ -52,6 +56,7 @@ DEFAULTS = {
     "folder": {"path": "captures", "poll_s": 0.5, "settle_s": 1.0, "sidecar_required": False, "stop_when_empty": False,
                "channel": 0},
     "soundcard": {"device": None, "channel": 0, "channels": 1},
+    "board": {"port": None, "baud": None},
     "rpm": {"source": "fixed", "value": 1800.0},
     "temperature": {"source": "none"},
 }
@@ -216,6 +221,31 @@ class SoundCardADC:
             yield np.asarray(x)[:, self.spec["channel"]].astype(np.float64), self.fs, {}, t
 
 
+class BoardADC:
+    """The capture block on a board (tinytpu/board_link): one window per measurement over the serial link."""
+
+    def __init__(self, spec, interval_s, log=print):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tinytpu" / "board_link" / "pc"))
+        import board_link                            # pyserial is imported only when the link opens
+        self.bl, self.interval, self.log = board_link, interval_s, log
+        self.link = board_link.open_link(spec.get("port"), spec.get("baud"))
+
+    def captures(self):
+        nxt = time.monotonic()
+        while True:
+            wait = nxt - time.monotonic()
+            if wait > 0:
+                time.sleep(wait)
+            nxt = time.monotonic() + self.interval
+            t = pd.Timestamp.now()
+            try:
+                w = self.link.window()
+            except self.bl.BoardError as e:
+                self.log(f"{t}: capture skipped, board: {e}")
+                continue
+            yield np.asarray(w["codes"], np.float64), w["fs"], {"rpm": w["rpm"]}, t
+
+
 # ---------------------------------------------------------------- the source live.py reads
 
 class SensorSource:
@@ -230,8 +260,10 @@ class SensorSource:
             self.adc = FolderADC(cfg["folder"])
         elif cfg["backend"] == "soundcard":
             self.adc = SoundCardADC(cfg["soundcard"], self.fs, cfg["seconds"], cfg["interval_s"])
+        elif cfg["backend"] == "board":
+            self.adc = BoardADC(cfg["board"], cfg["interval_s"], log)
         else:
-            raise ValueError(f"backend {cfg['backend']!r}: use folder or soundcard")
+            raise ValueError(f"backend {cfg['backend']!r}: use folder, soundcard or board")
         if self.fs == 42000:
             log("note: 42 kHz sampling needs a steep hardware anti-alias filter (ADXL1005 resonance ~42 kHz); "
                 "with only the EVAL-ADXL1005Z's RC, use 96 kHz (chainsim/README.md)")
@@ -246,6 +278,9 @@ class SensorSource:
                 continue
             g = to_g(x, self.cfg, meta.get("vdd"))
             rpm, temp = self.rpm.get(meta), self.temp.get(meta)
+            if not rpm > 0:                          # the model takes ln(rpm): a board without Hall pulses sends 0
+                self.log(f"{t}: capture skipped, speed {rpm:.0f} rpm (is the Hall sensor giving pulses?)")
+                continue
             clip = clipped_fraction(g)
             notes = []
             if clip > 0:

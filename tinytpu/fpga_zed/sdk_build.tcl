@@ -15,12 +15,15 @@
 # C:\Users\James Manikyan\... does.) The SDK GUI is still an option; README.md has those steps.
 
 set here [file dirname [file normalize [info script]]]
-set hdf  [file join $here tinytpu_zed_project tinytpu_zed.sdk system_wrapper.hdf]
+# "xsct sdk_build.tcl sensor": the programs for the sensor build (build_sensor_bitstream.tcl) instead of the PE-only one
+set sensor [expr {[lsearch -exact $argv sensor] >= 0}]
+set proj [expr {$sensor ? "tinytpu_zed_sensor" : "tinytpu_zed"}]
+set hdf  [file join $here ${proj}_project ${proj}.sdk system_wrapper.hdf]
 if {![file exists $hdf]} {
-    puts "SDK BUILD FAILED: $hdf not found. Run build_bitstream.tcl first."
+    puts "SDK BUILD FAILED: $hdf not found. Run [expr {$sensor ? {build_sensor_bitstream.tcl} : {build_bitstream.tcl}}] first."
     exit 1
 }
-set out [file join $here tinytpu_zed_project sw_build]
+set out [file join $here ${proj}_project sw_build]
 file delete -force $out
 file mkdir $out
 # make and gcc cannot handle spaces in paths: work in Windows' short (8.3) form of the same folders
@@ -46,7 +49,23 @@ set apps {
     tinytpu_test       {tinytpu_test.c model_data.h}
     modelv2_int4_test  {modelv2_int4_test.c modelv2_int4.h}
     modelv3_int4_test  {modelv3_int4_test.c modelv3_int4_flow.h modelv3_int4.h}
-    board_link         {../../board_link/board_link.c modelv3_int4_flow.h modelv3_int4.h}
+    board_link         {../../board_link/board_link.c ../../board_link/bench_window.h mg_features.h ../../../modelV4/chainsim/spec/feature_coeffs.h modelv3_int4_flow.h modelv3_int4.h}
+}
+set defs ""
+set app_defs {}
+if {$sensor} {
+    set apps {
+        tinytpu_test       {tinytpu_test.c model_data.h}
+        modelv3_int4_test  {modelv3_int4_test.c modelv3_int4_flow.h modelv3_int4.h}
+        board_link         {../../board_link/board_link.c ../../board_link/bench_window.h mg_features.h ../../../modelV4/chainsim/spec/feature_coeffs.h modelv3_int4_flow.h modelv3_int4.h sensor_io.h hall.c hall.h}
+        sensor_test        {sensor_test.c sensor_io.h hall.c hall.h}
+    }
+    # board_link's baud rate. The ZedBoard's USB-UART bridge (Cypress CY7C64225) is reported to stop at 230400; if the
+    # PC cannot talk to it there, use 115200 (a window then takes 27 s, longer than the 18 s between measurements)
+    set BAUD 230400
+    # the addresses of create_tinytpu_zed_sensor_project.tcl; FCLK_CLK0 is 100 MHz
+    set defs "-DTPU_BASE=0x43C00000u -DADC_BASE=0x43D00000u -DHALL_TIMER_BASE=0x43C10000u -DHALL_TIMER_HZ=100000000u"
+    set app_defs [list board_link "-DBOARD_LINK_BAUD=$BAUD"]
 }
 
 # The BSP (standalone, ps7_cortexa9_0) and an empty application, once
@@ -54,10 +73,12 @@ hsi::open_hw_design $hdf
 set base [file join $out base]
 hsi::generate_app -hw [hsi::current_hw_design] -os standalone -proc ps7_cortexa9_0 -app empty_application \
                   -sw tinytpu_bsp -dir $base
-# Release flags, and libm (the hardware test uses rint() and fabs())
+# Release flags, and libm (the hardware test uses rint() and fabs()). -ffp-contract=off in every program: the outputs are
+# compared with Python's doubles, which a fused multiply-add would round differently. (The Cortex-A9's VFPv3 has no fused
+# instruction, so here it changes nothing; the ZCU104's A53 does fuse.)
 set mk [file join $base Makefile]
 set f [open $mk r]; set text [read $f]; close $f
-set text [string map {"CFLAGS := " "CFLAGS := -O2 -Wall " "-lxil,-lgcc,-lc," "-lxil,-lgcc,-lc,-lm,"} $text]
+set text [string map [list "CFLAGS := " "CFLAGS := -O2 -Wall -ffp-contract=off $defs " "-lxil,-lgcc,-lc," "-lxil,-lgcc,-lc,-lm,"] $text]
 set f [open $mk w]; puts -nonewline $f $text; close $f
 puts "Building the BSP ..."
 if {[catch {exec make -C $base empty_application_bsp/ps7_cortexa9_0/lib/libxil.a 2>@1} msg]} {
@@ -66,12 +87,19 @@ if {[catch {exec make -C $base empty_application_bsp/ps7_cortexa9_0/lib/libxil.a
     exit 1
 }
 
+# flags for one program only, in front of the ones every program gets
+proc add_defs {mk flags} {
+    set f [open $mk r]; set text [read $f]; close $f
+    set f [open $mk w]; puts -nonewline $f [string map [list "CFLAGS := " "CFLAGS := $flags "] $text]; close $f
+}
+
 set missing 0
 dict for {app files} $apps {
     set d [file join $out $app]
     file mkdir $d
     foreach f {Makefile lscript.ld Xilinx.spec empty_application_bsp} { file copy -force [file join $base $f] $d }
     foreach f $files { file copy -force [file join $here sw $f] $d }
+    if {[dict exists $app_defs $app]} { add_defs [file join $d Makefile] [dict get $app_defs $app] }
     puts "Building $app ..."
     if {[catch {exec make -C $d 2>@1} msg]} { puts $msg }
     set elf [file join $d executable.elf]
@@ -87,4 +115,4 @@ if {$missing} {
     puts "SDK BUILD FAILED: $missing program(s) did not build."
     exit 1
 }
-puts "SDK BUILD OK: next, xsct run_on_board.tcl <app>, e.g. xsct run_on_board.tcl tinytpu_model_test"
+puts "SDK BUILD OK: next, xsct run_on_board.tcl <app>[expr {$sensor ? { sensor} : {}}], e.g. xsct run_on_board.tcl tinytpu_test[expr {$sensor ? { sensor} : {}}]"

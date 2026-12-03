@@ -1,35 +1,27 @@
-# ZCU104 pin constraints for the ADXL345 (SPI) and the Hall sensor. *** VERIFY ON THE BOARD before connecting anything. ***
+# ZCU104 pins for the AD7988-1 Pmod (EVAL-AD7988-1-PMDZ, on J55) and the Hall sensor (on J87).
+# *** CHECK ON THE BOARD (README.md, "Check before plugging in") before connecting anything. ***
+# Sources: UG1267 v1.1 Table 3-23 (net, package pin, LVCMOS33, connector pin) and Figure 3-20 (J55 / J87, pins 9-10 GND,
+# 11-12 3V3, "bank 87"), read from https://www.manualslib.com/manual/1475689/Xilinx-Zcu104.html?page=62 and ?page=63 on
+# 2 Dec 2026; ADC Pmod pinout from ADI's pmod_pinout.png (README.md). J55 numbers its pins in a zig-zag, so Pmod pin k
+# of the top row (1-6) is J55 pin 2k-1.
 #
-# Where the facts came from (no Vivado or board files were available when this was written):
-#  - PACKAGE_PIN and IOSTANDARD: UG1267 (ZCU104 Evaluation Board User Guide) Table 3-23 "XCZU7EV U1 to PMOD Connections",
-#    read on 30 Nov 2026 from the copy at https://www.manualslib.com/manual/1475689/Xilinx-Zcu104.html?page=63 :
-#    PMOD0_0 G8, PMOD0_1 H8, PMOD0_2 G7, PMOD0_3 H7 (and PMOD0_4..7 G6 H6 J6 J7), PMOD1_0 J9 (and PMOD1_1..7 K9 K8 L8
-#    L10 M10 M8 M9), all LVCMOS33. UG1267 says "the 3.3V PMOD nets are wired to the XCZU7EV device U1 bank 87".
-#    The net-to-pin part is what the table lists. Which connector pin (J55 / J87, 1..12) each net lands on was
-#    inferred from the text's column order and one entry was misprinted, so check it against the board schematic
-#    or with a multimeter before plugging a sensor in.
-#  - The sentence in UG1267 about what lies between the FPGA and the PMOD connectors was cut off in the copy that was
-#    read; the readable text only says "the 3.3V PMOD nets are wired to the XCZU7EV device U1 bank 87". If there is a
-#    level shifter, the FPGA's internal pull-up below does not reach the Hall sensor's pin: then the sensor needs its
-#    own external pull-up (to 3.3 V, 4.7-10 kOhm) on the connector.
-#  - The port names (spi_io0_io ...) are what Vivado's wrapper gives the external SPI interface named "spi" (inout ports
-#    with tri-state buffers). build_bitstream.tcl checks after synthesis that every port below exists and prints the
-#    real names if not.
-#
-# Wiring, by net (the ADXL345 breakout's 3.3 V and GND go to the PMOD header's power pins; check them on the board):
-#   PMOD0_0  G8  spi_ss_io[0]   -> ADXL345 CS
-#   PMOD0_1  H8  spi_io0_io     -> ADXL345 SDI / SDA  (MOSI, io0 of the AXI Quad SPI)
-#   PMOD0_2  G7  spi_io1_io     <- ADXL345 SDO / SDA_ALT (MISO, io1)
-#   PMOD0_3  H7  spi_sck_io     -> ADXL345 SCL / SCLK
-#   PMOD1_0  J9  hall_in        <- Hall sensor output (one pulse per revolution unless HALL_PULSES_PER_REV says otherwise)
+#   Pmod pin  ADC board   J55 pin  net      FPGA pin
+#      1      CNV          J55.1   PMOD0_0  G8   adc_cnv
+#      2      not used     J55.3   PMOD0_1  H8
+#      3      SDO (MISO)   J55.5   PMOD0_2  G7   adc_sdo
+#      4      SCK          J55.7   PMOD0_3  H7   adc_sck
+#      5      GND          J55.9
+#      6      3V3          J55.11
+#   Hall sensor output     J87.1   PMOD1_0  J9   hall_in
 
-set_property PACKAGE_PIN G8 [get_ports {spi_ss_io[0]}]
-set_property PACKAGE_PIN H8 [get_ports spi_io0_io]
-set_property PACKAGE_PIN G7 [get_ports spi_io1_io]
-set_property PACKAGE_PIN H7 [get_ports spi_sck_io]
+set_property PACKAGE_PIN G8 [get_ports adc_cnv]
+set_property PACKAGE_PIN G7 [get_ports adc_sdo]
+set_property PACKAGE_PIN H7 [get_ports adc_sck]
 set_property PACKAGE_PIN J9 [get_ports hall_in]
-set_property IOSTANDARD LVCMOS33 [get_ports {spi_ss_io[0] spi_io0_io spi_io1_io spi_sck_io hall_in}]
+set_property IOSTANDARD LVCMOS33 [get_ports {adc_cnv adc_sdo adc_sck hall_in}]
+set_property IOB TRUE [get_ports {adc_cnv adc_sck}]
 
-# Hall sensors are usually open-collector: the output only pulls low, so the pin needs a pull-up. The FPGA's internal
-# pull-up (tens of kOhm) is weak and, behind a level shifter, may not be there at all: see the note above.
+# no ADC plugged in: SDO reads 0 (every code 0, which sensor_test says); a wire from SDO to 3V3 makes every code 65535
+set_property PULLDOWN true [get_ports adc_sdo]
+# Hall sensors are usually open-collector: the output only pulls low. This internal pull-up is weak: fit 4.7-10 kOhm to 3V3.
 set_property PULLUP true [get_ports hall_in]

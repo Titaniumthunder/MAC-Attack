@@ -5,4 +5,4 @@ Owner of:
 - Fabrication research
 - Power measurement
 
-Put personal notes, scratch work and results here. Shared source goes in `mac_attack_accel/`.
+Put personal notes, scratch work and results here. Shared source goes in `tinytpu/` (the chip).

@@ -1,5 +1,9 @@
 # modelV2: bearing status and health for the MAC accelerator
 
+> **Historical:** modelV2's code was removed from the repo on 1 Dec 2026 (`git show f8d6c87d^:modelV2/<file>`). This
+> README is kept because modelV3's refers to it. The `modelV2/` and `model/` paths and the commands below are from
+> before that.
+
 One MLP (13 → 32 → 16 → 4, INT8). Output: three status logits (healthy / developing / faulty) and one health logit.
 The host turns them into Normal / Anomaly / Warning / Failing and a health %.
 
