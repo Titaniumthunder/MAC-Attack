@@ -98,22 +98,48 @@ button.primary:disabled { opacity: .5; cursor: default; }
   <section class="card start" id="start-panel" hidden>
     <h2 style="font-size:16px;color:var(--ink)">Start a run</h2>
     <div class="choices">
-      <label class="choice"><input type="radio" name="kind" value="sensor">
-        <span><b>Live sensors</b><br><span class="sub">the accelerometer and speed sensor connected to this computer, on the motor</span></span></label>
-      <label class="choice"><input type="radio" name="kind" value="replay" checked>
-        <span><b>Simulated test (dataset)</b><br><span class="sub">replays one bearing from the Paderborn run-to-failure data set as if it were live</span></span></label>
+      <label class="choice"><input type="radio" name="kind" value="live">
+        <span><b>Live sensors</b><br><span class="sub">the accelerometer and speed sensor plugged into this computer, on the motor</span></span></label>
+      <label class="choice"><input type="radio" name="kind" value="test" checked>
+        <span><b>Test data</b><br><span class="sub">recordings the model has <b>never</b> been trained on</span></span></label>
+      <label class="choice"><input type="radio" name="kind" value="training">
+        <span><b>Training data</b><br><span class="sub">the 7 recordings the model was trained on</span></span></label>
     </div>
-    <div class="opts" id="opt-sensor" hidden>
-      <label>Configuration <select id="cfg"></select></label>
-      <div class="sub" id="cfg-note"></div>
+
+    <div id="opt-live" hidden>
+      <div class="sub" id="dev-missing" style="color:var(--critical)" hidden></div>
+      <div class="opts">
+        <label title="The audio input the ADXL1005 eval board is cabled into">Vibration input <select id="audio" style="max-width:420px"></select></label>
+        <button id="rescan" title="Look for newly plugged-in devices">Rescan</button>
+        <button id="check-audio">Check signal</button>
+        <span class="sub" id="audio-result"></span>
+      </div>
+      <div class="opts">
+        <label title="Where the shaft speed comes from">Shaft speed <select id="rpmsrc" style="max-width:320px"></select></label>
+        <label id="rpm-fixed-l">rpm <input id="rpm-fixed" type="number" value="1800" min="100" max="10000" step="10" style="width:80px"></label>
+        <button id="check-rpm" hidden>Check speed</button>
+        <span class="sub" id="rpm-result"></span>
+      </div>
+      <div class="opts">
+        <label title="The eval board's supply: sets the sensor's volts per g">Sensor supply <input id="vdd" type="number" value="5" step="0.1" style="width:60px"> V</label>
+        <label title="The input voltage at which the audio interface reads full scale">Input full scale <input id="fsv" type="number" value="1.0" step="0.1" style="width:60px"> V peak</label>
+        <label title="Training used one measurement every 12-23 s">One measurement every <input id="interval" type="number" value="18" min="2" step="1" style="width:56px"> s</label>
+      </div>
+      <details class="sub"><summary>Advanced: use a sensor configuration file instead</summary>
+        <div class="opts"><label><input type="checkbox" id="use-cfg"> use</label><select id="cfg"></select><span id="cfg-note"></span></div></details>
     </div>
-    <div class="opts" id="opt-replay">
-      <label>Dataset bearing <select id="bearing"></select></label>
-      <label>Speed <select id="rspeed"><option value="1">1 / s</option><option value="2" selected>2 / s</option><option value="5">5 / s</option><option value="10">10 / s</option><option value="25">25 / s</option></select></label>
-      <label><input type="checkbox" id="chain"> through our simulated sensor chain (ADXL1005 + AD7988-1)</label>
+
+    <div class="opts" id="opt-data">
+      <label><span id="data-label">Recording</span> <select id="bearing" style="max-width:360px"></select></label>
+      <label id="model-l">Model <select id="model">
+        <option value="unseen" selected>fair test: a network that never saw this recording</option>
+        <option value="deployed">deployed model (trained on all 7, this one included)</option></select></label>
+      <label>Replay speed <select id="rspeed"><option value="1">1 / s</option><option value="2" selected>2 / s</option><option value="5">5 / s</option><option value="10">10 / s</option><option value="25">25 / s</option></select></label>
+      <label id="chain-l"><input type="checkbox" id="chain"> through our simulated sensor chain (ADXL1005 + AD7988-1)</label>
     </div>
+    <div class="sub" id="bearing-note" style="margin:-2px 0 6px"></div>
     <div class="opts"><button class="primary" id="go">Start</button><span class="sub" id="start-err" style="color:var(--critical)"></span></div>
-    <div class="note">The first 100 measurements are the motor's healthy baseline (about 30 minutes live, under a minute replayed): keep the motor running normally and the sensor still.</div>
+    <div class="note" id="start-note"></div>
   </section>
   <section class="tiles">
     <div class="card"><h2>Status</h2>
@@ -335,7 +361,35 @@ function draw() {
 }
 
 // ------------------------------------------------------------ data
-let failures = 0, runId = -1, showStart = false, sourcesKey = "";
+let failures = 0, runId = -1, showStart = false, sourcesKey = "", srcs = null, devs = null;
+const kind = () => document.querySelector("input[name=kind]:checked").value;
+function dataNote() {
+  const k = kind(); if (k === "live" || !srcs) return;
+  const x = (srcs[k] || []).find(b => b.id === $("bearing").value);
+  $("model-l").hidden = k !== "training";
+  $("chain-l").hidden = !x || x.kind !== "replay";
+  if (!x) { $("bearing-note").textContent = ""; return; }
+  $("bearing-note").textContent = k === "test" ? x.note
+    : $("model").value === "deployed" ? `${x.note} Good for showing the dashboard, not a test of unseen data.`
+    : `Fair test: ${x.id} is scored by the network trained on the other 6 recordings, as in the validation results (99 % accuracy, F1 0.995).`;
+}
+function showKind() {
+  const k = kind(); $("opt-live").hidden = k !== "live"; $("opt-data").hidden = k === "live";
+  $("bearing-note").textContent = "";
+  $("start-note").textContent = k === "live"
+    ? "The first 100 measurements become this motor's healthy baseline (about 30 minutes at one every 18 s): keep the motor running normally and the sensor still. Nothing is judged until then."
+    : k === "test" ? "Paderborn B01 runs with the deployed model; Ottawa bearings use their own 5 healthy windows as the baseline. Locked test bearings are not offered."
+    : "Each of these 7 recordings was used to train the deployed model. The fair-test model is the validation network that left it out.";
+  if (k === "live") loadDevices(true); else fillData();
+}
+function fillData() {
+  if (!srcs) return; const k = kind(); if (k === "live") return;
+  const list = srcs[k] || [], b = $("bearing"), keep = b.value;
+  $("data-label").textContent = k === "test" ? "Test recording" : "Training recording";
+  b.innerHTML = list.map(x => `<option value="${x.id}">${x.label}</option>`).join("") || "<option disabled>none on this computer</option>";
+  if (list.some(x => x.id === keep)) b.value = keep; else if (k === "training" && list.some(x => x.id === "B03")) b.value = "B03";
+  dataNote();
+}
 function resetRun() {
   rows.length = 0; latest = null; lastI = -1;
   $("events").innerHTML = '<li class="t">Waiting for the first measurement…</li>'; $("timing").innerHTML = "";
@@ -343,13 +397,35 @@ function resetRun() {
   $("st-text").textContent = "Starting"; $("st-sub").innerHTML = "&nbsp;"; $("health-bar").style.width = "0";
 }
 function fillSources(src) {
-  const key = JSON.stringify(src); if (key === sourcesKey) return; sourcesKey = key;
-  const b = $("bearing"), keep = b.value;
-  b.innerHTML = src.bearings.map(x => `<option${x === "B03" ? " selected" : ""}>${x}</option>`).join("") || "<option disabled>no recordings on disk</option>";
-  if (keep && src.bearings.includes(keep)) b.value = keep;
+  const key = JSON.stringify(src); if (key === sourcesKey) return; sourcesKey = key; srcs = src;
+  fillData();
   $("cfg").innerHTML = src.sensor_configs.map(x => `<option>${x}</option>`).join("") || "<option value=''>none found</option>";
-  $("cfg-note").textContent = src.sensor_configs.length ? "" : `Copy ${src.example} to modelV4/sensor.json and set it up for your ADC (see dashboard/README.md).`;
+  $("cfg-note").textContent = src.sensor_configs.length ? "" : ` (copy ${src.example} to modelV4/sensor.json first)`;
 }
+async function loadDevices(rescan) {
+  const d = await fetch(`/api/devices?rescan=${rescan ? 1 : 0}`, { cache: "no-store" }).then(r => r.json()).catch(e => ({ error: String(e) }));
+  if (d.missing && d.missing.length) {
+    $("dev-missing").hidden = false;
+    $("dev-missing").textContent = `Sensor support is not installed (${d.missing.join(", ")}). Start the dashboard with the launcher, which installs it, or run: python -m pip install ${d.missing.join(" ")}`;
+    return;
+  }
+  $("dev-missing").hidden = !d.error; if (d.error) $("dev-missing").textContent = "Could not list devices: " + d.error;
+  const keepA = $("audio").value, keepR = $("rpmsrc").value; devs = d;
+  const real = d.audio.filter(a => !a.virtual), virt = d.audio.filter(a => a.virtual);
+  const opt = a => `<option value="${a.index}|${a.rate}">${a.new ? "NEW: " : ""}${a.name} — ${a.rate / 1000} kHz${a.headset ? " (headset / built-in mic)" : ""}</option>`;
+  $("audio").innerHTML = (d.audio_pick ? "" : `<option value="">— choose the input the sensor is plugged into —</option>`)
+    + (real.length ? `<optgroup label="Audio inputs">${real.map(opt).join("")}</optgroup>` : "")
+    + (virt.length ? `<optgroup label="Virtual inputs (not a sensor)">${virt.map(opt).join("")}</optgroup>` : "");
+  if (keepA && [...$("audio").options].some(o => o.value === keepA)) $("audio").value = keepA;
+  else if (d.audio_pick) $("audio").value = `${d.audio_pick.index}|${d.audio_pick.rate}`;
+  $("rpmsrc").innerHTML = d.serial.map(p => `<option value="serial|${p.device}">${p.device} — ${p.description}${p.usb ? "" : " (not USB)"}</option>`).join("")
+    + `<option value="fixed">Fixed speed (type the rpm)</option>`;
+  if (keepR && [...$("rpmsrc").options].some(o => o.value === keepR)) $("rpmsrc").value = keepR;
+  else $("rpmsrc").value = d.serial_pick ? `serial|${d.serial_pick.device}` : "fixed";
+  rpmUi();
+}
+function rpmUi() { const f = $("rpmsrc").value === "fixed"; $("rpm-fixed-l").hidden = !f; $("check-rpm").hidden = f; }
+let devTimer = setInterval(() => { if (!$("start-panel").hidden && kind() === "live") loadDevices(true); }, 4000);
 async function poll() {
   try {
     const r = await fetch(`/api/state?since=${rows.length}&run=${runId}`, { cache: "no-store" }), s = await r.json();
@@ -357,7 +433,9 @@ async function poll() {
     if (s.run_id !== runId) { resetRun(); runId = s.run_id; }
     fillSources(s.sources);
     const running = !s.idle && !s.done && !s.stopped;
+    const wasHidden = $("start-panel").hidden;
     $("start-panel").hidden = running ? true : !(s.idle || showStart);
+    if (wasHidden && !$("start-panel").hidden) showKind();
     $("pause").hidden = $("stop").hidden = !running; $("newrun").hidden = running || s.idle;
     if (s.idle) { st = null; $("src").textContent = "Ready: pick a source and press Start"; $("conn").textContent = "idle"; }
     else {
@@ -376,13 +454,35 @@ const post = (u) => fetch(u, { method: "POST" }).then(r => r.json());
 $("pause").onclick = () => post(`/api/pause?on=${st && st.paused ? 0 : 1}`);
 $("speed").onchange = e => post(`/api/speed?v=${e.target.value}`);
 $("stop").onclick = () => { showStart = false; post("/api/stop"); };
-$("newrun").onclick = () => { showStart = true; $("start-panel").hidden = false; };
-document.querySelectorAll("input[name=kind]").forEach(r => r.onchange = () => {
-  const k = document.querySelector("input[name=kind]:checked").value; $("opt-sensor").hidden = k !== "sensor"; $("opt-replay").hidden = k !== "replay"; });
+$("newrun").onclick = () => { showStart = true; $("start-panel").hidden = false; showKind(); };
+document.querySelectorAll("input[name=kind]").forEach(r => r.onchange = showKind);
+$("bearing").onchange = dataNote; $("model").onchange = dataNote; $("rpmsrc").onchange = rpmUi;
+$("rescan").onclick = () => loadDevices(true);
+$("check-audio").onclick = async () => {
+  const [dev, rate] = $("audio").value.split("|"); if (!dev) { $("audio-result").textContent = "choose an input first"; return; }
+  $("audio-result").textContent = "listening for 0.5 s…";
+  const r = await post(`/api/check_audio?device=${dev}&rate=${rate}&fullscale_v=${$("fsv").value}&vdd=${$("vdd").value}`).catch(e => ({ error: String(e) }));
+  $("audio-result").textContent = r.error ? r.error : `${r.verdict}: ${r.rms_g.toFixed(3)} g RMS, peak ${r.peak_g.toFixed(2)} g (${(100 * r.peak_fullscale).toFixed(0)} % of the input's range). Tap the motor: the level should jump.`;
+};
+$("check-rpm").onclick = async () => {
+  const port = $("rpmsrc").value.split("|")[1]; $("rpm-result").textContent = "listening for 3 s…";
+  const r = await post(`/api/check_rpm?port=${encodeURIComponent(port)}`).catch(e => ({ error: String(e) }));
+  $("rpm-result").textContent = r.error ? r.error : r.rpm == null ? r.verdict : `${Math.round(r.rpm)} rpm (last line: ${r.lines.at(-1)})`;
+};
 $("go").onclick = async () => {
-  const k = document.querySelector("input[name=kind]:checked").value;
-  const q = k === "sensor" ? `kind=sensor&config=${encodeURIComponent($("cfg").value)}`
-    : `kind=replay&bearing=${$("bearing").value}&speed=${$("rspeed").value}&chain=${$("chain").checked ? 1 : 0}`;
+  const k = kind(); let q;
+  if (k === "live" && $("use-cfg").checked) q = `kind=sensor&config=${encodeURIComponent($("cfg").value)}`;
+  else if (k === "live") {
+    const [dev, rate] = $("audio").value.split("|");
+    if (!dev) { $("start-err").textContent = "Choose the vibration input first (Rescan after plugging it in)."; return; }
+    const rs = $("rpmsrc").value, ser = rs.startsWith("serial|");
+    q = `kind=live&device=${dev}&rate=${rate}&rpm_source=${ser ? "serial" : "fixed"}&port=${ser ? encodeURIComponent(rs.slice(7)) : ""}`
+      + `&rpm=${$("rpm-fixed").value}&vdd=${$("vdd").value}&fullscale_v=${$("fsv").value}&interval_s=${$("interval").value}`;
+  } else {
+    const x = (srcs[k] || []).find(b => b.id === $("bearing").value); if (!x) return;
+    q = `kind=${x.kind}&bearing=${x.id}&speed=${$("rspeed").value}&chain=${$("chain").checked && x.kind === "replay" ? 1 : 0}`
+      + `&model=${k === "training" ? $("model").value : "deployed"}`;
+  }
   $("go").disabled = true; $("start-err").textContent = "";
   const res = await post(`/api/start?${q}`).catch(e => ({ error: String(e) }));
   $("go").disabled = false;

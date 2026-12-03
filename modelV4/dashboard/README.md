@@ -14,65 +14,116 @@ as the Tiny-TPU Version 1 integer flow. It shows:
 
 Nothing to install beyond modelV4's packages: Python's built-in web server, and a single page that needs no internet.
 
-## Run it
+## Run it (Windows, Mac or Linux)
 
-**Double-click `Start Machine Guardian.bat`** in this folder. You can drag a shortcut to it onto the desktop.
-- A console window starts the dashboard and the browser opens it at http://127.0.0.1:8050. Closing the window stops it.
-- Double-clicking again while it runs just reopens the page.
-- The launcher finds a Python with modelV4's packages; if there is none, it says how to install them.
-
-On the page, choose one of two sources and press **Start**:
-
-| Choice | What runs |
+| Computer | Double-click |
 |---|---|
-| **Live sensors** | The accelerometer and speed sensor connected to this computer, using `modelV4/sensor.json` (set up below) |
-| **Simulated test (dataset)** | One bearing from the Paderborn run-to-failure data set, replayed as if it were live. Pick the bearing and the speed. Tick "through our simulated sensor chain" to hear it as our ADXL1005 + AD7988-1 would |
+| Windows | `Start Machine Guardian.bat` |
+| Mac | `Start Machine Guardian.command`. The first time macOS may refuse it: right-click it and choose Open. The first live-sensor run asks to let Terminal use the microphone (the audio interface counts as one): allow it. |
+| Linux | `start_machine_guardian.sh` (or run it in a terminal) |
 
-**Stop** ends a run; **New run** brings the panel back to start another one, with a fresh baseline. Simulated tests can
-also be paused and their speed changed.
+Each launcher:
+- finds a Python 3 with modelV4's packages (on a Mac or Linux it offers to install them if they are missing);
+- installs the sensor support (`sounddevice`, `pyserial`) once;
+- starts the dashboard and opens http://127.0.0.1:8050.
 
-Without the launcher, from the repo root:
+Closing its window stops the dashboard, and starting it again while it runs just reopens the page. The code is plain
+Python and the page needs no internet, so it runs the same on every system. The recorded data (`modelV4/rawdata/`,
+22 GB) is not in git: copy it onto another computer to use Test data and Training data there.
+
+On the page, pick one of three sources and press **Start**:
+
+| Choice | What runs | Model |
+|---|---|---|
+| **Live sensors** | The ADXL1005 and the speed sensor plugged into this computer, on our motor | The deployed model (trained on all 7 Paderborn development bearings) |
+| **Test data** | Recordings no network was ever trained on: Paderborn **B01**, and **16 University of Ottawa bearings** (a different rig; each plays its healthy, developing and faulty recordings in a row) | The deployed model: it has never seen them |
+| **Training data** | The 7 Paderborn bearings the deployed model was trained on (B02, B03, B04, B08, B09, B11, B12) | **Fair test** by default: the validation network trained on the other 6, which never saw this one. These are the networks the reported results (21/21, 0/3150, F1 0.995) were measured with (`modelV4/v3/runs/20261118-230616_A_int4/models/<bearing>_seed0.pt`). Or the deployed model, to show what runs on the motor (it has seen the recording) |
+
+The two data groups never mix. The four locked Paderborn test bearings (B06, B07, B13, B17) are not available: their
+recordings were deleted in November. Ottawa's four locked bearings (4, 7, 15, 19) are never offered. The page header
+always names the model in use.
+
+The other controls:
+- **Replay speed:** how many recorded measurements per second are played. Real time is one every ~18 s, so 2/s shows
+  B03's 614 measurements in about 5 minutes.
+- **Through our simulated sensor chain:** plays a Paderborn recording as our ADXL1005 + AD7988-1 would deliver it
+  (`chainsim/`).
+- **Stop** ends a run, and **New run** brings the panel back. Replays can also be paused and sped up.
+
+**Baselines.** Paderborn recordings and the live sensors use the first 100 measurements as the healthy baseline
+("Learning baseline" until then; about 30 minutes live). An Ottawa recording is only 10 s long, so it uses its own 5
+healthy baseline windows, exactly as the validation did. With so short a baseline the score's threshold is tight, so
+on Ottawa judge the network's call under Status (healthy / faulty), not Anomaly/Warning.
+
+Good demo recordings:
+- **B03:** Failing near the end, health down to 10 %.
+- **B04:** Failing about 210 minutes before the recording ends.
+- **U05:** healthy windows called healthy, then faulty from the first developing window.
+
+Without a launcher, from the repo root:
 
 ```
 python modelV4/dashboard/server.py --open                         # idle, choose on the page
-python modelV4/dashboard/server.py --replay B03 [--chain]         # start a simulated test straight away
-python modelV4/dashboard/server.py --sensor modelV4/sensor.json   # start the live sensors straight away
-``` Real time is one measurement
-every ~18 s, so a whole bearing takes hours; 2/s shows B03's 614 measurements in about 5 minutes. Good demo bearings:
-- **B03**: Failing at measurement 548, health down to 10 %;
-- **B04**: Failing about 210 minutes before the recording ends;
-- **B09**: Failing early (about 646 minutes before the end), then a long faulty stretch.
+python modelV4/dashboard/server.py --replay B03 [--chain] [--deployed]   # start a replay straight away
+python modelV4/dashboard/server.py --sensor modelV4/sensor.json   # start from a sensor configuration file
+```
 
-`--host 0.0.0.0` lets a second computer (for example the projector laptop) open the page at this PC's address.
+`--host 0.0.0.0` lets another computer on the same network open the page at this computer's address.
 
-The first 100 measurements are the commissioning baseline: the page shows "Learning baseline" until then, and status
-and health start after it. That is also what happens on a new motor (about 30 minutes at real speed).
+## Connecting the live sensors
 
-## Connecting the real sensor (when it arrives)
+Plug them in and choose **Live sensors**: the page lists what this computer sees, rescans every few seconds, and marks a
+device plugged in after the dashboard started as **NEW**, which it picks first.
 
-`--sensor` reads `sensor.json` (copy `modelV4/sensor_example.json`; every key is explained in `modelV4/sensor.py`).
-The model needs the vibration capture **and the shaft speed** for every measurement.
+**Vibration: the ADXL1005 eval board's analog output into a USB audio interface** (line or instrument input).
+- Class-compliant interfaces need no driver on a Mac, Linux, or (for most) Windows.
+- Each input is listed with the best rate it accepts. 96 kHz is preferred; 44.1 and 48 kHz also work, because an audio
+  interface filters out the ADXL1005's 42 kHz resonance itself.
+- Virtual inputs (Voicemeeter, Sonar, BlackHole, Stereo Mix ...) are listed separately and never picked by themselves,
+  and neither is a headset, webcam or built-in microphone.
+- **Check signal** listens for 0.5 s and shows the level in g. Tap the motor: it should jump. "Clipping" means the
+  input gain is too high; "no signal" means a cable or input problem.
+- Set **Sensor supply** to the eval board's supply (sets the volts per g) and **Input full scale** to the voltage at
+  which the interface reads full scale (its spec sheet). Neither changes a decision, because everything is compared
+  with the motor's own baseline; they only make the printed g values right.
+- An input that goes silent is reported ("No signal") and its captures are skipped.
 
-**Vibration.** Two ways to get the ADXL1005 into the PC:
-1. **USB audio interface** (quickest for the PC demo). The eval board's analog output goes into a line input; the
-   input must reach 96 kHz.
-   - Settings: `"backend": "soundcard"`, `"fs": 96000`, `"units": "fullscale"`, `"volts_per_count"` = the input's
-     peak volts, `"offset": 0`.
-   - Needs `pip install sounddevice`.
-   - Line inputs are AC-coupled, which is fine. They typically clip around +/-1 to 2 V, roughly +/-50 to 100 g, far
-     above a healthy motor.
-2. **The AD7988-1 Pmod** read by a board or microcontroller that writes one file per capture (153,600 codes at 96
-   kSPS) into a folder.
-   - Settings: `"backend": "folder"`, `"units": "counts"`, `"volts_per_count"` = VREF / 65536, `"fs": 96000`.
-   - Measure the Pmod's VREF first, and power the sensor to match (`modelV4/chainsim/README.md`).
+**Speed: a microcontroller counting the Hall sensor's pulses and printing the rpm, one number per line, over USB**
+(115200 baud). For example an Arduino or Pico; Alex's `tinytpu/fpga_zcu104/sw/hall.c` does the same counting on the
+board.
+- USB serial ports are listed, and one is picked if there is exactly one. **Check speed** reads it for 3 s.
+- Without one, choose **Fixed speed** and type the motor's rpm. Training covered 748 to 3,001 rpm.
 
-**Speed.** `"rpm": {"source": "fixed", "value": ...}` if the motor runs at one set speed. Otherwise the Hall sensor's
-rpm comes over a serial line (`"source": "serial"`, `pip install pyserial`): any microcontroller that counts pulses
-and prints the rpm. Alex's `tinytpu/fpga_zcu104/sw/hall.c` does the same counting on the board. Training covered 748
-to 3,001 rpm.
+**One measurement every** 18 s is the training pace (12-23 s). Shorter works but warns: the history inputs and the
+status ladder's counts assume that pace.
 
 **Mounting and baseline.** Mount the single axis radially and horizontally, rigidly, on the motor housing next to the
-bearing. Leave the motor running healthy for the first 100 measurements. Do not move the sensor afterwards.
+bearing. Leave the motor running healthy for the first 100 measurements, and do not move the sensor afterwards.
+
+Advanced: the AD7988-1 Pmod path (a board writing capture files into a folder) still works through a sensor
+configuration file (`modelV4/sensor_example.json`; "Advanced" on the page, or `--sensor`).
+
+## Checked (2 Dec 2026: test / training data, Ottawa, live sensors, Mac and Linux)
+
+- Data groups: Test = B01 + 16 Ottawa bearings; Training = the 7 development bearings.
+- Ottawa U05 and U12 through the dashboard: every window's score and network call equal the saved Ottawa validation
+  rows (26 of 26).
+- Live sensors on this PC: about 30 audio inputs found, the virtual ones marked. No input is preselected (the only real
+  one is a headset). COM1 (built-in) is not treated as a speed sensor.
+- Check signal on a virtual input reports "no signal". A live run on a virtual input captures at 96 kHz without error.
+- modelV4 tests: 25 pass (44.1 / 48 kHz added).
+- The Mac / Linux launchers pass a shell syntax check and are executable in git (LF line endings pinned in
+  `.gitattributes`). They have not been run on a Mac or Linux machine.
+
+Not checked: a real USB audio interface, a real Hall sensor board, a Mac.
+
+## Checked (2 Dec 2026: fair-test networks and B01)
+
+- B03 replayed through its unseen network: first Failing at measurement 550, the same as the validation scoring of
+  that network. B12: 599, also the same.
+- B01 runs with the deployed model: 326 measurements, Failing from measurement 158.
+- The page lists B01 as "never trained on" and fixes its model choice. The header names the model used for B04 with
+  either choice.
 
 ## Checked (2 Dec 2026: Start / Stop and the launcher)
 
@@ -98,8 +149,9 @@ Not checked: a real sensor, a USB audio interface or a serial rpm source (none h
 
 | File | What |
 |---|---|
-| `Start Machine Guardian.bat` | Double-click launcher: finds Python, starts the server, opens the browser |
+| `Start Machine Guardian.bat` / `.command` / `start_machine_guardian.sh` | Double-click launchers for Windows / Mac / Linux |
+| `devices.py` | Finds the audio inputs and serial ports, signal and speed checks (`python devices.py` lists them) |
 | `server.py` | Serves the page, `/api/state` (JSON) and Start / Stop / Pause; starts and replaces the engine |
-| `engine.py` | live.py's loop in a thread, plus waveform, spectrum, z-scores, events and timing |
+| `engine.py` | live.py's loop in a thread, plus waveform, spectrum, z-scores, events and timing; the Ottawa replay and the fair-test networks |
 | `index.html` | The dashboard (plain HTML and JavaScript; charts drawn on canvas) |
 | `training.json` | The training and result numbers shown at the bottom of the page |

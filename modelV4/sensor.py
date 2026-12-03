@@ -16,7 +16,8 @@ Two acquisition backends, because the ADC is not chosen yet:
   soundcard  a USB audio interface through the sounddevice package (24-bit, 96 or 192 kHz). Audio inputs are
              AC-coupled; the pipeline removes DC anyway. Its -3 dB low cutoff should be below 10 Hz.
 
-Sample rate: 42, 64, 96, 128 or 192 kHz (pipeline.RESAMPLE). The equipment list's ADC (EVAL-AD7988-1-PMDZ, 16-bit,
+Sample rate: 42, 44.1, 48, 64, 96, 128 or 192 kHz (pipeline.RESAMPLE); 44.1 and 48 kHz only through a USB audio
+interface, whose converter filters out the ADXL1005's resonance itself. The equipment list's ADC (EVAL-AD7988-1-PMDZ, 16-bit,
 at most 100 kSPS) runs at 96 kHz: the default, and the rate chainsim/ checked. Not 42 kHz with only the eval board's
 RC filter: the ADXL1005 resonates at about 42 kHz, and everything from 21 to 63 kHz would alias into the model's
 bands. 128 kHz or more needs a faster ADC.

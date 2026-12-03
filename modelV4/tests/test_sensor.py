@@ -33,7 +33,7 @@ def test_volts_to_g_adxl1005_ratiometric():
 
 def test_clipping_and_sample_rates():
     assert S.clipped_fraction(np.array([0.0, 10.0, -96.0, 99.0])) == 0.5
-    for fs in (42000, 64000, 96000, 128000, 192000):
+    for fs in (42000, 44100, 48000, 64000, 96000, 128000, 192000):
         assert S.check_fs(fs) == fs
         x = np.random.default_rng(0).standard_normal(int(1.6 * fs) + 10)
         assert len(F.to_42k(x, fs)) >= c.WIN        # 1.6 s at any accepted rate gives a full window
@@ -49,6 +49,16 @@ def test_resampling_keeps_the_band_and_removes_the_resonance(fs):
     keep = F.to_42k(np.sin(2 * np.pi * 10000 * t), fs)[:c.WIN]
     drop = F.to_42k(np.sin(2 * np.pi * 42000 * t), fs)[:c.WIN]
     assert 0.65 < keep.std() < 0.75 and drop.std() < 1e-3
+
+
+@pytest.mark.parametrize("fs", [44100, 48000])
+def test_audio_interface_rates_keep_the_band(fs):
+    """44.1 / 48 kHz (USB audio interfaces): a 1 kHz and a 10 kHz tone pass to 42 kHz unchanged. Keeping the 42 kHz
+    resonance out is the interface's own anti-alias filter's job, before sampling, so it cannot be tested here."""
+    t = np.arange(int(1.6 * fs)) / fs
+    for f in (1000, 10000):
+        y = F.to_42k(np.sin(2 * np.pi * f * t), fs)[:c.WIN]
+        assert 0.65 < y.std() < 0.75 and len(y) == c.WIN
 
 
 def write_capture(folder, name, x, side=None, kind="npy"):

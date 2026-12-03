@@ -11,7 +11,11 @@ import anomaly_baseline as ab                      # model/
 ab.FSETS["V2"] = c.FEATURES                         # in memory only
 NAMES = [n for n, _ in c.FEATURES]
 LP = signal.butter(8, c.CUTOFF, fs=c.FS, output="sos")
-RESAMPLE = {192000: (7, 32), 128000: (21, 64), 96000: (7, 16), 64000: (21, 32), 42000: None}     # modelV4: + 96, 192 kHz (sound cards)
+RESAMPLE = {192000: (7, 32), 128000: (21, 64), 96000: (7, 16), 64000: (21, 32), 48000: (7, 8), 44100: (20, 21),
+            42000: None}
+# modelV4: + 96, 192 kHz, and 44.1 and 48 kHz for USB audio interfaces only: their converters filter everything above
+# about 0.45 fs themselves, so the ADXL1005's 42 kHz resonance cannot alias into the model's bands (up to 15 kHz). An
+# ADC without such a filter (the AD7988-1 Pmod) needs 96 kHz or more.
 
 
 def to_42k(x, fs):

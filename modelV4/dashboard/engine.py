@@ -46,6 +46,60 @@ class ChainReplay(live.ReplaySource):
             yield {**m, "samples": g / 10.0, "fs": 96000}                                         # back to volts for live's 10 g/V
 
 
+INT4_RUN = c.V3 / "runs/20261118-230616_A_int4"   # the run the exported model comes from (final_seed0)
+OTT_STAGES = ["healthy", "developing", "faulty"]
+
+
+class OttawaReplay:
+    """One University of Ottawa bearing (UORED-VAFCLS; never used to train modelV3 version A) as a stream, the way
+    prep.ottawa_table() and the validation scored it: its healthy, developing and faulty recordings (10 s each,
+    42 kHz) cut into 1.6 s windows, 50 % overlap. The first half of the healthy recording is the bearing's baseline
+    (5 windows, with the sigma floor, as prep.ottawa_rows), the window across the middle is skipped, and the rest is
+    monitored: healthy, then developing, then faulty. Too short for the 100-measurement commissioning, so the engine
+    takes the baseline from the windows marked as such."""
+
+    baseline_n = 5                                  # the windows in the first half of the healthy recording
+
+    def __init__(self, n):
+        c.assert_unlocked([n])
+        self.n, self.exp = int(n), f"U{int(n):02d}"
+        self.kind = c.OTT_TYPE[self.n]
+
+    def read(self):
+        import scipy.io as sio
+        import prep
+        t0 = pd.Timestamp("2023-05-08 12:00")
+        for stage in (0, 1, 2):
+            p = prep.ottawa_file(self.n, stage)
+            a = sio.loadmat(p)[p.stem]                  # Accelerometer, Acoustic, Speed, Load, Temperature Difference
+            x = F.to_42k(a[:, 0], c.FS)                 # the whole recording filtered once, as prep.ottawa_table
+            half = len(a) // 2
+            for w, i in enumerate(range(0, len(x) - c.WIN + 1, c.WIN // 2)):
+                role = "stage" if stage else "baseline" if i + c.WIN <= half else "healthy" if i >= half else "skip"
+                if role == "skip":
+                    continue
+                yield {"x42": x[i:i + c.WIN], "samples": None, "fs": c.FS, "rpm": float(a[0, 2]), "temp_c": np.nan,
+                       "time": t0 + pd.Timedelta(minutes=10 * stage, seconds=i / c.FS), "role": role,
+                       "label": f"{OTT_STAGES[stage]} recording, {i / c.FS:.1f}-{(i + c.WIN) / c.FS:.1f} s"}
+
+
+def unseen_model(bearing, seed=0):
+    """The network that never saw `bearing`: the INT4 run's validation network of that bearing's fold (trained on the
+    other 6 development bearings), run as the Tiny-TPU Version 1 integer flow like the export. These are the networks
+    the validation results (21/21, 0/3150, F1 0.995) were measured with. Returns live.load_model's tuple."""
+    import json
+    import int4 as I
+    import net as N
+    cfg = json.loads((INT4_RUN / "config.json").read_text())
+    path = INT4_RUN / "models" / f"{bearing}_seed{seed}.pt"
+    if not path.exists():
+        raise ValueError(f"no validation network for {bearing}: {path.name} not in {INT4_RUN.name}/models")
+    m = I.integer_model(N.load(path, cfg))
+    others = [f["pad"] for f in cfg["folds"] if f["pad"] != bearing]
+    name = f"validation network, trained without {bearing} (on {', '.join(others)}), seed {seed}, INT4"
+    return name, max(cfg["history"], 1), np.array(c.SIGMA_FLOOR), lambda X: I.forward_int(np.asarray(X, np.float64), m)[2]
+
+
 def _spectrum(x):
     """Amplitude spectrum of one 42 kHz window in log-spaced bins (g RMS per bin), for display only."""
     d = x - x.mean()
@@ -65,12 +119,14 @@ def _envelope(x, n=WAVE_BINS):
 
 class Engine:
     def __init__(self, model, source, speed=None, g_per_unit=1.0):
-        """speed: measurements per second for a replay (None: as fast as the source delivers, e.g. the real sensor)."""
-        self.name, self.hist, self.floor, self.network = live.load_model(model)
-        self.model_path, self.source, self.speed, self.g_per_unit = str(model), source, speed, g_per_unit
+        """model: an exported model folder, or a (name, history, floor, network) tuple such as unseen_model() returns.
+        speed: measurements per second for a replay (None: as fast as the source delivers, e.g. the real sensor)."""
+        self.name, self.hist, self.floor, self.network = model if isinstance(model, tuple) else live.load_model(model)
+        self.model_path = self.name if isinstance(model, tuple) else str(model)
+        self.source, self.speed, self.g_per_unit = source, speed, g_per_unit
         self.lock, self.paused, self.stop = threading.Lock(), False, False
         self.rows, self.events, self.latest, self.cal, self.error, self.done = [], [], None, None, None, False
-        self.started = time.time()
+        self.started, self.ref_n = time.time(), getattr(source, "baseline_n", c.REF_N)
 
     # ---------------------------------------------------------------- the loop
 
@@ -93,31 +149,50 @@ class Engine:
                 time.sleep(0.1)
             if self.stop:
                 return
-            samples = np.asarray(meas["samples"], float)
             t1 = time.perf_counter()
-            x = F.to_42k(samples, meas["fs"])[:c.WIN]
+            if meas.get("x42") is not None:             # already at 42 kHz and filtered (Ottawa)
+                x = np.asarray(meas["x42"], float)
+            else:
+                x = F.to_42k(np.asarray(meas["samples"], float), meas["fs"])[:c.WIN]
             if len(x) < c.WIN:
                 raise ValueError(f"capture {k}: {len(x)} samples at 42 kHz, need {c.WIN} (1.6 s)")
             feats = F.window_features(x)
             t2 = time.perf_counter()
+            if not np.isfinite(list(feats.values())).all() or feats["accA_rms"] * self.g_per_unit < 1e-6:
+                if not getattr(self, "_silent", False):  # a silent or unplugged input: say so once, skip it
+                    self._event(str(pd.Timestamp(meas["time"]))[:19], "No signal",
+                                "the vibration input is silent: check the cable, the input chosen and the gain. "
+                                "Silent captures are skipped.")
+                self._silent = True
+                continue
+            self._silent = False
+            role = meas.get("role")                     # test sets with their own baseline windows (Ottawa)
             raw.append({**feats, "ln_speed": np.log(meas["rpm"]), "speed_rpm": meas["rpm"], "T1_C": meas.get("temp_c", np.nan),
-                        "timestamp": pd.Timestamp(meas["time"])})
+                        "timestamp": pd.Timestamp(meas["time"]), "seq": meas.get("label", "").split(" ")[0]})
             d = pd.DataFrame(raw)
-            row = {"i": k, "time": str(pd.Timestamp(meas["time"]))[:19], "rpm": float(meas["rpm"]),
+            row = {"i": k, "time": meas.get("label") or str(pd.Timestamp(meas["time"]))[:19], "rpm": float(meas["rpm"]),
                    "rms_g": float(feats["accA_rms"] * self.g_per_unit), "level": None, "health": None,
                    "s_over_tau": None, "cls": None, "p_faulty": None}
             z = None
-            if cal is None:
+            if cal is None and role is None:
                 start, _ = F.commission(d)
                 if start is not None:
                     cal = start, F.baseline(d.iloc[start:start + c.REF_N], self.floor)
                     self._event(row["time"], "Baseline ready", f"{c.REF_N} healthy measurements from #{start}; "
                                 f"threshold {cal[1]['tau']:.2f}" + (", speed-corrected" if cal[1]["cond"] == "speed" else ""))
+            elif cal is None and role != "baseline":    # the given baseline windows are all in: fit on them, score the rest
+                nb = len(d) - 1
+                cal = nb, F.baseline(d.iloc[:nb], self.floor)
+                self.ref_n = nb
+                self._event(row["time"], "Baseline ready", f"the bearing's own {nb} healthy baseline windows; "
+                            f"threshold {cal[1]['tau']:.2f}")
             t3 = t4 = time.perf_counter()
             if cal is not None:
                 dd = d.iloc[cal[0]:].reset_index(drop=True)
                 s, Z = ab.score(dd, cal[1])
-                X = F.network_inputs(Z, s, dd.speed_rpm, F.history(Z), np.full(len(dd), self.hist))
+                seqs = dd.seq.to_numpy()                # history within each recording (prep.ottawa_rows)
+                M = np.concatenate([F.history(Z[seqs == q]) for q in pd.unique(seqs)])
+                X = F.network_inputs(Z, s, dd.speed_rpm, M, np.full(len(dd), self.hist))
                 t3 = time.perf_counter()
                 out = self.network(X)
                 t4 = time.perf_counter()
@@ -163,14 +238,16 @@ class Engine:
         with self.lock:
             return {"model": self.name, "model_path": self.model_path, "source": describe(self.source),
                     "speed": self.speed, "paused": self.paused, "done": self.done, "error": self.error,
-                    "ref_n": c.REF_N, "baseline": self.cal, "n": len(self.rows), "rows": self.rows[since:],
+                    "ref_n": self.ref_n, "baseline": self.cal, "n": len(self.rows), "rows": self.rows[since:],
                     "latest": self.latest, "events": self.events[-30:], "levels": LEVELS, "features": FEATURE_NAMES,
                     "uptime_s": round(time.time() - self.started, 1)}
 
 
 def describe(src):
+    if isinstance(src, OttawaReplay):
+        return f"Test data: Ottawa bearing {src.exp} ({src.kind} fault), healthy -> developing -> faulty"
     if isinstance(src, ChainReplay):
-        return f"Simulated test: dataset bearing {src.exp} through the simulated ADXL1005 + AD7988-1 chain (96 kSPS)"
+        return f"Dataset bearing {src.exp} (Paderborn) through the simulated ADXL1005 + AD7988-1 chain (96 kSPS)"
     if isinstance(src, live.ReplaySource):
-        return f"Simulated test: dataset bearing {src.exp} (Paderborn)"
+        return f"Dataset bearing {src.exp} (Paderborn)"
     return "Live sensors on the motor"
