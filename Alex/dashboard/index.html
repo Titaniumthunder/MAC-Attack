@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine Guardian</title>
+<style>
+:root { color-scheme: light; --page:#f9f9f9; --card:#ffffff; --ink:#191919; --ink2:#666666; --grid:#e7e7e7; --axis:#c2c2c2;
+  --ring:rgba(11,11,11,.10); --blue:#257de0; --good:#0aac23; --warning:#fbb315; --serious:#f18a59; --critical:#dc3c3d; }
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark; --page:#0b0b0b; --card:#191919; --ink:#efefef; --ink2:#9c9c9c; --grid:#303030; --axis:#474747;
+    --ring:rgba(255,255,255,.10); --blue:#338ced; }
+}
+* { box-sizing: border-box; }
+body { margin:0; padding:20px 16px 32px; background:var(--page); color:var(--ink); font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; }
+main { max-width:1060px; margin:0 auto; display:grid; gap:12px; }
+h1 { font-size:22px; margin:0; } h2 { font-size:13px; margin:0 0 8px; color:var(--ink2); font-weight:600; }
+header { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:8px; }
+.card { background:var(--card); border:1px solid var(--ring); border-radius:10px; padding:14px; min-width:0; }
+.tiles { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); }
+.big { font-size:34px; font-weight:650; line-height:1.15; }
+.sub { color:var(--ink2); font-size:12px; margin-top:4px; }
+.dot { display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; margin-right:10px;
+  font-size:17px; vertical-align:4px; color:#fff; background:var(--axis); }
+.stale .tiles { opacity:.45; }
+progress { width:100%; height:10px; accent-color:var(--blue); }
+svg { display:block; width:100%; overflow:visible; }
+svg text { fill:var(--ink2); font-size:11px; }
+.chart { position:relative; }
+.tip { position:absolute; pointer-events:none; background:var(--card); border:1px solid var(--axis); border-radius:6px; padding:4px 8px; font-size:12px; white-space:nowrap; display:none; }
+.legend { display:flex; gap:16px; flex-wrap:wrap; margin-top:8px; font-size:12px; color:var(--ink2); }
+.legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; }
+.two { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); }
+.scroll { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+th,td { text-align:left; padding:4px 8px 4px 0; border-bottom:1px solid var(--grid); white-space:nowrap; }
+th { color:var(--ink2); font-weight:600; font-size:12px; }
+</style>
+</head>
+<body>
+<main id="main">
+  <header><h1>Machine Guardian</h1><div id="state">Starting</div></header>
+  <div class="card" id="source">No data yet</div>
+  <div class="card" id="commission" hidden><h2>Learning this machine's healthy baseline</h2>
+    <progress id="bar" max="100" value="0"></progress><div class="sub" id="barText"></div></div>
+  <div class="tiles">
+    <div class="card"><h2>Status</h2><div class="big" id="status">—</div><div class="sub" id="statusSub"></div></div>
+    <div class="card"><h2>Health</h2><div class="big" id="health">—</div><div class="sub">as live.py shows it: it never rises</div></div>
+    <div class="card"><h2>Detector score / threshold</h2><div class="big" id="score">—</div><div class="sub">above 1 = unlike the healthy baseline</div></div>
+    <div class="card"><h2>Temperature rule</h2><div class="big" id="temp">—</div><div class="sub">separate from the network</div></div>
+  </div>
+  <div class="card"><h2>Health %</h2><div class="chart" id="c1"></div></div>
+  <div class="card"><h2>Detector score / threshold (log scale)</h2><div class="chart" id="c2"></div></div>
+  <div class="card"><h2>Status over time</h2><div class="chart" id="c3"></div><div class="legend" id="legend"></div></div>
+  <div class="two">
+    <div class="card scroll"><h2>First time each status appeared</h2><table id="first"></table></div>
+    <div class="card scroll"><h2>Latest measurements</h2><table id="latest"></table></div>
+  </div>
+  <div class="card scroll" id="warnCard" hidden><h2>Sensor warnings</h2><div id="warns"></div></div>
+</main>
+<script src="parse.js"></script>
+<script>
+const LEVELS = { Normal:["good","✓"], Anomaly:["warning","!"], Warning:["serious","▲"], Failing:["critical","✕"] };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;" }[c]));
+const when = t => t.slice(5, 19);
+const hover = {};
+let data = parseLog(""), lastText = null;
+
+function badge(level) { const [k, icon] = LEVELS[level]; return `<span class="dot" style="background:var(--${k});${k === "warning" ? "color:#0b0b0b" : ""}">${icon}</span>${level}`; }
+
+function frame(el, h) { return { w: Math.max(el.clientWidth, 200), h, l: 40, r: 8, top: 6, bottom: 18 }; }
+
+function attach(el, f, n, label) {
+  const svg = el.querySelector("svg"), tip = el.querySelector(".tip"), cross = el.querySelector(".cross");
+  const show = px => {
+    const i = Math.round(Math.min(1, Math.max(0, (px - f.l) / (f.w - f.l - f.r))) * (n - 1));
+    const x = f.l + (n > 1 ? i / (n - 1) : 0) * (f.w - f.l - f.r);
+    cross.setAttribute("x1", x); cross.setAttribute("x2", x); cross.style.display = "";
+    tip.innerHTML = label(i); tip.style.display = "block";
+    tip.style.left = Math.min(x + 8, f.w - tip.offsetWidth) + "px"; tip.style.top = "0px";
+  };
+  svg.onmousemove = e => { hover[el.id] = e.clientX - svg.getBoundingClientRect().left; show(hover[el.id]); };
+  svg.onmouseleave = () => { delete hover[el.id]; tip.style.display = "none"; cross.style.display = "none"; };
+  if (el.id in hover) show(hover[el.id]);
+}
+
+function xLabels(rows, f) {
+  if (!rows.length) return "";
+  const at = (i, x, anchor) => `<text x="${x}" y="${f.h - 4}" text-anchor="${anchor}">${esc(when(rows[i].t))}</text>`;
+  return at(0, f.l, "start") + (rows.length > 2 ? at(rows.length >> 1, (f.l + f.w - f.r) / 2, "middle") + at(rows.length - 1, f.w - f.r, "end") : "");
+}
+
+function line(id, rows, key, ticks, scale, threshold, fmt) {
+  const el = $(id), f = frame(el, 170), n = rows.length;
+  if (!n) { el.innerHTML = '<div class="sub">Appears after commissioning.</div>'; return; }
+  const lo = scale(ticks[0]), hi = scale(ticks[ticks.length - 1]);
+  const y = v => f.top + (1 - (Math.min(hi, Math.max(lo, scale(v))) - lo) / (hi - lo)) * (f.h - f.top - f.bottom);
+  const x = i => f.l + (n > 1 ? i / (n - 1) : 0) * (f.w - f.l - f.r);
+  const grid = ticks.map(v => `<line x1="${f.l}" x2="${f.w - f.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${f.l - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join("");
+  const thr = threshold === null ? "" : `<line x1="${f.l}" x2="${f.w - f.r}" y1="${y(threshold)}" y2="${y(threshold)}" stroke="var(--ink2)" stroke-dasharray="5 4"/><text x="${f.l + 4}" y="${y(threshold) - 4}">threshold</text>`;
+  const path = rows.map((r, i) => Number.isFinite(r[key]) ? `${i && Number.isFinite(rows[i - 1][key]) ? "L" : "M"}${x(i).toFixed(1)},${y(r[key]).toFixed(1)}` : "").join("");
+  el.innerHTML = `<svg height="${f.h}" viewBox="0 0 ${f.w} ${f.h}">${grid}${thr}<path d="${path}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="${x(n - 1)}" cy="${y(rows[n - 1][key])}" r="4" fill="var(--blue)" stroke="var(--card)" stroke-width="2"/>${xLabels(rows, f)}
+    <line class="cross" y1="${f.top}" y2="${f.h - f.bottom}" stroke="var(--axis)" style="display:none"/></svg><div class="tip"></div>`;
+  attach(el, f, n, i => `${esc(when(rows[i].t))}<br><b>${fmt(rows[i][key])}</b>`);
+}
+
+function strip(rows) {
+  const el = $("c3"), f = frame(el, 46), n = rows.length;
+  if (!n) { el.innerHTML = '<div class="sub">Appears after commissioning.</div>'; return; }
+  const x = i => f.l + i / n * (f.w - f.l - f.r);
+  let rects = "", from = 0;
+  for (let i = 1; i <= n; i++) {
+    if (i < n && rows[i].level === rows[from].level) continue;
+    rects += `<rect x="${x(from)}" y="${f.top}" width="${Math.max(x(i) - x(from), 1)}" height="22" fill="var(--${LEVELS[rows[from].level][0]})"/>`;
+    from = i;
+  }
+  el.innerHTML = `<svg height="${f.h}" viewBox="0 0 ${f.w} ${f.h}">${rects}${xLabels(rows, f)}<line class="cross" y1="${f.top}" y2="${f.top + 22}" stroke="var(--ink)" style="display:none"/></svg><div class="tip"></div>`;
+  attach(el, f, n, i => `${esc(when(rows[i].t))} <b>${rows[i].level}</b>`);
+}
+
+function render() {
+  const rows = data.rows, r = rows[rows.length - 1];
+  $("source").textContent = data.note ? "REPLAY: " + data.note : data.source ? "Source: " + data.source + " (running on this computer)" : "No data yet. Start a feeder (see Alex/README.md).";
+  $("status").innerHTML = r ? badge(r.level) : "—";
+  $("statusSub").textContent = r ? `at ${r.t}, measurement ${data.commissioning + rows.length} of this run` : "";
+  $("health").textContent = r ? r.health.toFixed(1) + " %" : "—";
+  $("score").textContent = r ? r.score.toFixed(2) : "—";
+  $("temp").textContent = r ? (r.hot ? "▲ Rising fast" : "No warning") : "—";
+  $("commission").hidden = !!r || !data.commissioning;
+  $("bar").value = Math.min(data.commissioning, 100);
+  $("barText").textContent = `${data.commissioning} measurements; 100 steady ones are needed before any status`;
+  line("c1", rows, "health", [0, 25, 50, 75, 100], v => v, null, v => v.toFixed(1) + " %");
+  const top = Math.max(10, ...rows.map(x => x.score).filter(Number.isFinite));
+  line("c2", rows, "score", top > 10 ? [0.1, 1, 10, 100] : [0.1, 1, 10], v => Math.log10(Math.max(v, 1e-3)), 1, v => v.toFixed(2));
+  strip(rows);
+  $("first").innerHTML = "<tr><th>Status</th><th>First at</th><th>Measurement</th></tr>" + Object.keys(LEVELS).map(l => {
+    const i = rows.findIndex(x => x.level === l);
+    return `<tr><td><span style="color:var(--${LEVELS[l][0]})">${LEVELS[l][1]}</span> ${l}</td><td>${i < 0 ? "—" : esc(rows[i].t)}</td><td>${i < 0 ? "—" : data.commissioning + i + 1}</td></tr>`;
+  }).join("");
+  $("latest").innerHTML = "<tr><th>Time</th><th>Status</th><th>Health</th><th>Score</th></tr>" + rows.slice(-6).reverse().map(x =>
+    `<tr><td>${esc(when(x.t))}</td><td>${x.level}</td><td>${x.health.toFixed(1)} %</td><td>${x.score.toFixed(2)}</td></tr>`).join("");
+  $("warnCard").hidden = !data.warnings.length;
+  $("warns").innerHTML = data.warnings.slice(-5).map(w => `<div>${esc(w)}</div>`).join("");
+}
+
+$("legend").innerHTML = Object.entries(LEVELS).map(([l, [k, icon]]) => `<span><i style="background:var(--${k})"></i>${icon} ${l}</span>`).join("");
+
+async function poll() {
+  let state, age = 0;
+  try {
+    const res = await fetch("live.log", { cache: "no-store" });
+    const text = res.ok ? await res.text() : "";
+    if (res.ok) age = (Date.parse(res.headers.get("Date")) - Date.parse(res.headers.get("Last-Modified"))) / 1000 || 0;
+    if (text !== lastText) { lastText = text; data = parseLog(text); render(); }
+    state = runState(data, age);
+  } catch (e) { state = "offline"; }
+  $("state").textContent = { waiting:"○ Waiting for data", commissioning:"◐ Commissioning", running:"● Running", finished:"■ Finished",
+    stalled:`▲ No new data for ${Math.round(age)} s: the values below are old`, offline:"▲ Cannot reach the dashboard server: the values below are old" }[state];
+  $("main").classList.toggle("stale", state === "stalled" || state === "offline");
+  setTimeout(poll, 1000);
+}
+addEventListener("resize", render);
+render(); poll();
+</script>
+</body>
+</html>
