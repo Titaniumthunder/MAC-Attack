@@ -418,9 +418,153 @@ The displayed health % is the median of the last 4 measurements, shown as a runn
 
 Feature extraction is almost all of the time; a measurement arrives only every 18 s, so either board keeps up easily. The model is slower with the PE than on the ARM alone because every multiply-add is a bus write: the PE shows the arithmetic in hardware, not a speedup.
 
-## 11. Limitations and next steps
+## 11. Accuracy, precision, recall, F1 and related metrics
 
-### 11.1 Limitations
+> **IN USE:** every number in this section is for the model in use (modelV3 INT4, the integer flow the chip computes), on the validation folds: 7 Paderborn bearings × 3 seeds, each row scored by networks that never saw its bearing. Computed on 6 Dec 2026 by `modelV4/classification_metrics.py` from the saved validation outputs; results in `modelV4/report/classification_metrics.json`.
+
+### 11.1 What is being counted
+
+The **positive** class is **faulty**. For each measurement:
+
+| Outcome | Meaning |
+|---|---|
+| TP (true positive) | faulty, and the model says faulty |
+| FP (false positive, false alarm) | not faulty, but the model says faulty |
+| FN (false negative, miss) | faulty, but the model does not say faulty |
+| TN (true negative) | not faulty, and the model does not say faulty |
+
+| Metric | Formula | What it answers |
+|---|---|---|
+| Accuracy | (TP + TN) / all | What share of all calls is right? |
+| Precision | TP / (TP + FP) | When it says faulty, how often is it right? |
+| Recall (sensitivity) | TP / (TP + FN) | Of the faulty measurements, how many does it catch? |
+| Specificity | TN / (TN + FP) | Of the healthy measurements, how many does it leave alone? |
+| False-positive rate | FP / (FP + TN) = 1 − specificity | How often does a healthy measurement raise an alarm? |
+| F1 score | 2 · precision · recall / (precision + recall) | One number that is high only when precision and recall are both high (0 to 1) |
+| Balanced accuracy | (recall + specificity) / 2 | Accuracy that is not flattered by the larger class |
+| MCC (Matthews correlation) | (TP·TN − FP·FN) / √((TP+FP)(TP+FN)(TN+FP)(TN+FN)) | Agreement from −1 to +1; 0 = no better than chance; uses all four counts |
+| ROC-AUC | area under the true-positive vs false-positive curve of P(faulty) | How well P(faulty) ranks faulty above healthy at every threshold (0.5 = chance, 1 = perfect) |
+| PR-AUC | area under the precision vs recall curve of P(faulty) | The same, focused on the faulty class |
+
+**Four ways of scoring**, because "faulty" can mean two things and the model has two kinds of output:
+
+| Scoring | Rows | Truth | Model output |
+|---|---|---|---|
+| **A. Labelled rows, latched alarm** | the clearly labelled rows: each bearing's first 150 (healthy) and last 20 (end stage) | end stage = faulty | the host's latched **Failing** alarm (3 faulty calls in a row) |
+| **B. Labelled rows, single call** | the same rows | end stage = faulty | the network's call on each measurement alone (faulty logit is the largest) |
+| **C. Every measurement, single call** | all 8,943 measurements of the 7 bearings | faulty = after the detector's sustained onset | the network's call on each measurement alone |
+| **D. Every measurement, latched alarm** | all 8,943 measurements | faulty = after the detector's sustained onset | the latched **Failing** alarm: what a user would see |
+
+Each row is counted once per seed, so the counts below are three times the number of measurements (3 × 1,190 labelled rows = 3,570; 3 × 8,943 = 26,829).
+
+### 11.2 Main results (INT4 model in use, 3 seeds pooled)
+
+| Scoring | Rows | TP | FP | FN | TN | Accuracy | Precision | Recall | Specificity | F1 | Balanced acc. | MCC |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A. Labelled, latched | 3,570 | 418 | 0 | 2 | 3,150 | **99.94 %** | **100.00 %** | **99.52 %** | **100.00 %** | **0.998** | 99.76 % | 0.997 |
+| B. Labelled, single call | 3,570 | 413 | 29 | 7 | 3,121 | 98.99 % | 93.44 % | 98.33 % | 99.08 % | 0.958 | 98.71 % | 0.953 |
+| C. Every measurement, single call | 26,829 | 13,433 | 176 | 94 | 13,126 | 98.99 % | 98.71 % | 99.31 % | 98.68 % | 0.990 | 98.99 % | 0.980 |
+| D. Every measurement, latched | 26,829 | 13,424 | 254 | 103 | 13,048 | **98.67 %** | **98.14 %** | **99.24 %** | **98.09 %** | **0.987** | 98.66 % | 0.973 |
+
+**Threshold-free scores of P(faulty):**
+
+| Rows | ROC-AUC | PR-AUC | Share of rows that are faulty |
+|---|---|---|---|
+| Every measurement (truth: after onset) | 0.9987 | 0.9992 | 50.4 % |
+| Labelled rows (truth: end stage) | 0.9994 | 0.9959 | 11.8 % |
+
+What the four scorings say:
+
+- **A (the headline):** on the clearly labelled rows, the alarm the user sees never fires on a healthy row (0 false alarms in 3,150) and catches 418 of 420 end-stage rows. The 2 misses are both in B12's weak seed, whose Failing alarm comes only about 3 minutes before the end.
+- **B vs A:** the network's call on a single measurement is noisier: 29 single healthy rows are called faulty, all of them on B09 (spread over all 3 seeds). None of them becomes an alarm, because Failing needs 3 faulty calls in a row. This is what the 3-in-a-row rule is for.
+- **C and D:** over every measurement, about 99 % of calls agree with the onset-based truth. Most misses (FN) are the few measurements right after onset, before 3 faulty calls in a row have built up. Most false positives come from one bearing, B12 (section 11.4).
+
+### 11.3 Confusion matrices
+
+**A. Labelled rows, latched alarm** (3 seeds pooled):
+
+| | Alarm: Failing | Alarm: not Failing |
+|---|---|---|
+| **True end stage (420)** | 418 (TP) | 2 (FN) |
+| **True healthy (3,150)** | 0 (FP) | 3,150 (TN) |
+
+**D. Every measurement, latched alarm** (3 seeds pooled):
+
+| | Alarm: Failing | Alarm: not Failing |
+|---|---|---|
+| **After onset (13,527)** | 13,424 (TP) | 103 (FN) |
+| **Before onset (13,302)** | 254 (FP) | 13,048 (TN) |
+
+### 11.4 Per bearing (INT4, 3 seeds pooled, every measurement)
+
+| Bearing | Single call: accuracy | Precision | Recall | F1 | Latched: accuracy | Precision | Recall | F1 | Latched FP | Latched FN |
+|---|---|---|---|---|---|---|---|---|---|---|
+| B02 | 99.25 % | 100.00 % | 96.93 % | 0.984 | 99.06 % | 100.00 % | 96.17 % | 0.981 | 0 | 30 |
+| B03 | 99.78 % | 100.00 % | 98.04 % | 0.990 | 99.35 % | 100.00 % | 94.12 % | 0.970 | 0 | 12 |
+| B04 | 100.00 % | 100.00 % | 100.00 % | 1.000 | 99.81 % | 100.00 % | 99.70 % | 0.999 | 0 | 6 |
+| B08 | 99.94 % | 100.00 % | 99.84 % | 0.999 | 99.83 % | 100.00 % | 99.51 % | 0.998 | 0 | 9 |
+| B09 | 98.64 % | 98.72 % | 99.79 % | 0.993 | 99.62 % | 99.67 % | 99.92 % | 0.998 | 16 | 4 |
+| B11 | 99.90 % | 100.00 % | 99.84 % | 0.999 | 99.80 % | 100.00 % | 99.68 % | 0.998 | 0 | 12 |
+| **B12** | 92.41 % | **45.97 %** | 67.36 % | **0.547** | 87.36 % | **32.39 %** | 79.17 % | **0.460** | **238** | 30 |
+
+- **Six of seven bearings score F1 0.97–1.00**, with no false alarms on five of them.
+- **B12 is the exception.** Its detector onset is very late (row 659 of 707, only 9 minutes before the end) and its end stage is only 1.2 × its threshold. The network calls faulty well before that onset, so those measurements count as false positives against the onset-based truth: 238 of the 254 latched false positives are B12's (120 from seed 0, 118 from seed 1; seed 2 alarms late instead). Whether they are real early warnings cannot be known; the true onset of damage is not recorded.
+- **B09's 16 false positives** come from one seed raising Failing a little before the detector's sustained onset on a bearing that fails early.
+
+### 11.5 Seed to seed (INT4)
+
+| Seed | A: accuracy / F1 | B: accuracy / F1 | C: accuracy / F1 | D: accuracy / F1 |
+|---|---|---|---|---|
+| 0 | 100.00 % / 1.000 | 99.08 % / 0.962 | 98.80 % / 0.988 | 98.22 % / 0.983 |
+| 1 | 100.00 % / 1.000 | 98.99 % / 0.959 | 98.94 % / 0.990 | 98.40 % / 0.984 |
+| 2 | 99.83 % / 0.993 | 98.91 % / 0.954 | 99.24 % / 0.992 | 99.38 % / 0.994 |
+
+The three seeds agree to within about one percentage point; seed 2 is the one with B12's late alarm.
+
+### 11.6 Against the FP32 twin and the detector alone
+
+| Scoring | Model | Accuracy | Precision | Recall | F1 | False alarms |
+|---|---|---|---|---|---|---|
+| A. Labelled, latched | **INT4 (in use)** | 99.94 % | 100.00 % | 99.52 % | 0.998 | 0 |
+| A. Labelled, latched | FP32 twin | 100.00 % | 100.00 % | 100.00 % | 1.000 | 0 |
+| A. Labelled, latched | Detector alone | 100.00 % | 100.00 % | 100.00 % | 1.000 | 0 |
+| B. Labelled, single call | **INT4 (in use)** | 98.99 % | 93.44 % | 98.33 % | 0.958 | 29 |
+| B. Labelled, single call | FP32 twin | 99.58 % | 96.55 % | 100.00 % | 0.983 | 15 |
+| C. Every measurement, single call | **INT4 (in use)** | 98.99 % | 98.71 % | 99.31 % | 0.990 | 176 |
+| C. Every measurement, single call | FP32 twin | 99.13 % | 98.67 % | 99.62 % | 0.991 | 182 |
+| D. Every measurement, latched | **INT4 (in use)** | 98.67 % | 98.14 % | 99.24 % | 0.987 | 254 |
+| D. Every measurement, latched | FP32 twin | 98.00 % | 96.64 % | 99.49 % | 0.980 | 468 |
+| D. Every measurement, latched | Detector alone | 90.15 % | 83.78 % | 99.78 % | 0.911 | 2,613 |
+
+"Detector alone" is the anomaly detector with the same rule: 3 scores in a row above its threshold, latched. It has no single-call scoring.
+
+- **INT4 vs FP32:** almost the same. INT4 loses a little on the labelled rows (B12's weak seed) and gains on every measurement (fewer early calls on B12).
+- **Detector alone vs the network:** on the labelled rows both are perfect. On every measurement the detector looks worse (precision 83.8 %), but read this with care: the truth here is the detector's own *sustained* onset, and the detector's first alarm usually comes earlier than that (for example on B02 at row 687 against an onset of 804). Those earlier alarms count as false positives here, yet they may be real early warnings. **These metrics do not show that the network detects damage better than the detector; they show it follows the onset definition it was trained on more closely.**
+
+### 11.7 Ottawa bearings (held out, never trained on)
+
+416 windows × 3 seeds = 1,248 scored windows.
+
+| True stage \ predicted | Healthy | Developing | Faulty |
+|---|---|---|---|
+| **Healthy (192)** | 192 | 0 | 0 |
+| **Developing (528)** | 0 | 0 | 528 |
+| **Faulty (528)** | 0 | 0 | 528 |
+
+| Scoring | Accuracy | Precision | Recall | Specificity | F1 |
+|---|---|---|---|---|---|
+| Healthy vs damaged (developing or faulty = damaged) | 100.00 % | 100.00 % | 100.00 % | 100.00 % | 1.000 |
+| Three stages (healthy / developing / faulty) | 57.69 % | | | | |
+
+The model separates healthy from damaged Ottawa bearings perfectly, but it never predicts "developing": that class is never in its training data (version A, Paderborn only), so every developing window is called faulty. The three-stage accuracy of 57.7 % is capped by this, not by errors between healthy and damaged.
+
+### 11.8 How to read these numbers
+
+> **Caution:** these metrics are high partly by construction. (1) The "faulty" truth in C and D and the health target both come from the anomaly detector, and the network was trained on them, so high agreement partly measures how well it copies the detector. (2) The labelled rows in A and B are the two easiest extremes: a brand-new bearing and a worn-out one. (3) The independent unit is the bearing, not the row: 7 bearings is a small sample, and one hard bearing (B12) moves the results. (4) These are validation folds only. The locked test bearings were spent on modelV2, so this INT4 model has no separate test-set result.
+
+## 12. Limitations and next steps
+
+### 12.1 Limitations
 
 - **The network copies the detector.** Its labels and health target come from the detector, so it does not yet detect damage earlier than the detector.
 - **Few bearings.** 7 development and 4 locked. The locked test was used once, on modelV2's INT8 model, so the current INT4 model is judged on validation folds only.
@@ -429,24 +573,25 @@ Feature extraction is almost all of the time; a measurement arrives only every 1
 - **B12 is the weak spot.** Its end stage is only 1.2 × its threshold; one INT4 seed warns only 3 minutes before the end.
 - **New sensor and new motor.** The model has never seen the ADXL1005 or our motor. After commissioning, healthy running has to stay Normal before an alarm is trusted. Content near the ADXL1005's 42 kHz resonance on our machine is not in the data.
 
-### 11.2 Open hardware items (from the 2 Dec log)
+### 12.2 Open hardware items (from the 2 Dec log)
 
 - The sensors had not arrived and were not wired.
 - The EVAL-AD7988-1-PMDZ needs external +7.5 V and −2.5 V supplies; its VREF (5 V assumed) and logic level are not confirmed.
 - The Hall sensor's output must stay at or below 3.3 V.
 - Serial transfer times for a raw window (3.3 s at 921,600 baud on the ZCU104, 13.3 s at 230,400 on the ZedBoard) are arithmetic, not measured.
 
-### 11.3 Next steps
+### 12.3 Next steps
 
 1. Wire the sensors, measure VREF, run a 100-measurement commissioning on our motor and confirm it stays Normal.
 2. Report the detector-only baseline beside the network everywhere.
 3. To earn the network's place: try envelope or bearing-defect-frequency (BPFO/BPFI) features and longer trend inputs, and use the unused bearings B10, B14 and B15 (B14 and B15 cover the constant-speed regime).
 4. Any new model is judged on leave-one-bearing-out only, unless new test bearings are set aside first.
 
-## 12. Sources in the repository
+## 13. Sources in the repository
 
 | Topic | Files |
 |---|---|
+| Accuracy, precision, recall, F1 | `modelV4/classification_metrics.py`, `modelV4/report/classification_metrics.json` |
 | Current model and software | `modelV4/README.md`, `modelV4/v3/README.md`, `modelV4/v3/README_modelV2.md`, `modelV4/config.py`, `modelV4/pipeline.py`, `modelV4/net.py`, `modelV4/int4.py` |
 | Sensor chain | `modelV4/chainsim/README.md`, `docs/Model/18_modelV4_sensor_chain_simulation.md` |
 | Boards | `tinytpu/board_link/README.md`, `tinytpu/fpga_zed/board_run_2026-12-02.txt`, `tinytpu/fpga_zcu104/board_run_2026-12-02.txt`, `docs/log.md` |

@@ -1,0 +1,727 @@
+{
+ "INT4 (in use)": {
+  "lab_latched": {
+   "tp": 418,
+   "fp": 0,
+   "fn": 2,
+   "tn": 3150,
+   "n": 3570,
+   "accuracy": 0.9994397759103641,
+   "precision": 1.0,
+   "recall": 0.9952380952380953,
+   "specificity": 1.0,
+   "f1": 0.9976133651551313,
+   "balanced_accuracy": 0.9976190476190476,
+   "mcc": 0.9972996535569295,
+   "false_positive_rate": 0.0
+  },
+  "lab_call": {
+   "tp": 413,
+   "fp": 29,
+   "fn": 7,
+   "tn": 3121,
+   "n": 3570,
+   "accuracy": 0.9899159663865547,
+   "precision": 0.9343891402714932,
+   "recall": 0.9833333333333333,
+   "specificity": 0.9907936507936508,
+   "f1": 0.9582366589327146,
+   "balanced_accuracy": 0.987063492063492,
+   "mcc": 0.9529080351864255,
+   "false_positive_rate": 0.009206349206349218
+  },
+  "all_call": {
+   "tp": 13433,
+   "fp": 176,
+   "fn": 94,
+   "tn": 13126,
+   "n": 26829,
+   "accuracy": 0.9899362629989936,
+   "precision": 0.9870673818796385,
+   "recall": 0.9930509351667036,
+   "specificity": 0.9867689069312885,
+   "f1": 0.9900501179245284,
+   "balanced_accuracy": 0.9899099210489961,
+   "mcc": 0.9798883902264051,
+   "false_positive_rate": 0.013231093068711508
+  },
+  "all_latched": {
+   "tp": 13424,
+   "fp": 254,
+   "fn": 103,
+   "tn": 13048,
+   "n": 26829,
+   "accuracy": 0.9866935032986693,
+   "precision": 0.9814300336306477,
+   "recall": 0.9923855991720263,
+   "specificity": 0.9809051270485641,
+   "f1": 0.986877412240397,
+   "balanced_accuracy": 0.9866453631102952,
+   "mcc": 0.9734443157958086,
+   "false_positive_rate": 0.01909487295143586
+  },
+  "det_lab": {
+   "tp": 420,
+   "fp": 0,
+   "fn": 0,
+   "tn": 3150,
+   "n": 3570,
+   "accuracy": 1.0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "specificity": 1.0,
+   "f1": 1.0,
+   "balanced_accuracy": 1.0,
+   "mcc": 1.0,
+   "false_positive_rate": 0.0
+  },
+  "det_all": {
+   "tp": 13497,
+   "fp": 2613,
+   "fn": 30,
+   "tn": 10689,
+   "n": 26829,
+   "accuracy": 0.9014871966901488,
+   "precision": 0.8378026070763501,
+   "recall": 0.9977822133510756,
+   "specificity": 0.8035633739287326,
+   "f1": 0.9108209332928434,
+   "balanced_accuracy": 0.9006727936399042,
+   "mcc": 0.8180016145285594,
+   "false_positive_rate": 0.19643662607126744
+  },
+  "per_bearing": {
+   "B02": {
+    "all_call": {
+     "tp": 759,
+     "fp": 0,
+     "fn": 24,
+     "tn": 2412,
+     "n": 3195,
+     "accuracy": 0.9924882629107982,
+     "precision": 1.0,
+     "recall": 0.9693486590038314,
+     "specificity": 1.0,
+     "f1": 0.9844357976653696,
+     "balanced_accuracy": 0.9846743295019157,
+     "mcc": 0.9796930263660131,
+     "false_positive_rate": 0.0
+    },
+    "all_latched": {
+     "tp": 753,
+     "fp": 0,
+     "fn": 30,
+     "tn": 2412,
+     "n": 3195,
+     "accuracy": 0.9906103286384976,
+     "precision": 1.0,
+     "recall": 0.9616858237547893,
+     "specificity": 1.0,
+     "f1": 0.98046875,
+     "balanced_accuracy": 0.9808429118773947,
+     "mcc": 0.9746135139611186,
+     "false_positive_rate": 0.0
+    }
+   },
+   "B03": {
+    "all_call": {
+     "tp": 200,
+     "fp": 0,
+     "fn": 4,
+     "tn": 1638,
+     "n": 1842,
+     "accuracy": 0.997828447339848,
+     "precision": 1.0,
+     "recall": 0.9803921568627451,
+     "specificity": 1.0,
+     "f1": 0.99009900990099,
+     "balanced_accuracy": 0.9901960784313726,
+     "mcc": 0.9889407813546245,
+     "false_positive_rate": 0.0
+    },
+    "all_latched": {
+     "tp": 192,
+     "fp": 0,
+     "fn": 12,
+     "tn": 1638,
+     "n": 1842,
+     "accuracy": 0.993485342019544,
+     "precision": 1.0,
+     "recall": 0.9411764705882353,
+     "specificity": 1.0,
+     "f1": 0.9696969696969697,
+     "balanced_accuracy": 0.9705882352941176,
+     "mcc": 0.9666082716396229,
+     "false_positive_rate": 0.0
+    }
+   },
+   "B04": {
+    "all_call": {
+     "tp": 2025,
+     "fp": 0,
+     "fn": 0,
+     "tn": 1167,
+     "n": 3192,
+     "accuracy": 1.0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "specificity": 1.0,
+     "f1": 1.0,
+     "balanced_accuracy": 1.0,
+     "mcc": 1.0,
+     "false_positive_rate": 0.0
+    },
+    "all_latched": {
+     "tp": 2019,
+     "fp": 0,
+     "fn": 6,
+     "tn": 1167,
+     "n": 3192,
+     "accuracy": 0.9981203007518797,
+     "precision": 1.0,
+     "recall": 0.997037037037037,
+     "specificity": 1.0,
+     "f1": 0.9985163204747775,
+     "balanced_accuracy": 0.9985185185185186,
+     "mcc": 0.9959603924573271,
+     "false_positive_rate": 0.0
+    }
+   },
+   "B08": {
+    "all_call": {
+     "tp": 1842,
+     "fp": 0,
+     "fn": 3,
+     "tn": 3486,
+     "n": 5331,
+     "accuracy": 0.9994372537985369,
+     "precision": 1.0,
+     "recall": 0.9983739837398374,
+     "specificity": 1.0,
+     "f1": 0.9991863303498779,
+     "balanced_accuracy": 0.9991869918699188,
+     "mcc": 0.9987569957874138,
+     "false_positive_rate": 0.0
+    },
+    "all_latched": {
+     "tp": 1836,
+     "fp": 0,
+     "fn": 9,
+     "tn": 3486,
+     "n": 5331,
+     "accuracy": 0.9983117613956106,
+     "precision": 1.0,
+     "recall": 0.9951219512195122,
+     "specificity": 1.0,
+     "f1": 0.9975550122249389,
+     "balanced_accuracy": 0.9975609756097561,
+     "mcc": 0.9962727565392825,
+     "false_positive_rate": 0.0
+    }
+   },
+   "B09": {
+    "all_call": {
+     "tp": 4766,
+     "fp": 62,
+     "fn": 10,
+     "tn": 451,
+     "n": 5289,
+     "accuracy": 0.9863868406125922,
+     "precision": 0.9871582435791217,
+     "recall": 0.9979061976549414,
+     "specificity": 0.8791423001949318,
+     "f1": 0.992503123698459,
+     "balanced_accuracy": 0.9385242489249366,
+     "mcc": 0.9201960342697225,
+     "false_positive_rate": 0.12085769980506822
+    },
+    "all_latched": {
+     "tp": 4772,
+     "fp": 16,
+     "fn": 4,
+     "tn": 497,
+     "n": 5289,
+     "accuracy": 0.9962185668368312,
+     "precision": 0.9966583124477861,
+     "recall": 0.9991624790619765,
+     "specificity": 0.9688109161793372,
+     "f1": 0.9979088247595148,
+     "balanced_accuracy": 0.9839866976206568,
+     "mcc": 0.97826908368538,
+     "false_positive_rate": 0.031189083820662766
+    }
+   },
+   "B11": {
+    "all_call": {
+     "tp": 3744,
+     "fp": 0,
+     "fn": 6,
+     "tn": 2109,
+     "n": 5859,
+     "accuracy": 0.9989759344598055,
+     "precision": 1.0,
+     "recall": 0.9984,
+     "specificity": 1.0,
+     "f1": 0.9991993594875901,
+     "balanced_accuracy": 0.9992,
+     "mcc": 0.9977813686246442,
+     "false_positive_rate": 0.0
+    },
+    "all_latched": {
+     "tp": 3738,
+     "fp": 0,
+     "fn": 12,
+     "tn": 2109,
+     "n": 5859,
+     "accuracy": 0.9979518689196109,
+     "precision": 1.0,
+     "recall": 0.9968,
+     "specificity": 1.0,
+     "f1": 0.998397435897436,
+     "balanced_accuracy": 0.9984,
+     "mcc": 0.9955703872854013,
+     "false_positive_rate": 0.0
+    }
+   },
+   "B12": {
+    "all_call": {
+     "tp": 97,
+     "fp": 114,
+     "fn": 47,
+     "tn": 1863,
+     "n": 2121,
+     "accuracy": 0.9240924092409241,
+     "precision": 0.4597156398104265,
+     "recall": 0.6736111111111112,
+     "specificity": 0.9423368740515933,
+     "f1": 0.5464788732394366,
+     "balanced_accuracy": 0.8079739925813523,
+     "mcc": 0.5176911114284538,
+     "false_positive_rate": 0.057663125948406724
+    },
+    "all_latched": {
+     "tp": 114,
+     "fp": 238,
+     "fn": 30,
+     "tn": 1739,
+     "n": 2121,
+     "accuracy": 0.8736445073078737,
+     "precision": 0.32386363636363635,
+     "recall": 0.7916666666666666,
+     "specificity": 0.8796155791603439,
+     "f1": 0.45967741935483863,
+     "balanced_accuracy": 0.8356411229135052,
+     "mcc": 0.453894054029379,
+     "false_positive_rate": 0.12038442083965606
+    }
+   }
+  },
+  "auc": {
+   "roc_auc_all": 0.9987264315986215,
+   "pr_auc_all": 0.9991663043012815,
+   "roc_auc_labelled": 0.9994361300075586,
+   "pr_auc_labelled": 0.9958533713468164,
+   "positive_share_all": 0.5041932237504193
+  },
+  "ottawa": {
+   "confusion_true_rows_pred_cols": [
+    [
+     192,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     528
+    ],
+    [
+     0,
+     0,
+     528
+    ]
+   ],
+   "damaged_vs_healthy": {
+    "tp": 1056,
+    "fp": 0,
+    "fn": 0,
+    "tn": 192,
+    "n": 1248,
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "specificity": 1.0,
+    "f1": 1.0,
+    "balanced_accuracy": 1.0,
+    "mcc": 1.0,
+    "false_positive_rate": 0.0
+   },
+   "three_class_accuracy": 0.5769230769230769
+  }
+ },
+ "FP32 twin": {
+  "lab_latched": {
+   "tp": 420,
+   "fp": 0,
+   "fn": 0,
+   "tn": 3150,
+   "n": 3570,
+   "accuracy": 1.0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "specificity": 1.0,
+   "f1": 1.0,
+   "balanced_accuracy": 1.0,
+   "mcc": 1.0,
+   "false_positive_rate": 0.0
+  },
+  "lab_call": {
+   "tp": 420,
+   "fp": 15,
+   "fn": 0,
+   "tn": 3135,
+   "n": 3570,
+   "accuracy": 0.9957983193277311,
+   "precision": 0.9655172413793104,
+   "recall": 1.0,
+   "specificity": 0.9952380952380953,
+   "f1": 0.9824561403508771,
+   "balanced_accuracy": 0.9976190476190476,
+   "mcc": 0.980265035707122,
+   "false_positive_rate": 0.004761904761904745
+  },
+  "all_call": {
+   "tp": 13475,
+   "fp": 182,
+   "fn": 52,
+   "tn": 13120,
+   "n": 26829,
+   "accuracy": 0.9912780945991279,
+   "precision": 0.9866735007688365,
+   "recall": 0.9961558364751978,
+   "specificity": 0.9863178469403098,
+   "f1": 0.9913919952913479,
+   "balanced_accuracy": 0.9912368417077537,
+   "mcc": 0.9825997000140814,
+   "false_positive_rate": 0.013682153059690227
+  },
+  "all_latched": {
+   "tp": 13458,
+   "fp": 468,
+   "fn": 69,
+   "tn": 12834,
+   "n": 26829,
+   "accuracy": 0.9799843452979984,
+   "precision": 0.966393795777682,
+   "recall": 0.994899090707474,
+   "specificity": 0.9648173207036536,
+   "f1": 0.9804392962517757,
+   "balanced_accuracy": 0.9798582057055638,
+   "mcc": 0.9603810766412887,
+   "false_positive_rate": 0.03518267929634644
+  },
+  "det_lab": {
+   "tp": 420,
+   "fp": 0,
+   "fn": 0,
+   "tn": 3150,
+   "n": 3570,
+   "accuracy": 1.0,
+   "precision": 1.0,
+   "recall": 1.0,
+   "specificity": 1.0,
+   "f1": 1.0,
+   "balanced_accuracy": 1.0,
+   "mcc": 1.0,
+   "false_positive_rate": 0.0
+  },
+  "det_all": {
+   "tp": 13497,
+   "fp": 2613,
+   "fn": 30,
+   "tn": 10689,
+   "n": 26829,
+   "accuracy": 0.9014871966901488,
+   "precision": 0.8378026070763501,
+   "recall": 0.9977822133510756,
+   "specificity": 0.8035633739287326,
+   "f1": 0.9108209332928434,
+   "balanced_accuracy": 0.9006727936399042,
+   "mcc": 0.8180016145285594,
+   "false_positive_rate": 0.19643662607126744
+  },
+  "per_bearing": {
+   "B02": {
+    "all_call": {
+     "tp": 759,
+     "fp": 0,
+     "fn": 24,
+     "tn": 2412,
+     "n": 3195,
+     "accuracy": 0.9924882629107982,
+     "precision": 1.0,
+     "recall": 0.9693486590038314,
+     "specificity": 1.0,
+     "f1": 0.9844357976653696,
+     "balanced_accuracy": 0.9846743295019157,
+     "mcc": 0.9796930263660131,
+     "false_positive_rate": 0.0
+    },
+    "all_latched": {
+     "tp": 753,
+     "fp": 0,
+     "fn": 30,
+     "tn": 2412,
+     "n": 3195,
+     "accuracy": 0.9906103286384976,
+     "precision": 1.0,
+     "recall": 0.9616858237547893,
+     "specificity": 1.0,
+     "f1": 0.98046875,
+     "balanced_accuracy": 0.9808429118773947,
+     "mcc": 0.9746135139611186,
+     "false_positive_rate": 0.0
+    }
+   },
+   "B03": {
+    "all_call": {
+     "tp": 204,
+     "fp": 0,
+     "fn": 0,
+     "tn": 1638,
+     "n": 1842,
+     "accuracy": 1.0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "specificity": 1.0,
+     "f1": 1.0,
+     "balanced_accuracy": 1.0,
+     "mcc": 1.0,
+     "false_positive_rate": 0.0
+    },
+    "all_latched": {
+     "tp": 198,
+     "fp": 0,
+     "fn": 6,
+     "tn": 1638,
+     "n": 1842,
+     "accuracy": 0.996742671009772,
+     "precision": 1.0,
+     "recall": 0.9705882352941176,
+     "specificity": 1.0,
+     "f1": 0.9850746268656716,
+     "balanced_accuracy": 0.9852941176470589,
+     "mcc": 0.9833849411418587,
+     "false_positive_rate": 0.0
+    }
+   },
+   "B04": {
+    "all_call": {
+     "tp": 2025,
+     "fp": 0,
+     "fn": 0,
+     "tn": 1167,
+     "n": 3192,
+     "accuracy": 1.0,
+     "precision": 1.0,
+     "recall": 1.0,
+     "specificity": 1.0,
+     "f1": 1.0,
+     "balanced_accuracy": 1.0,
+     "mcc": 1.0,
+     "false_positive_rate": 0.0
+    },
+    "all_latched": {
+     "tp": 2019,
+     "fp": 0,
+     "fn": 6,
+     "tn": 1167,
+     "n": 3192,
+     "accuracy": 0.9981203007518797,
+     "precision": 1.0,
+     "recall": 0.997037037037037,
+     "specificity": 1.0,
+     "f1": 0.9985163204747775,
+     "balanced_accuracy": 0.9985185185185186,
+     "mcc": 0.9959603924573271,
+     "false_positive_rate": 0.0
+    }
+   },
+   "B08": {
+    "all_call": {
+     "tp": 1842,
+     "fp": 0,
+     "fn": 3,
+     "tn": 3486,
+     "n": 5331,
+     "accuracy": 0.9994372537985369,
+     "precision": 1.0,
+     "recall": 0.9983739837398374,
+     "specificity": 1.0,
+     "f1": 0.9991863303498779,
+     "balanced_accuracy": 0.9991869918699188,
+     "mcc": 0.9987569957874138,
+     "false_positive_rate": 0.0
+    },
+    "all_latched": {
+     "tp": 1836,
+     "fp": 0,
+     "fn": 9,
+     "tn": 3486,
+     "n": 5331,
+     "accuracy": 0.9983117613956106,
+     "precision": 1.0,
+     "recall": 0.9951219512195122,
+     "specificity": 1.0,
+     "f1": 0.9975550122249389,
+     "balanced_accuracy": 0.9975609756097561,
+     "mcc": 0.9962727565392825,
+     "false_positive_rate": 0.0
+    }
+   },
+   "B09": {
+    "all_call": {
+     "tp": 4767,
+     "fp": 30,
+     "fn": 9,
+     "tn": 483,
+     "n": 5289,
+     "accuracy": 0.9926262053318208,
+     "precision": 0.9937460913070669,
+     "recall": 0.9981155778894473,
+     "specificity": 0.9415204678362573,
+     "f1": 0.9959260419931056,
+     "balanced_accuracy": 0.9698180228628523,
+     "mcc": 0.9573772419689469,
+     "false_positive_rate": 0.05847953216374269
+    },
+    "all_latched": {
+     "tp": 4770,
+     "fp": 0,
+     "fn": 6,
+     "tn": 513,
+     "n": 5289,
+     "accuracy": 0.9988655700510494,
+     "precision": 1.0,
+     "recall": 0.9987437185929648,
+     "specificity": 1.0,
+     "f1": 0.9993714644877436,
+     "balanced_accuracy": 0.9993718592964824,
+     "mcc": 0.9935781541659523,
+     "false_positive_rate": 0.0
+    }
+   },
+   "B11": {
+    "all_call": {
+     "tp": 3744,
+     "fp": 0,
+     "fn": 6,
+     "tn": 2109,
+     "n": 5859,
+     "accuracy": 0.9989759344598055,
+     "precision": 1.0,
+     "recall": 0.9984,
+     "specificity": 1.0,
+     "f1": 0.9991993594875901,
+     "balanced_accuracy": 0.9992,
+     "mcc": 0.9977813686246442,
+     "false_positive_rate": 0.0
+    },
+    "all_latched": {
+     "tp": 3738,
+     "fp": 0,
+     "fn": 12,
+     "tn": 2109,
+     "n": 5859,
+     "accuracy": 0.9979518689196109,
+     "precision": 1.0,
+     "recall": 0.9968,
+     "specificity": 1.0,
+     "f1": 0.998397435897436,
+     "balanced_accuracy": 0.9984,
+     "mcc": 0.9955703872854013,
+     "false_positive_rate": 0.0
+    }
+   },
+   "B12": {
+    "all_call": {
+     "tp": 134,
+     "fp": 152,
+     "fn": 10,
+     "tn": 1825,
+     "n": 2121,
+     "accuracy": 0.9236209335219236,
+     "precision": 0.46853146853146854,
+     "recall": 0.9305555555555556,
+     "specificity": 0.9231158320687911,
+     "f1": 0.6232558139534884,
+     "balanced_accuracy": 0.9268356938121733,
+     "mcc": 0.6287445814767633,
+     "false_positive_rate": 0.07688416793120889
+    },
+    "all_latched": {
+     "tp": 144,
+     "fp": 468,
+     "fn": 0,
+     "tn": 1509,
+     "n": 2121,
+     "accuracy": 0.7793493635077794,
+     "precision": 0.23529411764705882,
+     "recall": 1.0,
+     "specificity": 0.7632776934749621,
+     "f1": 0.38095238095238093,
+     "balanced_accuracy": 0.881638846737481,
+     "mcc": 0.4237862095513178,
+     "false_positive_rate": 0.2367223065250379
+    }
+   }
+  },
+  "auc": {
+   "roc_auc_all": 0.9990299670404204,
+   "pr_auc_all": 0.9993341827706818,
+   "roc_auc_labelled": 0.999973544973545,
+   "pr_auc_labelled": 0.9998025943500626,
+   "positive_share_all": 0.5041932237504193
+  },
+  "ottawa": {
+   "confusion_true_rows_pred_cols": [
+    [
+     192,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     528
+    ],
+    [
+     0,
+     0,
+     528
+    ]
+   ],
+   "damaged_vs_healthy": {
+    "tp": 1056,
+    "fp": 0,
+    "fn": 0,
+    "tn": 192,
+    "n": 1248,
+    "accuracy": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "specificity": 1.0,
+    "f1": 1.0,
+    "balanced_accuracy": 1.0,
+    "mcc": 1.0,
+    "false_positive_rate": 0.0
+   },
+   "three_class_accuracy": 0.5769230769230769
+  }
+ },
+ "rows": {
+  "paderborn_rows": 8943,
+  "ottawa_windows": 416,
+  "seeds": 3
+ }
+}
