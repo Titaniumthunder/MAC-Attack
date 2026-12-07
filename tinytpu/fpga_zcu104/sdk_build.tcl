@@ -49,7 +49,9 @@ set apps [list \
     tinytpu_test      [list $shared tinytpu_test.c model_data.h] \
     modelv3_int4_test [list $shared modelv3_int4_test.c modelv3_int4_flow.h modelv3_int4.h] \
     board_link        [list $shared ../../board_link/board_link.c ../../board_link/bench_window.h mg_features.h ../../../modelV4/chainsim/spec/feature_coeffs.h modelv3_int4_flow.h modelv3_int4.h sensor_io.h hall.c hall.h] \
-    sensor_test       [list $shared sensor_test.c sensor_io.h hall.c hall.h]]
+    sensor_test       [list $shared sensor_test.c sensor_io.h hall.c hall.h] \
+    modelv5_int4_test [list $shared modelv5_int4_test.c modelv3_int4_flow.h modelv3_int4.h modelv5_int4.h] \
+    modelv5_link      [list $shared ../../modelv5_link/modelv5_link.c ../../modelv5_link/mv5_pipeline.h modelv3_int4_flow.h modelv3_int4.h modelv5_int4.h sensor_io.h hall.c hall.h]]
 
 # The BSP (standalone, psu_cortexa53_0) and an empty application, once
 hsi::open_hw_design $hdf
@@ -89,10 +91,10 @@ dict for {app spec} $apps {
         if {[file exists [file join $base $f]]} { file copy -force [file join $base $f] $d }
     }
     foreach f [lrange $spec 1 end] { file copy -force [file join [lindex $spec 0] $f] $d }
-    if {$app eq "board_link"} {
-        # a window is 300 KB: board_link talks faster than the other programs' 115200
+    if {$app in {board_link modelv5_link}} {
+        # a window is 300 KB: the links talk faster than the other programs' 115200
         set f [open [file join $d Makefile] r]; set text [read $f]; close $f
-        set f [open [file join $d Makefile] w]; puts -nonewline $f [string map [list "CFLAGS := " "CFLAGS := -DBOARD_LINK_BAUD=$BOARD_LINK_BAUD "] $text]; close $f
+        set f [open [file join $d Makefile] w]; puts -nonewline $f [string map [list "CFLAGS := " "CFLAGS := -DBOARD_LINK_BAUD=$BOARD_LINK_BAUD -DMODELV5_BAUD=$BOARD_LINK_BAUD "] $text]; close $f
     }
     puts "Building $app ..."
     if {[catch {exec make -C $d 2>@1} msg]} { puts $msg }

@@ -1,0 +1,44 @@
+The exported networks on the real Tiny-TPU Verilog (tiny_tpu_pe.v, tiny_tpu_axi.v) in Vivado's simulator, 6 December 2026,
+driven by the ZedBoard test program tinytpu/fpga_zed/sw/modelv3_int4_test.c unchanged, with modelv5_int4.h in place of
+modelv3_int4.h (so it calls itself modelV3; the sizes it prints show which network ran). Not a board run.
+
+== modelV5 seed 0
+modelV3 INT4 12-16-8-4 on Tiny-TPU Version 1 (one INT4 PE)
+PASS  ID register                                  0x54505534 "TPU4"
+... status over all 64 rows: 29 healthy, 2 developing, 33 faulty
+PASS  host flow on the PE = Python, exactly        64/64 rows; inputs 64, sums 1792/1792, outputs 64
+PASS  no 16-bit overflow                           flag stayed 0
+PASS  ARM alone = PE                               64/64 rows
+Time per inference: with the PE 14 us (408 PE commands per inference)
+ALL MODELV3 INT4 TESTS PASSED (4/4)
+[xsim cosim] program returned 0, 0 bus errors, 278029 clocks
+== modelV5 seed 1
+modelV3 INT4 12-16-8-4 on Tiny-TPU Version 1 (one INT4 PE)
+PASS  ID register                                  0x54505534 "TPU4"
+... status over all 64 rows: 29 healthy, 2 developing, 33 faulty
+PASS  host flow on the PE = Python, exactly        64/64 rows; inputs 64, sums 1792/1792, outputs 64
+PASS  no 16-bit overflow                           flag stayed 0
+PASS  ARM alone = PE                               64/64 rows
+Time per inference: with the PE 14 us (408 PE commands per inference)
+ALL MODELV3 INT4 TESTS PASSED (4/4)
+[xsim cosim] program returned 0, 0 bus errors, 278029 clocks
+== modelV5 seed 2
+modelV3 INT4 12-16-8-4 on Tiny-TPU Version 1 (one INT4 PE)
+PASS  ID register                                  0x54505534 "TPU4"
+... status over all 64 rows: 29 healthy, 2 developing, 33 faulty
+PASS  host flow on the PE = Python, exactly        64/64 rows; inputs 64, sums 1792/1792, outputs 64
+PASS  no 16-bit overflow                           flag stayed 0
+PASS  ARM alone = PE                               64/64 rows
+Time per inference: with the PE 14 us (408 PE commands per inference)
+ALL MODELV3 INT4 TESTS PASSED (4/4)
+[xsim cosim] program returned 0, 0 bus errors, 278029 clocks
+== the model in use (modelV3), to compare
+modelV3 INT4 13-32-16-4 on Tiny-TPU Version 1 (one INT4 PE)
+PASS  ID register                                  0x54505534 "TPU4"
+... status over all 64 rows: 31 healthy, 0 developing, 33 faulty
+PASS  host flow on the PE = Python, exactly        64/64 rows; inputs 64, sums 3328/3328, outputs 64
+PASS  no 16-bit overflow                           flag stayed 0
+PASS  ARM alone = PE                               64/64 rows
+Time per inference: with the PE 37 us (1096 PE commands per inference)
+ALL MODELV3 INT4 TESTS PASSED (4/4)
+[xsim cosim] program returned 0, 0 bus errors, 711181 clocks

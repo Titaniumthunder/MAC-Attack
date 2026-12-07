@@ -1,0 +1,11 @@
+{
+ "validation": {
+  "val_status_pad": 0.20288142632870448,
+  "val_status_ott": NaN,
+  "val_acc_pad": 0.9151260427066258,
+  "val_acc_ott": 0.5769230723381042,
+  "val_health": 0.013775272937935023,
+  "val_mae": 8.857065768468948
+ },
+ "elapsed_s": 162.544930934906
+}

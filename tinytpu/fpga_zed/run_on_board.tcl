@@ -11,6 +11,7 @@
 #        tinytpu_test         ALL TINY-TPU TESTS PASSED (5/5)
 #        modelv2_int4_test    ALL MODELV2 INT4 TESTS PASSED (4/4)
 #        modelv3_int4_test    ALL MODELV3 INT4 TESTS PASSED (4/4)
+#        modelv5_int4_test    ALL MODELV5 INT4 TESTS PASSED (4/4)
 #   The sensor build (build_sensor_bitstream.tcl, sdk_build.tcl sensor) takes a second word:
 #        xsct run_on_board.tcl sensor_test sensor        (or tinytpu_test, modelv3_int4_test, board_link)
 #   Run it again with another program name for the next test (it resets the board and reloads everything).
@@ -19,7 +20,7 @@
 # "Run ps7_init" and "Run ps7_post_config" ticked.
 
 set sensor [expr {[lindex $argv 1] eq "sensor"}]
-set apps [expr {$sensor ? {tinytpu_test modelv3_int4_test board_link sensor_test} : {tinytpu_model_test tinytpu_test modelv2_int4_test modelv3_int4_test board_link}}]
+set apps [expr {$sensor ? {tinytpu_test modelv3_int4_test board_link sensor_test modelv5_int4_test modelv5_link} : {tinytpu_model_test tinytpu_test modelv2_int4_test modelv3_int4_test board_link modelv5_int4_test modelv5_link}}]
 set app [lindex $argv 0]
 if {$app eq ""} { set app [lindex $apps 0] }
 if {[lsearch -exact $apps $app] < 0} {

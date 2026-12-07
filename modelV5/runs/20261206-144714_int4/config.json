@@ -1,0 +1,256 @@
+{
+ "name": "int4",
+ "quick": false,
+ "int4": true,
+ "simulated_faults": true,
+ "sizes": [
+  12,
+  16,
+  8,
+  4
+ ],
+ "seeds": [
+  0,
+  1,
+  2
+ ],
+ "steps": 8000,
+ "folds": [
+  {
+   "pad": "B02",
+   "ott": [
+    "U01",
+    "U12"
+   ]
+  },
+  {
+   "pad": "B03",
+   "ott": [
+    "U06",
+    "U17",
+    "U05"
+   ]
+  },
+  {
+   "pad": "B04",
+   "ott": [
+    "U11",
+    "U10"
+   ]
+  },
+  {
+   "pad": "B08",
+   "ott": [
+    "U16",
+    "U03",
+    "U14"
+   ]
+  },
+  {
+   "pad": "B09",
+   "ott": [
+    "U09",
+    "U20"
+   ]
+  },
+  {
+   "pad": "B11",
+   "ott": [
+    "U02",
+    "U13"
+   ]
+  },
+  {
+   "pad": "B12",
+   "ott": [
+    "U08",
+    "U18"
+   ]
+  }
+ ],
+ "git_commit": "934c43e7f012db87777b9c7a53b8b7da707eb140",
+ "code_sha256": "a34446c7efa89c262c4f613daa17fa807d646e0420a98b4573c67e309c269312",
+ "rows_sha256": "17914ce8b84aecff64df4b7e6fe1d2ca9c65a21615ddf29effe91acd1f89a3f7",
+ "settings": {
+  "FS": 42000,
+  "CUTOFF": 15000,
+  "WIN": 67200,
+  "FEATURES": [
+   [
+    "rms",
+    true
+   ],
+   [
+    "peak",
+    true
+   ],
+   [
+    "kurt",
+    false
+   ],
+   [
+    "crest",
+    false
+   ],
+   [
+    "band_10_1k",
+    true
+   ],
+   [
+    "band_1k_5k",
+    true
+   ],
+   [
+    "band_5k_15k",
+    true
+   ]
+  ],
+  "REF_N": 100,
+  "STEP_D": 3.0,
+  "RUN_IN": 200,
+  "QUIET_N": 100,
+  "QUIET_X": 0.7071067811865476,
+  "SILENT_X": 0.3333333333333333,
+  "RISE_FEATURES": [
+   "rms",
+   "band_10_1k",
+   "band_1k_5k",
+   "band_5k_15k"
+  ],
+  "LOUD": [
+   0,
+   2,
+   3
+  ],
+  "SPANS": [
+   1,
+   4,
+   32
+  ],
+  "RISE_UNIT": 0.1,
+  "INPUTS": [
+   "rms_1",
+   "band_10_1k_1",
+   "band_1k_5k_1",
+   "band_5k_15k_1",
+   "rms_4",
+   "band_10_1k_4",
+   "band_1k_5k_4",
+   "band_5k_15k_4",
+   "rms_32",
+   "band_10_1k_32",
+   "band_1k_5k_32",
+   "band_5k_15k_32"
+  ],
+  "WARN_K": 6,
+  "WARN_W": 8,
+  "WARN_CLEAR": 60,
+  "FAIL_N": 3,
+  "HEALTH_MED": 9,
+  "LABEL_WIN": 31,
+  "START_X": 1.25,
+  "DEV_X": 1.4142135623730951,
+  "FAULT_X": 2.0,
+  "LABEL_BUF": 20,
+  "MIN_DEV": 20,
+  "HEALTH_X": [
+   1.4,
+   2.0,
+   8.0
+  ],
+  "SIM_X": [
+   [
+    1.0,
+    1.4
+   ],
+   [
+    1.6,
+    1.9
+   ],
+   [
+    2.1,
+    12.0
+   ]
+  ],
+  "SIM_LONG": 0.5,
+  "SIM_ROWS": 64,
+  "SIM_KNOCK": 0.3,
+  "KNOCK_X": [
+   1.5,
+   12.0
+  ],
+  "KNOCK_ROWS": 8,
+  "KNOCK_AGO": 31,
+  "JITTER": 0.05,
+  "HIDDEN": [
+   16,
+   8
+  ],
+  "STEPS": 8000,
+  "QUICK_STEPS": 400,
+  "LR": 0.001,
+  "WD": 0.01,
+  "SEEDS": [
+   0,
+   1,
+   2
+  ],
+  "BATCH": 24,
+  "PRIOR": [
+   0.65,
+   0.15,
+   0.2
+  ],
+  "HEALTH_W": 4.0,
+  "QAT_START": 0.5,
+  "CALIB_PCT": 99.0,
+  "SIGMA_FLOOR": [
+   0.04,
+   0.08,
+   0.04,
+   0.29,
+   0.07,
+   0.05,
+   0.056
+  ],
+  "PAD_DEV": [
+   "B02",
+   "B03",
+   "B04",
+   "B08",
+   "B09",
+   "B11",
+   "B12"
+  ],
+  "PAD_LOCKED": [
+   "B06",
+   "B07",
+   "B13",
+   "B17"
+  ],
+  "OTT_LOCKED": [
+   4,
+   7,
+   15,
+   19
+  ],
+  "OTT_DEV": [
+   1,
+   2,
+   3,
+   5,
+   6,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   16,
+   17,
+   18,
+   20
+  ]
+ }
+}

@@ -1,0 +1,95 @@
+
+B10: NOT PASSED. 3172 measurements, 14.4 hours healthy; damage 189 and faulty 188 minutes before the end; loudest before damage 1.40x, at the end 9.9x
+
+== modelV5: failures caught 3 of 3; health error before / after damage 22.9 / 4.7 %
+   warning_min_before_end  {'B10': [188, 188, 188]}
+   failing_min_before_end  {'B10': [188, 188, 188]}
+   warning_delay_rows      {'B10': [3, 3, 3]}
+   failing_delay_rows      {'B10': [1, 1, 1]}
+   health_at_end           {'B10': [4, 4, 4]}
+   warning                 accuracy 99.17 %, precision 96.10 %, recall 99.46 %, specificity 99.11 %, f1 97.75 %
+   failing                 accuracy 99.97 %, precision 100.00 %, recall 99.82 %, specificity 100.00 %, f1 99.91 %
+   normal                                   caught 3 of 3, false Failing 0.0, false Warning 0.3 times (22 measurements), status changes while healthy 105, Warnings taken back 0.3
+   only 30 measurements of set-up           caught 3 of 3, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 71, Warnings taken back 0.0
+   sensor reads 0.82 times after the set-up caught 3 of 3, false Failing 0.0, false Warning 0.7 times (45 measurements), status changes while healthy 102, Warnings taken back 0.7
+   sensor reads 0.9 times after the set-up  caught 3 of 3, false Failing 0.0, false Warning 0.7 times (45 measurements), status changes while healthy 103, Warnings taken back 0.7
+   sensor reads 1.11 times after the set-up caught 3 of 3, false Failing 0.0, false Warning 0.7 times (86 measurements), status changes while healthy 134, Warnings taken back 0.7
+   sensor reads 1.22 times after the set-up caught 3 of 3, false Failing 0.0, false Warning 1.0 times (772 measurements), status changes while healthy 26, Warnings taken back 1.0
+
+== in use: failures caught 3 of 3; health error before / after damage 1.4 / 35.6 %
+   warning_min_before_end  {'B10': [187, 187, 187]}
+   failing_min_before_end  {'B10': [187, 187, 187]}
+   warning_delay_rows      {'B10': [5, 5, 5]}
+   failing_delay_rows      {'B10': [3, 3, 3]}
+   health_at_end           {'B10': [27, 33, 36]}
+   warning                 accuracy 99.84 %, precision 100.00 %, recall 99.10 %, specificity 100.00 %, f1 99.55 %
+   failing                 accuracy 99.90 %, precision 100.00 %, recall 99.46 %, specificity 100.00 %, f1 99.73 %
+   normal                                   caught 3 of 3, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 8, Warnings taken back 0.0
+   only 30 measurements of set-up           caught 3 of 3, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 72, Warnings taken back 0.0
+   sensor reads 0.82 times after the set-up caught 3 of 3, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 6, Warnings taken back 0.0
+   sensor reads 0.9 times after the set-up  caught 3 of 3, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 6, Warnings taken back 0.0
+   sensor reads 1.11 times after the set-up caught 3 of 3, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 16, Warnings taken back 0.0
+   sensor reads 1.22 times after the set-up caught 3 of 3, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 46, Warnings taken back 0.0
+
+== simple rule: failures caught 1 of 1; health error before / after damage 44.7 / 6.0 %
+   warning_min_before_end  {'B10': [188]}
+   failing_min_before_end  {'B10': [188]}
+   warning_delay_rows      {'B10': [4]}
+   failing_delay_rows      {'B10': [2]}
+   health_at_end           {'B10': [0]}
+   warning                 accuracy 99.87 %, precision 100.00 %, recall 99.28 %, specificity 100.00 %, f1 99.64 %
+   failing                 accuracy 99.93 %, precision 100.00 %, recall 99.64 %, specificity 100.00 %, f1 99.82 %
+   normal                                   caught 1 of 1, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 0, Warnings taken back 0.0
+   only 30 measurements of set-up           caught 1 of 1, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 0, Warnings taken back 0.0
+   sensor reads 0.82 times after the set-up caught 1 of 1, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 0, Warnings taken back 0.0
+   sensor reads 0.9 times after the set-up  caught 1 of 1, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 0, Warnings taken back 0.0
+   sensor reads 1.11 times after the set-up caught 1 of 1, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 0, Warnings taken back 0.0
+   sensor reads 1.22 times after the set-up caught 1 of 1, false Failing 0.0, false Warning 4.0 times (109 measurements), status changes while healthy 8, Warnings taken back 4.0
+
+B01: PASSED. 326 measurements, 0.2 hours healthy; damage 53 and faulty 53 minutes before the end; loudest before damage 1.01x, at the end 9.1x
+
+== modelV5: failures caught 3 of 3; health error before / after damage 0.9 / 3.1 %
+   warning_min_before_end  {'B01': [52, 52, 52]}
+   failing_min_before_end  {'B01': [52, 52, 52]}
+   warning_delay_rows      {'B01': [2, 2, 2]}
+   failing_delay_rows      {'B01': [2, 2, 2]}
+   health_at_end           {'B01': [5, 4, 4]}
+   warning                 accuracy 99.03 %, precision 100.00 %, recall 98.82 %, specificity 100.00 %, f1 99.41 %
+   failing                 accuracy 99.12 %, precision 100.00 %, recall 98.82 %, specificity 100.00 %, f1 99.41 %
+   normal                                   caught 3 of 3, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 0, Warnings taken back 0.0
+   only 30 measurements of set-up           caught 3 of 3, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 0, Warnings taken back 0.0
+   sensor reads 0.82 times after the set-up caught 3 of 3, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 0, Warnings taken back 0.0
+   sensor reads 0.9 times after the set-up  caught 3 of 3, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 0, Warnings taken back 0.0
+   sensor reads 1.11 times after the set-up caught 3 of 3, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 0, Warnings taken back 0.0
+   sensor reads 1.22 times after the set-up caught 3 of 3, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 0, Warnings taken back 0.0
+
+== in use: failures caught 3 of 3; health error before / after damage 0.1 / 14.3 %
+   warning_min_before_end  {'B01': [52, 52, 52]}
+   failing_min_before_end  {'B01': [52, 52, 52]}
+   warning_delay_rows      {'B01': [2, 2, 2]}
+   failing_delay_rows      {'B01': [2, 2, 2]}
+   health_at_end           {'B01': [10, 10, 11]}
+   warning                 accuracy 99.03 %, precision 100.00 %, recall 98.82 %, specificity 100.00 %, f1 99.41 %
+   failing                 accuracy 99.12 %, precision 100.00 %, recall 98.82 %, specificity 100.00 %, f1 99.41 %
+   normal                                   caught 3 of 3, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 0, Warnings taken back 0.0
+   only 30 measurements of set-up           caught 3 of 3, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 2, Warnings taken back 0.0
+   sensor reads 0.82 times after the set-up caught 3 of 3, false Failing 0.0, false Warning 1.0 times (27 measurements), status changes while healthy 3, Warnings taken back 0.0
+   sensor reads 0.9 times after the set-up  caught 3 of 3, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 0, Warnings taken back 0.0
+   sensor reads 1.11 times after the set-up caught 3 of 3, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 0, Warnings taken back 0.0
+   sensor reads 1.22 times after the set-up caught 3 of 3, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 4, Warnings taken back 0.0
+
+== simple rule: failures caught 1 of 1; health error before / after damage 0.0 / 4.2 %
+   warning_min_before_end  {'B01': [52]}
+   failing_min_before_end  {'B01': [52]}
+   warning_delay_rows      {'B01': [3]}
+   failing_delay_rows      {'B01': [3]}
+   health_at_end           {'B01': [0]}
+   warning                 accuracy 98.54 %, precision 100.00 %, recall 98.24 %, specificity 100.00 %, f1 99.11 %
+   failing                 accuracy 98.67 %, precision 100.00 %, recall 98.24 %, specificity 100.00 %, f1 99.11 %
+   normal                                   caught 1 of 1, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 0, Warnings taken back 0.0
+   only 30 measurements of set-up           caught 1 of 1, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 0, Warnings taken back 0.0
+   sensor reads 0.82 times after the set-up caught 1 of 1, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 0, Warnings taken back 0.0
+   sensor reads 0.9 times after the set-up  caught 1 of 1, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 0, Warnings taken back 0.0
+   sensor reads 1.11 times after the set-up caught 1 of 1, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 0, Warnings taken back 0.0
+   sensor reads 1.22 times after the set-up caught 1 of 1, false Failing 0.0, false Warning 0.0 times (0 measurements), status changes while healthy 0, Warnings taken back 0.0
+

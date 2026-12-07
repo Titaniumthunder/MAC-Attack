@@ -1,0 +1,202 @@
+{
+ "summary": {
+  "status_changed": 0,
+  "calls_changed": 0,
+  "rows": 26829,
+  "health_max_diff_pct": 4.688240331063298e-06,
+  "pe_exact": true
+ },
+ "integer_flow_against_training": [
+  {
+   "bearing": "B02",
+   "seed": 0,
+   "rows": 1065,
+   "calls_changed": 0,
+   "status_changed": 0,
+   "health_max_diff_pct": 1.9838374250014112e-06
+  },
+  {
+   "bearing": "B02",
+   "seed": 1,
+   "rows": 1065,
+   "calls_changed": 0,
+   "status_changed": 0,
+   "health_max_diff_pct": 3.012622389775288e-06
+  },
+  {
+   "bearing": "B02",
+   "seed": 2,
+   "rows": 1065,
+   "calls_changed": 0,
+   "status_changed": 0,
+   "health_max_diff_pct": 3.0208980543733333e-06
+  },
+  {
+   "bearing": "B03",
+   "seed": 0,
+   "rows": 614,
+   "calls_changed": 0,
+   "status_changed": 0,
+   "health_max_diff_pct": 4.343080057367388e-06
+  },
+  {
+   "bearing": "B03",
+   "seed": 1,
+   "rows": 614,
+   "calls_changed": 0,
+   "status_changed": 0,
+   "health_max_diff_pct": 1.5393531782592618e-06
+  },
+  {
+   "bearing": "B03",
+   "seed": 2,
+   "rows": 614,
+   "calls_changed": 0,
+   "status_changed": 0,
+   "health_max_diff_pct": 2.0102862876569816e-06
+  },
+  {
+   "bearing": "B04",
+   "seed": 0,
+   "rows": 1064,
+   "calls_changed": 0,
+   "status_changed": 0,
+   "health_max_diff_pct": 2.2591915787018024e-06
+  },
+  {
+   "bearing": "B04",
+   "seed": 1,
+   "rows": 1064,
+   "calls_changed": 0,
+   "status_changed": 0,
+   "health_max_diff_pct": 4.688240331063298e-06
+  },
+  {
+   "bearing": "B04",
+   "seed": 2,
+   "rows": 1064,
+   "calls_changed": 0,
+   "status_changed": 0,
+   "health_max_diff_pct": 4.65787494441372e-06
+  },
+  {
+   "bearing": "B08",
+   "seed": 0,
+   "rows": 1777,
+   "calls_changed": 0,
+   "status_changed": 0,
+   "health_max_diff_pct": 1.4946620083833295e-06
+  },
+  {
+   "bearing": "B08",
+   "seed": 1,
+   "rows": 1777,
+   "calls_changed": 0,
+   "status_changed": 0,
+   "health_max_diff_pct": 1.5610849271041616e-06
+  },
+  {
+   "bearing": "B08",
+   "seed": 2,
+   "rows": 1777,
+   "calls_changed": 0,
+   "status_changed": 0,
+   "health_max_diff_pct": 9.568094867518084e-07
+  },
+  {
+   "bearing": "B09",
+   "seed": 0,
+   "rows": 1763,
+   "calls_changed": 0,
+   "status_changed": 0,
+   "health_max_diff_pct": 3.1514482738970173e-06
+  },
+  {
+   "bearing": "B09",
+   "seed": 1,
+   "rows": 1763,
+   "calls_changed": 0,
+   "status_changed": 0,
+   "health_max_diff_pct": 2.8725141021368472e-06
+  },
+  {
+   "bearing": "B09",
+   "seed": 2,
+   "rows": 1763,
+   "calls_changed": 0,
+   "status_changed": 0,
+   "health_max_diff_pct": 2.0532470728085173e-06
+  },
+  {
+   "bearing": "B11",
+   "seed": 0,
+   "rows": 1953,
+   "calls_changed": 0,
+   "status_changed": 0,
+   "health_max_diff_pct": 4.289807158386338e-06
+  },
+  {
+   "bearing": "B11",
+   "seed": 1,
+   "rows": 1953,
+   "calls_changed": 0,
+   "status_changed": 0,
+   "health_max_diff_pct": 3.121062276179032e-06
+  },
+  {
+   "bearing": "B11",
+   "seed": 2,
+   "rows": 1953,
+   "calls_changed": 0,
+   "status_changed": 0,
+   "health_max_diff_pct": 3.732466726802386e-06
+  },
+  {
+   "bearing": "B12",
+   "seed": 0,
+   "rows": 707,
+   "calls_changed": 0,
+   "status_changed": 0,
+   "health_max_diff_pct": 2.700823241497119e-06
+  },
+  {
+   "bearing": "B12",
+   "seed": 1,
+   "rows": 707,
+   "calls_changed": 0,
+   "status_changed": 0,
+   "health_max_diff_pct": 2.4115514136724414e-06
+  },
+  {
+   "bearing": "B12",
+   "seed": 2,
+   "rows": 707,
+   "calls_changed": 0,
+   "status_changed": 0,
+   "health_max_diff_pct": 1.9164946323257936e-06
+  }
+ ],
+ "final_networks": {
+  "seed0": {
+   "export": "20261206-144714_int4/seed0",
+   "commands": 408,
+   "sums_checked": 1792,
+   "sums_differ": 0,
+   "overflow": false
+  },
+  "seed1": {
+   "export": "20261206-144714_int4/seed1",
+   "commands": 408,
+   "sums_checked": 1792,
+   "sums_differ": 0,
+   "overflow": false
+  },
+  "seed2": {
+   "export": "20261206-144714_int4/seed2",
+   "commands": 408,
+   "sums_checked": 1792,
+   "sums_differ": 0,
+   "overflow": false
+  }
+ }
+}

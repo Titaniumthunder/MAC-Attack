@@ -14,6 +14,7 @@
 #   4. The terminal shows the test and its last line:
 #        tinytpu_test         ALL TINY-TPU TESTS PASSED (5/5)
 #        modelv3_int4_test    ALL MODELV3 INT4 TESTS PASSED (4/4)
+#        modelv5_int4_test    ALL MODELV5 INT4 TESTS PASSED (4/4)
 #        sensor_test          one line per 1.6 s window: codes, volts, rms g, rpm
 #   Run it again with another program name for the next test (it resets the board and reloads everything).
 #
@@ -24,7 +25,7 @@
 # removed would reset the PS-PL interface while the bitstream loads) (unverified). No PMU firmware is loaded: if
 # rst -system or psu_init complains about the PMU on the first run, load the PMU firmware first, as the SDK launch does.
 
-set apps {tinytpu_test modelv3_int4_test board_link sensor_test}
+set apps {tinytpu_test modelv3_int4_test board_link sensor_test modelv5_int4_test modelv5_link}
 set app [lindex $argv 0]
 if {$app eq ""} { set app tinytpu_test }
 if {[lsearch -exact $apps $app] < 0} {

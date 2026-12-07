@@ -6,13 +6,14 @@ set src [file normalize [lindex $argv 0]]
 set tmp [file join [expr {[info exists ::env(TMPDIR)] ? $::env(TMPDIR) : "/tmp"}] zcu104_dryrun_[pid]]
 set tree [file join $tmp tinytpu]
 file delete -force $tmp
-file mkdir [file join $tree fpga_zcu104] [file join $tree fpga_zed sw] [file join $tree chip src] [file join $tree board_link]
+file mkdir [file join $tree fpga_zcu104] [file join $tree fpga_zed sw] [file join $tree chip src] [file join $tree board_link] [file join $tree modelv5_link]
 foreach f [glob -directory $src *.tcl *.xdc] { file copy $f [file join $tree fpga_zcu104] }
 set zsrc [file join $src .. fpga_zed]
 foreach f [glob -directory $zsrc *.tcl *.xdc *.v] { file copy $f [file join $tree fpga_zed] }
 foreach f [glob -directory [file join $zsrc sw] *.c *.h] { file copy $f [file join $tree fpga_zed sw] }
 file copy [file join $src .. board_link board_link.c] [file join $tree board_link]
 file copy [file join $src .. board_link bench_window.h] [file join $tree board_link]
+foreach f {modelv5_link.c mv5_pipeline.h} { file copy [file join $src .. modelv5_link $f] [file join $tree modelv5_link] }
 file mkdir [file join $tmp modelV4 chainsim spec]
 file copy [file join $src .. .. modelV4 chainsim spec feature_coeffs.h] [file join $tmp modelV4 chainsim spec]
 file copy [file join $src .. chip src tiny_tpu_pe.v] [file join $tree chip src]
@@ -252,12 +253,13 @@ check [string match "*SDK BUILD OK*" $out] "sdk_build.tcl reaches SDK BUILD OK w
 if {![string match "*SDK BUILD OK*" $out]} { puts $out }
 set mk [makefile [file join $here tinytpu_zcu104_project]]
 check [expr {[string match "*-DTPU_BASE=0xA0000000u*" $mk] && [string match "*-DADC_BASE=0xA0100000u*" $mk] && [string match "*-DHALL_TIMER_BASE=0xA0020000u*" $mk] && [string match "*-DHALL_TIMER_HZ=100000000u*" $mk] && [string match "*-lc,-lm*" $mk] && [string match "*-ffp-contract=off*" $mk]}] "the Makefile gets the board's addresses, timer clock, -lm and -ffp-contract=off"
-foreach app {tinytpu_test modelv3_int4_test board_link sensor_test} {
+foreach app {tinytpu_test modelv3_int4_test board_link sensor_test modelv5_int4_test modelv5_link} {
     check [file exists [file join $here tinytpu_zcu104_project sw_build $app $app.elf]] "$app.elf produced"
 }
 proc app_mk {proj app} { set fh [open [file join $proj sw_build $app Makefile]]; set t [read $fh]; close $fh; return $t }
 set p104 [file join $here tinytpu_zcu104_project]
-check [expr {[string match "*-DBOARD_LINK_BAUD=921600*" [app_mk $p104 board_link]] && ![string match "*BAUD*" [app_mk $p104 sensor_test]]}] "only board_link is built for 921600 baud"
+check [expr {[string match "*-DBOARD_LINK_BAUD=921600*" [app_mk $p104 board_link]] && ![string match "*BAUD*" [app_mk $p104 sensor_test]]}] "board_link is built for 921600 baud, sensor_test is not"
+check [string match "*-DMODELV5_BAUD=921600*" [app_mk $p104 modelv5_link]] "and so is modelv5_link"
 foreach f {board_link.c sensor_io.h hall.c bench_window.h mg_features.h feature_coeffs.h} { check [file exists [file join $p104 sw_build board_link $f]] "board_link gets $f" }
 foreach f {sensor_test.c sensor_io.h hall.c hall.h} { check [file exists [file join $here tinytpu_zcu104_project sw_build sensor_test $f]] "sensor_test gets $f" }
 
@@ -323,18 +325,19 @@ lassign $res rc msg out
 set mk [makefile [file join $zed tinytpu_zed_project]]
 check [expr {[string match "*SDK BUILD OK*" $out] && ![string match "*ADC_BASE*" $mk] && ![string match "*TPU_BASE*" $mk]}] "PE-only ZedBoard sdk_build.tcl still builds, with no sensor addresses ([lindex [split $msg \n] 0])"
 check [string match "*-ffp-contract=off*" $mk] "ZedBoard programs are built with -ffp-contract=off"
-foreach app {tinytpu_model_test tinytpu_test modelv2_int4_test modelv3_int4_test board_link} {
+foreach app {tinytpu_model_test tinytpu_test modelv2_int4_test modelv3_int4_test board_link modelv5_int4_test modelv5_link} {
     check [file exists [file join $zed tinytpu_zed_project sw_build $app $app.elf]] "PE-only $app.elf"
 }
 lassign [sdk_run [file join $zed sdk_build.tcl] sensor] i res
 lassign $res rc msg out
 set mk [makefile [file join $zed tinytpu_zed_sensor_project]]
 check [expr {[string match "*SDK BUILD OK*" $out] && [string match "*-DADC_BASE=0x43D00000u*" $mk] && [string match "*-DHALL_TIMER_BASE=0x43C10000u*" $mk]}] "sdk_build.tcl sensor builds with the sensor addresses ([lindex [split $msg \n] 0])"
-foreach app {tinytpu_test modelv3_int4_test board_link sensor_test} {
+foreach app {tinytpu_test modelv3_int4_test board_link sensor_test modelv5_int4_test modelv5_link} {
     check [file exists [file join $zed tinytpu_zed_sensor_project sw_build $app $app.elf]] "sensor $app.elf"
 }
 check [string match "*-DBOARD_LINK_BAUD=230400*" [app_mk [file join $zed tinytpu_zed_sensor_project] board_link]] "ZedBoard sensor board_link is built for 230400 baud"
-check [expr {![string match "*BAUD*" [app_mk [file join $zed tinytpu_zed_project] board_link]]}] "the PE-only board_link keeps 115200" 
+check [expr {![string match "*BAUD*" [app_mk [file join $zed tinytpu_zed_project] board_link]]}] "the PE-only board_link keeps 115200"
+check [expr {[string match "*-DMODELV5_BAUD=230400*" [app_mk [file join $zed tinytpu_zed_sensor_project] modelv5_link]] && ![string match "*BAUD*" [app_mk [file join $zed tinytpu_zed_project] modelv5_link]]}] "and so does modelv5_link"
 
 file delete -force $tmp
 puts [expr {$fails ? "\nTCL DRY RUN FAILED: $fails check(s)" : "\nALL TCL DRY-RUN CHECKS PASSED"}]

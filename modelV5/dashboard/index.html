@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Machine Guardian · modelV5</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f9f9f9; --surface: #ffffff; --border: rgba(11,11,11,.10); --grid: #e7e7e7; --axis: #c2c2c2;
+  --ink: #191919; --ink2: #666666; --blue: #257de0; --blue-rgb: 37,125,224; --wash: rgba(37,125,224,.10); --error: #b3261e;
+  --good: #0aac23; --warning: #fbb315; --serious: #f18a59; --critical: #dc3c3d; --none: #9c9c9c;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface: #191919; --border: rgba(255,255,255,.10); --grid: #303030; --axis: #474747;
+    --ink: #efefef; --ink2: #9c9c9c; --blue: #338ced; --blue-rgb: 51,140,237; --wash: rgba(51,140,237,.16); --error: #ff8a80;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface: #191919; --border: rgba(255,255,255,.10); --grid: #303030; --axis: #474747;
+  --ink: #efefef; --ink2: #9c9c9c; --blue: #338ced; --blue-rgb: 51,140,237; --wash: rgba(51,140,237,.16); --error: #ff8a80;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; padding: 12px 24px; background: var(--surface); border-bottom: 1px solid var(--border); }
+h1 { font-size: 18px; margin: 0; font-weight: 650; }
+h2 { font-size: 14px; margin: 0 0 8px; font-weight: 600; }
+h3 { font-size: 13px; margin: 14px 0 6px; font-weight: 600; }
+.sub { color: var(--ink2); font-size: 13px; }
+.spacer { flex: 1; }
+button, select, input { font: inherit; font-size: 13px; color: var(--ink); background: var(--surface); border: 1px solid var(--axis); border-radius: 6px; padding: 5px 10px; }
+button, select { cursor: pointer; }
+button:disabled { opacity: .5; cursor: default; }
+button.main { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; font-size: 14px; padding: 8px 28px; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+main { max-width: 1440px; margin: 0 auto; padding: 18px 24px 40px; display: grid; gap: 16px; }
+#view { display: grid; gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+.error { margin: 0; color: var(--error); }
+.row { display: flex; gap: 8px 16px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
+.row label { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; max-width: 100%; }
+select { min-width: 0; max-width: 100%; }
+.row label.choice { flex-wrap: nowrap; min-width: min(250px, 100%); }
+.choice { border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; cursor: pointer; }
+.choice:has(:checked) { border-color: var(--blue); background: var(--wash); }
+.tiles { display: grid; grid-template-columns: 1.7fr repeat(4, 1fr); gap: 12px; }
+.tiles h2 { color: var(--ink2); font-size: 13px; }
+.big { font-size: 28px; font-weight: 650; line-height: 1.15; }
+.status { display: flex; gap: 14px; align-items: center; }
+.status .big { font-size: 40px; }
+.icon { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 50%; color: #fff; font-size: 26px; font-weight: 700; background: var(--none); }
+.bar { height: 8px; border-radius: 4px; background: var(--wash); overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--blue); border-radius: 4px; }
+.columns { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; align-items: start; }
+.stack { display: grid; gap: 16px; min-width: 0; }
+.legend { display: flex; gap: 4px 14px; flex-wrap: wrap; font-size: 12px; color: var(--ink2); margin-bottom: 6px; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.plot { position: relative; border-radius: 4px; }
+.plot canvas { display: block; width: 100%; height: 100%; }
+.cross { position: absolute; top: 10px; bottom: 22px; width: 1px; background: var(--ink2); display: none; pointer-events: none; }
+#tip { position: fixed; z-index: 5; display: none; pointer-events: none; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.18); padding: 8px 10px; font-size: 12px; white-space: nowrap; }
+#tip b { margin-right: 6px; }
+#tip span { color: var(--ink2); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 5px 10px 5px 0; border-top: 1px solid var(--grid); font-weight: 400; }
+thead th { border-top: 0; color: var(--ink2); }
+td { font-variant-numeric: tabular-nums; }
+#sees td { text-align: center; border: 2px solid var(--surface); border-radius: 6px; padding: 7px 4px; background-clip: padding-box; }
+#sees th { border: 0; padding: 4px 8px 4px 0; color: var(--ink2); }
+#sees thead th + th { text-align: center; padding: 4px; }
+.answer { display: grid; grid-template-columns: 90px 1fr 48px; gap: 7px 10px; align-items: center; }
+.answer span:nth-child(3n) { text-align: right; font-variant-numeric: tabular-nums; }
+#events { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow: auto; }
+#events li { display: grid; grid-template-columns: 170px 150px 1fr; padding: 6px 0; border-top: 1px solid var(--grid); }
+#events li:first-child { border-top: 0; }
+.scroll { overflow: auto; max-height: 360px; }
+summary { cursor: pointer; font-weight: 600; }
+@media (max-width: 1100px) { .tiles { grid-template-columns: repeat(2, 1fr); } .tiles > :first-child { grid-column: 1 / -1; } .columns { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { #events li { grid-template-columns: 1fr 1fr; } #events li :nth-child(3) { grid-column: 1 / -1; } main, header { padding-left: 14px; padding-right: 14px; } .status .big { font-size: 32px; } .row label.choice { width: 100%; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Machine Guardian</h1>
+  <span class="sub" id="title"></span>
+  <span class="spacer"></span>
+  <span class="sub" id="state" role="status"></span>
+  <label class="sub" id="speed-l" hidden>Speed <select id="speed"><option value="1">1 a second</option><option value="2">2</option><option value="5">5</option><option value="10">10</option><option value="25">25</option><option value="100">as fast as it goes</option></select></label>
+  <button id="pause" hidden>Pause</button>
+  <button id="stop" hidden>Stop</button>
+  <button id="new" hidden>New run</button>
+  <button id="theme" aria-label="Light or dark">◐</button>
+</header>
+
+<main>
+  <p class="error card" id="error" role="alert" hidden></p>
+
+  <section class="card" id="start" hidden>
+    <h2>What should it watch?</h2>
+    <div class="row">
+      <label class="choice"><input type="radio" name="kind" value="recording" checked><span><b>A recording</b><br><span class="sub">a bearing that ran until it failed</span></span></label>
+      <label class="choice"><input type="radio" name="kind" value="sensors"><span><b>Live sensors</b><br><span class="sub">the vibration and speed sensor on the motor</span></span></label>
+    </div>
+
+    <div id="for-recording">
+      <div class="row">
+        <label>Bearing <select id="bearing"></select></label>
+        <label>Speed <select id="replay-speed"><option value="1">1 a second</option><option value="2">2</option><option value="5" selected>5</option><option value="10">10</option><option value="25">25</option><option value="100">as fast as it goes</option></select></label>
+      </div>
+      <p class="sub" id="about-bearing"></p>
+    </div>
+
+    <div id="for-sensors" hidden>
+      <div id="by-hand">
+        <div class="row">
+          <label>Vibration <select id="audio" style="max-width: min(380px, 100%)"></select></label>
+          <button id="listen">Listen</button> <span class="sub" id="heard"></span>
+        </div>
+        <div class="row">
+          <label>Motor speed <select id="rpm-from" style="max-width: min(300px, 100%)"></select></label>
+          <label id="rpm-l"><input id="rpm" type="number" value="1800" min="1" step="10" style="width: 80px"> rpm</label>
+          <button id="listen-speed" hidden>Listen</button> <span class="sub" id="heard-speed"></span>
+        </div>
+        <div class="row">
+          <label title="It sets the sensor's volts per g">Sensor supply <input id="vdd" type="number" value="5" step="0.1" style="width: 64px"> V</label>
+          <label title="The voltage at which the audio input reads its maximum">Input maximum <input id="fullscale" type="number" value="1" step="0.1" style="width: 64px"> V</label>
+          <label title="It was trained with one every 12 to 23 s">A measurement every <input id="every" type="number" value="18" min="2" style="width: 60px"> s</label>
+        </div>
+      </div>
+      <div class="row">
+        <label>Remember this machine as <input id="machine" list="machines" maxlength="40" placeholder="(not remembered)" style="width: 160px"></label>
+        <datalist id="machines"></datalist>
+        <span class="sub">Then it goes on after a restart without a new set-up. New bearing or moved sensor: use a new name.</span>
+      </div>
+      <div class="row" id="file-row" hidden><label><input type="checkbox" id="by-file"> use a sensor file instead</label> <select id="file"></select></div>
+      <p class="sub">The first 100 measurements are the set-up (30 minutes at one every 18 s): it learns how this machine sounds when it is healthy. Let the
+        machine run normally meanwhile. Nothing is judged until then.</p>
+    </div>
+
+    <div class="row">
+      <label>The network runs on <select id="board"></select></label>
+      <button id="again" title="Look for boards and sensors that were just plugged in">Look again</button>
+      <span class="error" id="missing" hidden></span>
+    </div>
+    <div class="row"><button class="main" id="go">Start</button> <span class="error" id="start-error" role="alert"></span></div>
+  </section>
+
+  <div id="view" hidden>
+    <section class="tiles">
+      <div class="card"><h2>Status</h2><div class="status"><div class="icon" id="icon" aria-hidden="true"></div>
+        <div><div class="big" id="word"></div><div class="sub" id="meaning"></div></div></div></div>
+      <div class="card"><h2>Health</h2><div class="big" id="health"></div><div class="bar" style="margin-top: 10px"><i id="health-bar"></i></div></div>
+      <div class="card"><h2>Loudness</h2><div class="big" id="loud"></div><div class="sub">as loud as when it was healthy</div></div>
+      <div class="card"><h2>Motor speed</h2><div class="big" id="rpm-now"></div><div class="sub">rpm</div></div>
+      <div class="card"><h2>The network runs on</h2><div class="big" id="where"></div><div class="sub" id="where-sub"></div></div>
+    </section>
+
+    <section class="columns">
+      <div class="stack">
+        <div class="card"><h2>Status and health</h2>
+          <div class="legend" id="legend"></div>
+          <div class="plot" id="p-status" style="height: 26px"><canvas></canvas></div>
+          <div class="plot time" id="p-health" style="height: 200px"><canvas></canvas><i class="cross"></i></div></div>
+        <div class="card"><h2>How loud, compared with healthy</h2>
+          <div class="plot time" id="p-loud" style="height: 190px"><canvas></canvas><i class="cross"></i></div>
+          <div class="sub">The loudest of the four numbers at the right. The network learned that twice as loud for long is faulty.</div></div>
+        <div class="card"><h2>Vibration (g)</h2>
+          <div class="plot time" id="p-rms" style="height: 140px"><canvas></canvas><i class="cross"></i></div></div>
+      </div>
+      <div class="stack">
+        <div class="card"><h2>What the network sees</h2>
+          <div class="sub">How many times as loud as when it was healthy</div>
+          <table id="sees"><thead><tr><th></th><th>now</th><th>last 4</th><th>last 32</th></tr></thead><tbody></tbody></table>
+          <h3>What it answers</h3>
+          <div class="answer" id="answer"></div></div>
+        <div class="card" id="pictures" hidden><h2>The newest vibration</h2>
+          <div class="sub">1.6 seconds of it (g)</div>
+          <div class="plot" id="p-wave" style="height: 120px"><canvas></canvas></div>
+          <div class="sub" style="margin-top: 10px">how much at each frequency (g)</div>
+          <div class="plot" id="p-spectrum" style="height: 150px"><canvas></canvas><i class="cross"></i></div></div>
+      </div>
+    </section>
+
+    <div class="card"><h2>What happened</h2><ul id="events"></ul></div>
+
+    <details class="card" id="numbers"><summary>All measurements as a table</summary>
+      <p class="sub">The newest 200. <a href="/measurements.csv" download="measurements.csv">Download all of them (CSV)</a></p>
+      <div class="scroll"><table><thead><tr><th>Time</th><th>Status</th><th>Health</th><th>Loudness</th><th>Vibration</th><th>Speed</th></tr></thead><tbody></tbody></table></div></details>
+  </div>
+
+  <section class="card"><h2>How good it is in tests</h2>
+    <div class="scroll" style="max-height: none"><table id="results"><thead></thead><tbody></tbody></table></div>
+    <p class="sub">Averages of 3 networks. In a fair test nobody had looked at the bearing before. The training bearings were each tested by networks that had not seen
+      that bearing, but its settings were chosen on them, so that column is a little too good. B10 failed because of a mistake in the set-up, fixed since.</p></section>
+</main>
+<div id="tip"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id), css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const el = (tag, text, parent) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (parent) parent.append(e); return e; };
+const post = async (path, q = {}) => {
+  const r = await fetch(path + "?" + new URLSearchParams(q), { method: "POST", headers: { "X-Machine-Guardian": "1" } }), answer = await r.json();
+  if (answer.error) throw Error(answer.error);
+  return answer;
+};
+const get = async path => { const r = await fetch(path, { cache: "no-store" }); if (!r.ok) throw Error(r.status); return r.json(); };
+
+const LEVELS = {                                         // name, colour, icon, what it means
+  "-1": ["No reading", "--none", "–", ""],
+  0: ["Normal", "--good", "✓", "it sounds as it did when it was healthy"],
+  1: ["Anomaly", "--warning", "?", "this measurement sounds unusual"],
+  2: ["Warning", "--serious", "!", "most of the last measurements sound damaged"],
+  3: ["Failing", "--critical", "✕", "it sounds like a failing bearing: stop the machine"],
+};
+const SEES = ["all of it", "10 Hz – 1 kHz", "1 – 5 kHz", "5 – 15 kHz"], ANSWERS = ["healthy", "developing", "faulty"];
+const times = v => v == null ? "–" : v.toFixed(v < 10 ? 2 : 1) + "×", rpm = v => v == null ? "–" : Math.round(v).toLocaleString("en");
+const g3 = v => v == null ? "–" : v.toPrecision(3);
+
+let run = -1, rows = [], now = {}, drawn = "";         // the run shown, its measurements, the newest state
+
+// ---------- drawing ----------
+function paper(id) {
+  const c = document.querySelector(`#${id} canvas`), w = c.clientWidth, h = c.clientHeight, r = devicePixelRatio || 1, g = c.getContext("2d");
+  c.width = w * r; c.height = h * r; g.scale(r, r);
+  g.font = "11px system-ui, sans-serif"; g.textBaseline = "middle"; g.lineJoin = g.lineCap = "round";
+  return { g, x0: 46, x1: w - 10, y0: 10, y1: h - 22, w, h };
+}
+function rule(g, x0, y0, x1, y1) { g.lineWidth = 1; g.beginPath(); g.moveTo(Math.round(x0) + .5, Math.round(y0) + .5); g.lineTo(Math.round(x1) + .5, Math.round(y1) + .5); g.stroke(); }
+function grid({ g, x0, x1, y1 }, ticks) {                // ticks: [y, label]
+  g.strokeStyle = css("--grid"); g.fillStyle = css("--ink2"); g.textAlign = "right";
+  for (const [y, label] of ticks) { rule(g, x0, y, x1, y); g.fillText(label, x0 - 8, y); }
+  g.strokeStyle = css("--axis"); rule(g, x0, y1, x1, y1);
+}
+function steps(hi) {                                     // a few round numbers from 0 to hi
+  const p = 10 ** Math.floor(Math.log10(hi / 3)), s = [1, 2, 5, 10].map(m => m * p).find(s => hi / s <= 4);
+  return Array.from({ length: Math.floor(hi / s + 1e-9) + 1 }, (_, k) => +(k * s).toPrecision(6));
+}
+const most = (list, start) => list.reduce((a, v) => v != null && v > a ? v : a, start);
+const across = p => i => p.x0 + (p.x1 - p.x0) * i / Math.max(rows.length - 1, 1);
+const setUp = () => { const k = rows.findIndex(r => r.level != null); return k < 0 ? rows.length : k; };
+
+function overTime(id, key, lo, hi, ticks, label, log) {  // one line: rows' key
+  const p = paper(id), { g, x0, x1, y0, y1 } = p, X = across(p), f = log ? Math.log : v => v;
+  const Y = v => y1 - (y1 - y0) * (f(Math.max(v, lo)) - f(lo)) / (f(hi) - f(lo)), learned = X(Math.max(setUp() - 1, 0));
+  if (setUp()) { g.fillStyle = css("--wash"); g.fillRect(x0, y0, learned - x0, y1 - y0); }
+  grid(p, ticks.map(t => [Y(t), label(t)]));
+  g.fillStyle = css("--ink2");
+  if (learned - x0 > 44) { g.textAlign = "left"; g.fillText("set-up", x0 + 6, y0 + 8); }
+  const days = rows.length && rows[0].time.slice(0, 10) !== rows.at(-1).time.slice(0, 10);
+  for (let k = 0; k < 5 && rows.length > 4; k++) {
+    const i = Math.round(k / 4 * (rows.length - 1)), t = rows[i].time;
+    g.textAlign = k === 0 ? "left" : k === 4 ? "right" : "center";
+    g.fillText((days ? `${+t.slice(8, 10)} ${"Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ")[t.slice(5, 7) - 1]} ` : "") + t.slice(11, 16), X(i), y1 + 13);
+  }
+  g.strokeStyle = g.fillStyle = css("--blue"); g.lineWidth = 2; g.beginPath();
+  let gap = true, end = null;
+  rows.forEach((r, i) => { const v = r[key]; if (v != null) { g[gap ? "moveTo" : "lineTo"](X(i), Y(v)); end = [X(i), Y(v)]; } gap = v == null; });
+  g.stroke();
+  if (end) { g.beginPath(); g.arc(...end, 6, 0, 7); g.fillStyle = css("--surface"); g.fill(); g.beginPath(); g.arc(...end, 4, 0, 7); g.fillStyle = css("--blue"); g.fill(); }
+}
+function statusStrip() {
+  const p = paper("p-status"), X = across(p), half = (p.x1 - p.x0) / Math.max(rows.length - 1, 1) / 2;
+  for (const level of [0, -1, 1, 2, 3]) {                // the worst last: one bad measurement must not be painted over
+    p.g.fillStyle = css(LEVELS[level][1]);
+    for (let i = 0; i < rows.length; i++) {
+      if (rows[i].level !== level) continue;
+      const from = Math.max(X(i) - half, p.x0);
+      while (i + 1 < rows.length && rows[i + 1].level === level) i++;
+      p.g.fillRect(from, 2, Math.max(Math.min(X(i) + half, p.x1) - from, 1.5), p.h - 8);
+    }
+  }
+}
+function pictures() {
+  const { wave, spectrum } = now.latest;
+  $("pictures").hidden = !wave;
+  if (!wave) return;
+  let p = paper("p-wave"), g = p.g;
+  const top = Math.max(most(wave[1], 0), -wave[0].reduce((a, v) => Math.min(a, v), 0), 1e-6) * 1.1, n = wave[0].length;
+  const X = k => p.x0 + (p.x1 - p.x0) * k / (n - 1), Y = v => p.y0 + (p.y1 - p.y0) * (1 - (v / top + 1) / 2), t = steps(top).at(-1) || top;
+  grid(p, [-t, 0, t].map(v => [Y(v), v]));
+  g.strokeStyle = css("--blue"); g.lineWidth = 1; g.beginPath();
+  wave[0].forEach((v, k) => { g.moveTo(X(k), Y(v) + .5); g.lineTo(X(k), Y(wave[1][k]) - .5); });
+  g.stroke();
+
+  p = paper("p-spectrum"); g = p.g;
+  if (!spectrum[1].length) return;
+  const hi = Math.ceil(Math.log10(most(spectrum[1], 1e-9))), lo = hi - 4, F = v => p.x0 + (p.x1 - p.x0) * Math.log(v / 10) / Math.log(1500);
+  const A = v => p.y1 - (p.y1 - p.y0) * Math.max(Math.log10(v) - lo, 0) / (hi - lo);
+  grid(p, [lo, lo + 2, hi].map(v => [A(10 ** v), v < -3 || v > 2 ? "1e" + v : +(10 ** v).toPrecision(2)]));
+  g.strokeStyle = css("--axis"); rule(g, F(1000), p.y0, F(1000), p.y1); rule(g, F(5000), p.y0, F(5000), p.y1);
+  g.fillStyle = css("--ink2");
+  for (const [v, name] of [[10, "10 Hz"], [100, "100"], [1000, "1 kHz"], [5000, "5"], [15000, "15"]]) { g.textAlign = v === 10 ? "left" : v === 15000 ? "right" : "center"; g.fillText(name, F(v), p.y1 + 13); }
+  g.strokeStyle = css("--blue"); g.lineWidth = 2; g.beginPath();
+  spectrum[0].forEach((v, k) => g[k ? "lineTo" : "moveTo"](F(v), A(spectrum[1][k]))); g.stroke();
+}
+
+// ---------- pointing at a chart ----------
+function tip(x, y, lines) {                              // lines: [value, name, colour]
+  const t = $("tip");
+  t.replaceChildren(...lines.map(([value, name, colour]) => {
+    const d = el("div");
+    if (colour) { const s = el("i", null, d); s.className = "dot"; s.style.background = css(colour); }
+    el("b", value, d); el("span", name, d);
+    return d;
+  }));
+  t.style.display = "block";
+  t.style.left = Math.max(8, Math.min(x + 16, innerWidth - t.offsetWidth - 8)) + "px";
+  t.style.top = Math.max(8, Math.min(y + 16, innerHeight - t.offsetHeight - 8)) + "px";
+}
+function away() { $("tip").style.display = "none"; document.querySelectorAll(".cross").forEach(e => e.style.display = "none"); }
+function look(i, x, y) {                                 // measurement i, in all charts over time
+  const r = rows[i], [name, colour] = r.level == null ? ["Set-up"] : LEVELS[r.level];
+  document.querySelectorAll(".time").forEach(d => { const e = d.querySelector(".cross"); e.style.display = "block"; e.style.left = 46 + (d.clientWidth - 56) * i / Math.max(rows.length - 1, 1) + "px"; });
+  tip(x, y, [[name, r.time, colour], [r.health == null ? "–" : r.health.toFixed(0) + " %", "health"], [times(r.loud), "as loud as healthy"], [g3(r.rms) + " g", "vibration"], [rpm(r.rpm), "rpm"]]);
+}
+let at = 0;
+for (const d of document.querySelectorAll(".time, #p-status")) {
+  const place = () => d.getBoundingClientRect();
+  d.onmousemove = e => { const b = place(); if (rows.length) look(at = Math.max(0, Math.min(rows.length - 1, Math.round((e.clientX - b.left - 46) / (b.width - 56) * (rows.length - 1)))), e.clientX, e.clientY); };
+  d.onmouseleave = d.onblur = away;
+  d.tabIndex = 0;
+  d.setAttribute("role", "img");
+  d.onkeydown = e => {
+    const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!step || !rows.length) return;
+    e.preventDefault();
+    at = Math.max(0, Math.min(rows.length - 1, at + step * (e.shiftKey ? 20 : 1)));
+    const b = place(); look(at, b.left + 46 + (b.width - 56) * at / Math.max(rows.length - 1, 1), b.top + 10);
+  };
+}
+for (const [id, what] of [["p-status", "Status over time"], ["p-health", "Health over time"], ["p-loud", "Loudness over time"], ["p-rms", "Vibration over time"]]) $(id).setAttribute("aria-label", `${what}. Left and right arrow keys: one measurement after the other.`);
+$("p-spectrum").onmousemove = e => {
+  const [f, a] = now.latest.spectrum || [[]], b = $("p-spectrum").getBoundingClientRect(), x = e.clientX - b.left;
+  if (!f.length) return;
+  const want = 10 * 1500 ** Math.max(0, Math.min(1, (x - 46) / (b.width - 56)));
+  let k = 0; f.forEach((v, j) => { if (Math.abs(Math.log(v / want)) < Math.abs(Math.log(f[k] / want))) k = j; });
+  const c = $("p-spectrum").querySelector(".cross"); c.style.display = "block"; c.style.left = 46 + (b.width - 56) * Math.log(f[k] / 10) / Math.log(1500) + "px";
+  tip(e.clientX, e.clientY, [[g3(a[k]) + " g", f[k] < 1000 ? `at ${f[k].toFixed(0)} Hz` : `at ${(f[k] / 1000).toFixed(1)} kHz`]]);
+};
+$("p-spectrum").onmouseleave = away;
+
+// ---------- everything else on the page ----------
+function tiles() {
+  const r = rows.at(-1), learning = !r || r.level == null, [name, colour, icon, meaning] = learning ? ["Learning", "--none", "…", ""] : LEVELS[r.level];
+  $("icon").textContent = icon; $("icon").style.background = `var(${colour})`; $("icon").style.color = colour === "--warning" ? "#0b0b0b" : "#fff";
+  $("word").textContent = !r ? "Starting" : name;
+  $("meaning").textContent = !r ? "waiting for the first measurement" : learning ? `${Math.min(now.set_up.n, now.need)} of ${now.need} measurements. Let it run normally` : now.latest.why || meaning;
+  $("health").textContent = learning ? "–" : r.health.toFixed(0) + " %"; $("health-bar").style.width = (learning ? 0 : r.health) + "%";
+  $("loud").textContent = times(r && r.loud); $("rpm-now").textContent = rpm(r && r.rpm);
+  const b = now.board;
+  $("where").textContent = !b ? "This PC" : b.tpu ? "The TPU" : "The board's ARM";
+  $("where-sub").textContent = !b ? "in 4-bit numbers, as on the TPU" : `same answer as this PC: ${b.same} of ${b.asked}` + (b.us != null ? `. ${b.us.toFixed(0)} µs each` : "");
+}
+function network() {
+  const { times: t, answer } = now.latest;
+  $("sees").tBodies[0].replaceChildren(...SEES.map((name, j) => {
+    const tr = el("tr"); el("th", name, tr);
+    for (let s = 0; s < 3; s++) { const v = t ? t[s][j] : null, td = el("td", times(v), tr); td.style.backgroundColor = `rgba(${css("--blue-rgb")},${v ? .06 + .4 * Math.max(0, Math.min(1, Math.log2(v) / 3)) : .04})`; }
+    return tr;
+  }));
+  $("answer").replaceChildren(...ANSWERS.flatMap((name, k) => {
+    const bar = el("div"); bar.className = "bar"; el("i", null, bar).style.width = (answer ? answer[k] : 0) + "%";
+    return [el("span", name), bar, el("span", answer ? answer[k].toFixed(0) + " %" : "–")];
+  }));
+}
+function lists() {
+  $("events").replaceChildren(...now.events.slice().reverse().map(e => {
+    const li = el("li"), title = el("b");
+    if (e.level != null) { const s = el("i", null, title); s.className = "dot"; s.style.background = css(LEVELS[e.level][1]); }
+    title.append(e.title); li.append(title); el("span", e.time, li).className = "sub"; el("span", e.text, li).className = "sub";
+    return li;
+  }));
+  if (!now.events.length) el("li", "Nothing yet", $("events")).className = "sub";
+  if ($("numbers").open) $("numbers").querySelector("tbody").replaceChildren(...rows.slice(-200).reverse().map(r => {
+    const tr = el("tr");
+    for (const v of [r.time, r.level == null ? "Set-up" : LEVELS[r.level][0], r.health == null ? "–" : r.health.toFixed(0) + " %", times(r.loud), g3(r.rms) + " g", rpm(r.rpm) + " rpm"]) el("td", v, tr);
+    return tr;
+  }));
+}
+function draw() {
+  if ($("view").hidden) return;
+  tiles(); network(); lists(); statusStrip(); pictures();
+  overTime("p-health", "health", 0, 100, [0, 50, 100], t => t + " %");
+  const hi = Math.max(3, most(rows.map(r => r.loud), 1) * 1.15);
+  overTime("p-loud", "loud", .7, hi, [1, 2, 5, 10, 20, 50].filter(t => t < hi), t => t + "×", true);
+  const g = most(rows.map(r => r.rms), 1e-6) * 1.1;
+  overTime("p-rms", "rms", 0, g, steps(g), t => t);
+}
+$("legend").replaceChildren(...[0, 1, 2, 3, -1].map(k => { const s = el("span"), i = el("i", null, s); i.className = "dot"; i.style.background = `var(${LEVELS[k][1]})`; s.append(`${LEVELS[k][2]} ${LEVELS[k][0]}`); return s; }));
+
+// ---------- starting a run ----------
+const kind = () => document.querySelector("input[name=kind]:checked").value;
+function options(select, groups) {                       // groups: [label or "", [value, text]...]
+  const keep = select.value;
+  select.replaceChildren(...groups.flatMap(([label, ...list]) => {
+    const made = list.map(([value, text]) => { const o = el("option", text); o.value = value; return o; });
+    if (!label || !made.length) return made;
+    const group = el("optgroup"); group.label = label; group.append(...made);
+    return [group];
+  }));
+  if ([...select.options].some(o => o.value === keep)) select.value = keep;
+}
+async function choices() {
+  const c = await get("/api/choices");
+  options($("bearing"), [["Never trained on", ...c.recordings.new.map(b => [b, b])], ["Training bearings", ...c.recordings.training.map(b => [b, b])]]);
+  if (!choices.done && c.recordings.new.includes("B05")) $("bearing").value = "B05";
+  choices.done = true;
+  options($("file"), [["", ...c.files.map(f => [f, f])]]); $("file-row").hidden = !c.files.length;
+  $("machines").replaceChildren(...c.machines.map(m => { const o = el("option"); o.value = m; return o; }));
+  aboutBearing();
+}
+function aboutBearing() {
+  const b = $("bearing"), training = b.selectedOptions[0]?.parentElement.label === "Training bearings";
+  $("about-bearing").textContent = !b.value ? "There are no recordings in modelV5/data." : !training ? `The network never trained on ${b.value}.`
+    : $("board").value ? `The board's network was trained on ${b.value}, so this is no test of it.` : `${b.value} is shown by the network that never saw it, as in the tests.`;
+}
+async function look_for(audio) {
+  let d;
+  try { d = await post("/api/devices", audio ? { audio: 1 } : {}); } catch (e) { d = { missing: [], audio: [], ports: [], error: e.message }; }
+  $("missing").hidden = !d.missing.length && !d.error;
+  $("missing").textContent = d.error || `For sensors and boards, run: python -m pip install ${d.missing.join(" ")}`;
+  const ports = d.ports.map(p => [p.device, p.description.includes(p.device) ? p.description : `${p.device} ${p.description}`]);
+  options($("board"), [["", ["", "this PC"], ...ports.map(([v, t]) => [v, `the board at ${t}`])]]);
+  const first = !$("rpm-from").options.length;
+  options($("rpm-from"), [["", ["", "always the same:"], ...ports]]);
+  if (first && d.port_pick) $("rpm-from").value = d.port_pick.device;
+  if (audio) {
+    const item = a => [`${a.index} ${a.rate}`, `${a.name} (${a.rate / 1000} kHz)`], before = $("audio").value;
+    options($("audio"), [["", ...(d.audio_pick ? [] : [["", "choose the input the sensor is on"]])], ["Audio inputs", ...d.audio.filter(a => !a.virtual).map(item)], ["Not a sensor", ...d.audio.filter(a => a.virtual).map(item)]]);
+    if (d.audio_pick && $("audio").value !== before) $("audio").value = item(d.audio_pick)[0];
+  }
+  speedChoice(); aboutBearing();
+}
+function speedChoice() { $("rpm-l").hidden = !!$("rpm-from").value; $("listen-speed").hidden = !$("rpm-from").value; }
+function kindChoice() { const s = kind() === "sensors"; $("for-sensors").hidden = !s; $("for-recording").hidden = s; look_for(s); }
+const audio = () => { const [device, rate] = $("audio").value.split(" "); if (!rate) throw Error("Choose the input the sensor is on."); return { device, rate, vdd: $("vdd").value, fullscale: $("fullscale").value }; };
+const listen = async (out, ask, say) => { out.textContent = "listening…"; try { out.textContent = say(await ask()); } catch (e) { out.textContent = e.message; } };
+$("listen").onclick = () => listen($("heard"), () => post("/api/listen", audio()), a => `${a.verdict}: ${g3(a.rms_g)} g, at most ${g3(a.peak_g)} g. Tap the motor: it should jump.`);
+$("listen-speed").onclick = () => listen($("heard-speed"), () => post("/api/listen_speed", { port: $("rpm-from").value }), a => a.rpm == null ? a.verdict : `${rpm(a.rpm)} rpm`);
+document.querySelectorAll("input[name=kind]").forEach(r => r.onchange = kindChoice);
+$("rpm-from").onchange = speedChoice; $("bearing").onchange = $("board").onchange = aboutBearing; $("again").onclick = () => look_for(kind() === "sensors");
+$("by-file").onchange = () => $("by-hand").hidden = $("by-file").checked;
+$("go").onclick = async () => {
+  const board = $("board").value, q = board ? { board } : {};
+  $("start-error").textContent = ""; $("go").disabled = true; $("go").textContent = board ? "Connecting to the board…" : "Starting…";
+  try {
+    if (kind() === "recording") Object.assign(q, { kind: "recording", bearing: $("bearing").value, speed: $("replay-speed").value });
+    else {
+      Object.assign(q, $("by-file").checked ? { kind: "file", file: $("file").value } : { kind: "audio", ...audio(), every: $("every").value, rpm: $("rpm").value, port: $("rpm-from").value });
+      if ($("machine").value) q.machine = $("machine").value;
+    }
+    await post("/api/start", q);
+    wanted = false;
+  } catch (e) { $("start-error").textContent = e.message; }
+  $("go").disabled = false; $("go").textContent = "Start";
+};
+let wanted = false;                                      // "New run" was pressed
+$("new").onclick = () => { wanted = true; show(); };
+$("stop").onclick = () => post("/api/stop"); $("pause").onclick = () => post("/api/pause", { on: now.paused ? 0 : 1 });
+$("speed").onchange = () => post("/api/speed", { v: $("speed").value });
+$("theme").onclick = () => { const d = document.documentElement, dark = d.dataset.theme ? d.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; d.dataset.theme = dark ? "light" : "dark"; draw(); };
+
+// ---------- following the run ----------
+function show() {
+  const on = now.title != null, going = on && now.running, start = !going && (!on || wanted);
+  if (start && $("start").hidden) { choices(); kindChoice(); }
+  $("start").hidden = !start; $("view").hidden = !on;
+  $("title").textContent = on ? now.title : "modelV5"; $("state").textContent = !on ? "" : going ? (now.paused ? "paused" : "running") : "ended";
+  $("stop").hidden = !going; $("pause").hidden = $("speed-l").hidden = !going || !now.speed; $("new").hidden = going || start;
+  $("pause").textContent = now.paused ? "Go on" : "Pause"; if (document.activeElement !== $("speed")) $("speed").value = now.speed;
+  $("error").hidden = !now.error; $("error").textContent = now.error ? `It stopped: ${now.error}` : "";
+}
+async function follow() {
+  try {
+    const s = await get(`/api/state?run=${run}&since=${rows.length}`);
+    if (s.run !== run) { run = s.run; rows = []; drawn = ""; }
+    if (s.rows) rows.push(...s.rows);
+    now = s; show();
+    const key = JSON.stringify([rows.length, s.events?.length, s.running, s.board]);
+    if (key !== drawn && s.title != null) { drawn = key; draw(); }
+  } catch (e) { $("state").textContent = "the program is not running: start it again"; }
+  setTimeout(follow, 500);
+}
+get("/api/results").then(t => {
+  if (!t.rows) return;
+  const head = el("tr", null, $("results").tHead); ["", ...t.columns].forEach(v => el("th", v, head));
+  for (const [name, ...values] of t.rows) { const tr = el("tr", null, $("results").tBodies[0]); el("th", name, tr); values.forEach(v => el("td", v, tr)); }
+});
+addEventListener("resize", draw);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+$("numbers").ontoggle = lists_if;
+function lists_if() { if (!$("view").hidden) lists(); }
+follow();
+</script>
+</body>
+</html>

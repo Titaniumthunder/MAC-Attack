@@ -50,6 +50,8 @@ set apps {
     modelv2_int4_test  {modelv2_int4_test.c modelv2_int4.h}
     modelv3_int4_test  {modelv3_int4_test.c modelv3_int4_flow.h modelv3_int4.h}
     board_link         {../../board_link/board_link.c ../../board_link/bench_window.h mg_features.h ../../../modelV4/chainsim/spec/feature_coeffs.h modelv3_int4_flow.h modelv3_int4.h}
+    modelv5_int4_test  {modelv5_int4_test.c modelv3_int4_flow.h modelv3_int4.h modelv5_int4.h}
+    modelv5_link       {../../modelv5_link/modelv5_link.c ../../modelv5_link/mv5_pipeline.h modelv3_int4_flow.h modelv3_int4.h modelv5_int4.h}
 }
 set defs ""
 set app_defs {}
@@ -59,13 +61,15 @@ if {$sensor} {
         modelv3_int4_test  {modelv3_int4_test.c modelv3_int4_flow.h modelv3_int4.h}
         board_link         {../../board_link/board_link.c ../../board_link/bench_window.h mg_features.h ../../../modelV4/chainsim/spec/feature_coeffs.h modelv3_int4_flow.h modelv3_int4.h sensor_io.h hall.c hall.h}
         sensor_test        {sensor_test.c sensor_io.h hall.c hall.h}
+        modelv5_int4_test  {modelv5_int4_test.c modelv3_int4_flow.h modelv3_int4.h modelv5_int4.h}
+        modelv5_link       {../../modelv5_link/modelv5_link.c ../../modelv5_link/mv5_pipeline.h modelv3_int4_flow.h modelv3_int4.h modelv5_int4.h sensor_io.h hall.c hall.h}
     }
     # board_link's baud rate. The ZedBoard's USB-UART bridge (Cypress CY7C64225) is reported to stop at 230400; if the
     # PC cannot talk to it there, use 115200 (a window then takes 27 s, longer than the 18 s between measurements)
     set BAUD 230400
     # the addresses of create_tinytpu_zed_sensor_project.tcl; FCLK_CLK0 is 100 MHz
     set defs "-DTPU_BASE=0x43C00000u -DADC_BASE=0x43D00000u -DHALL_TIMER_BASE=0x43C10000u -DHALL_TIMER_HZ=100000000u"
-    set app_defs [list board_link "-DBOARD_LINK_BAUD=$BAUD"]
+    set app_defs [list board_link "-DBOARD_LINK_BAUD=$BAUD" modelv5_link "-DMODELV5_BAUD=$BAUD"]
 }
 
 # The BSP (standalone, ps7_cortexa9_0) and an empty application, once

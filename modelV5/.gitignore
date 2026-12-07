@@ -1,0 +1,4 @@
+# recordings downloaded for testing (large): where from is in fresh_test.py
+rawdata/
+# the machines live.py watches: their measurements
+machines/

@@ -1,0 +1,5688 @@
+{
+ "B10": {
+  "passed_when_run": false,
+  "rules_met_now": {
+   "no_false_alarm": true,
+   "right_at_the_end": true
+  },
+  "truth": {
+   "rows": 3170,
+   "set_up_starts_at": 0,
+   "step_D": [
+    0.8311495210501795
+   ],
+   "speed_term": true,
+   "damage_row": 2615,
+   "fault_row": 2620,
+   "damage_min_before_end": 189.18333699999994,
+   "fault_min_before_end": 187.51666999999998,
+   "loudest_before_damage_x": 1.2223103920220668,
+   "loudest_at_end_x": 8.94561228620042,
+   "quietest_healthy_level_x": {
+    "rms": 0.998,
+    "band_10_1k": 0.995,
+    "band_1k_5k": 0.998,
+    "band_5k_15k": 0.975
+   }
+  },
+  "healthy_hours": 14.417388883333334,
+  "systems": {
+   "modelV5": {
+    "normal": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 5.333333333333333,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B10": [
+       4,
+       4,
+       4
+      ]
+     },
+     "warning_min_before_end": {
+      "B10": [
+       187.86667,
+       187.86667,
+       187.86667
+      ]
+     },
+     "failing_delay_rows": {
+      "B10": [
+       -1,
+       -1,
+       -1
+      ]
+     },
+     "failing_min_before_end": {
+      "B10": [
+       187.86667,
+       187.86667,
+       187.86667
+      ]
+     },
+     "health_at_end": {
+      "B10": [
+       4.212555134436117,
+       4.462695543278559,
+       4.394496650017676
+      ]
+     },
+     "health_error_before": 3.033369192660144,
+     "health_error_after": 4.4834787842687165,
+     "warning": {
+      "right_alarms": 1653,
+      "false_alarms": 0,
+      "missed": 12,
+      "right_quiet": 7485,
+      "accuracy": 0.9986885245901639,
+      "precision": 1.0,
+      "recall": 0.9927927927927928,
+      "specificity": 1.0,
+      "f1": 0.9963833634719711
+     },
+     "failing": {
+      "right_alarms": 1650,
+      "false_alarms": 3,
+      "missed": 0,
+      "right_quiet": 7557,
+      "accuracy": 0.9996742671009772,
+      "precision": 0.9981851179673321,
+      "recall": 1.0,
+      "specificity": 0.9996031746031746,
+      "f1": 0.9990917347865577
+     }
+    },
+    "only 30 measurements of set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 5.333333333333333,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B10": [
+       4,
+       4,
+       4
+      ]
+     },
+     "warning_min_before_end": {
+      "B10": [
+       187.86667,
+       187.86667,
+       187.86667
+      ]
+     },
+     "failing_delay_rows": {
+      "B10": [
+       -1,
+       -1,
+       -1
+      ]
+     },
+     "failing_min_before_end": {
+      "B10": [
+       187.86667,
+       187.86667,
+       187.86667
+      ]
+     },
+     "health_at_end": {
+      "B10": [
+       4.642007909791905,
+       4.462695543278559,
+       4.394496650017676
+      ]
+     },
+     "health_error_before": 3.9177414940566213,
+     "health_error_after": 4.240507599483638,
+     "warning": {
+      "right_alarms": 1653,
+      "false_alarms": 0,
+      "missed": 12,
+      "right_quiet": 7485,
+      "accuracy": 0.9986885245901639,
+      "precision": 1.0,
+      "recall": 0.9927927927927928,
+      "specificity": 1.0,
+      "f1": 0.9963833634719711
+     },
+     "failing": {
+      "right_alarms": 1650,
+      "false_alarms": 3,
+      "missed": 0,
+      "right_quiet": 7557,
+      "accuracy": 0.9996742671009772,
+      "precision": 0.9981851179673321,
+      "recall": 1.0,
+      "specificity": 0.9996031746031746,
+      "f1": 0.9990917347865577
+     }
+    },
+    "sensor reads 0.82 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 4.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B10": [
+       4,
+       4,
+       4
+      ]
+     },
+     "warning_min_before_end": {
+      "B10": [
+       187.86667,
+       187.86667,
+       187.86667
+      ]
+     },
+     "failing_delay_rows": {
+      "B10": [
+       -1,
+       -1,
+       -1
+      ]
+     },
+     "failing_min_before_end": {
+      "B10": [
+       187.86667,
+       187.86667,
+       187.86667
+      ]
+     },
+     "health_at_end": {
+      "B10": [
+       4.212555134436117,
+       4.462695543278559,
+       4.394496650017676
+      ]
+     },
+     "health_error_before": 2.6743914103411526,
+     "health_error_after": 4.179814495427114,
+     "warning": {
+      "right_alarms": 1653,
+      "false_alarms": 0,
+      "missed": 12,
+      "right_quiet": 7485,
+      "accuracy": 0.9986885245901639,
+      "precision": 1.0,
+      "recall": 0.9927927927927928,
+      "specificity": 1.0,
+      "f1": 0.9963833634719711
+     },
+     "failing": {
+      "right_alarms": 1650,
+      "false_alarms": 3,
+      "missed": 0,
+      "right_quiet": 7557,
+      "accuracy": 0.9996742671009772,
+      "precision": 0.9981851179673321,
+      "recall": 1.0,
+      "specificity": 0.9996031746031746,
+      "f1": 0.9990917347865577
+     }
+    },
+    "sensor reads 0.9 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 4.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B10": [
+       4,
+       4,
+       4
+      ]
+     },
+     "warning_min_before_end": {
+      "B10": [
+       187.86667,
+       187.86667,
+       187.86667
+      ]
+     },
+     "failing_delay_rows": {
+      "B10": [
+       -1,
+       -1,
+       -1
+      ]
+     },
+     "failing_min_before_end": {
+      "B10": [
+       187.86667,
+       187.86667,
+       187.86667
+      ]
+     },
+     "health_at_end": {
+      "B10": [
+       4.212555134436117,
+       4.462695543278559,
+       4.394496650017676
+      ]
+     },
+     "health_error_before": 2.67853040650469,
+     "health_error_after": 4.179814495427114,
+     "warning": {
+      "right_alarms": 1653,
+      "false_alarms": 0,
+      "missed": 12,
+      "right_quiet": 7485,
+      "accuracy": 0.9986885245901639,
+      "precision": 1.0,
+      "recall": 0.9927927927927928,
+      "specificity": 1.0,
+      "f1": 0.9963833634719711
+     },
+     "failing": {
+      "right_alarms": 1650,
+      "false_alarms": 3,
+      "missed": 0,
+      "right_quiet": 7557,
+      "accuracy": 0.9996742671009772,
+      "precision": 0.9981851179673321,
+      "recall": 1.0,
+      "specificity": 0.9996031746031746,
+      "f1": 0.9990917347865577
+     }
+    },
+    "sensor reads 1.11 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 16.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B10": [
+       4,
+       7,
+       4
+      ]
+     },
+     "warning_min_before_end": {
+      "B10": [
+       187.86667,
+       186.80000299999995,
+       187.86667
+      ]
+     },
+     "failing_delay_rows": {
+      "B10": [
+       -1,
+       2,
+       -1
+      ]
+     },
+     "failing_min_before_end": {
+      "B10": [
+       187.86667,
+       186.80000299999995,
+       187.86667
+      ]
+     },
+     "health_at_end": {
+      "B10": [
+       4.642007909791905,
+       4.462695543278559,
+       4.394496650017676
+      ]
+     },
+     "health_error_before": 6.314217946692454,
+     "health_error_after": 5.011383886111982,
+     "warning": {
+      "right_alarms": 1650,
+      "false_alarms": 0,
+      "missed": 15,
+      "right_quiet": 7485,
+      "accuracy": 0.9983606557377049,
+      "precision": 1.0,
+      "recall": 0.990990990990991,
+      "specificity": 1.0,
+      "f1": 0.995475113122172
+     },
+     "failing": {
+      "right_alarms": 1648,
+      "false_alarms": 2,
+      "missed": 2,
+      "right_quiet": 7558,
+      "accuracy": 0.9995656894679696,
+      "precision": 0.9987878787878788,
+      "recall": 0.9987878787878788,
+      "specificity": 0.9997354497354497,
+      "f1": 0.9987878787878788
+     }
+    },
+    "sensor reads 1.22 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 93.66666666666667,
+     "false_warnings": 0.3333333333333333,
+     "status_changes": 84.33333333333333,
+     "warnings_taken_back": 0.3333333333333333,
+     "warning_delay_rows": {
+      "B10": [
+       7,
+       4,
+       4
+      ]
+     },
+     "warning_min_before_end": {
+      "B10": [
+       186.80000299999995,
+       187.86667,
+       187.86667
+      ]
+     },
+     "failing_delay_rows": {
+      "B10": [
+       2,
+       -1,
+       -1
+      ]
+     },
+     "failing_min_before_end": {
+      "B10": [
+       186.80000299999995,
+       187.86667,
+       187.86667
+      ]
+     },
+     "health_at_end": {
+      "B10": [
+       4.642007909791905,
+       4.462695543278559,
+       4.394496650017676
+      ]
+     },
+     "health_error_before": 12.592150417712858,
+     "health_error_after": 5.630938306544884,
+     "warning": {
+      "right_alarms": 1650,
+      "false_alarms": 281,
+      "missed": 15,
+      "right_quiet": 7204,
+      "accuracy": 0.9676502732240437,
+      "precision": 0.8544795442775763,
+      "recall": 0.990990990990991,
+      "specificity": 0.9624582498329993,
+      "f1": 0.917686318131257
+     },
+     "failing": {
+      "right_alarms": 1648,
+      "false_alarms": 2,
+      "missed": 2,
+      "right_quiet": 7558,
+      "accuracy": 0.9995656894679696,
+      "precision": 0.9987878787878788,
+      "recall": 0.9987878787878788,
+      "specificity": 0.9997354497354497,
+      "f1": 0.9987878787878788
+     }
+    }
+   },
+   "in use": {
+    "normal": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 14.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B10": [
+       4,
+       4,
+       4
+      ]
+     },
+     "warning_min_before_end": {
+      "B10": [
+       187.86667,
+       187.86667,
+       187.86667
+      ]
+     },
+     "failing_delay_rows": {
+      "B10": [
+       -1,
+       -1,
+       -1
+      ]
+     },
+     "failing_min_before_end": {
+      "B10": [
+       187.86667,
+       187.86667,
+       187.86667
+      ]
+     },
+     "health_at_end": {
+      "B10": [
+       23.868726479837772,
+       23.47218009411105,
+       27.030777035268642
+      ]
+     },
+     "health_error_before": 3.3636903885607374,
+     "health_error_after": 23.209047905629618,
+     "warning": {
+      "right_alarms": 1653,
+      "false_alarms": 0,
+      "missed": 12,
+      "right_quiet": 7485,
+      "accuracy": 0.9986885245901639,
+      "precision": 1.0,
+      "recall": 0.9927927927927928,
+      "specificity": 1.0,
+      "f1": 0.9963833634719711
+     },
+     "failing": {
+      "right_alarms": 1650,
+      "false_alarms": 3,
+      "missed": 0,
+      "right_quiet": 7557,
+      "accuracy": 0.9996742671009772,
+      "precision": 0.9981851179673321,
+      "recall": 1.0,
+      "specificity": 0.9996031746031746,
+      "f1": 0.9990917347865577
+     }
+    },
+    "only 30 measurements of set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 160.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B10": [
+       4,
+       4,
+       4
+      ]
+     },
+     "warning_min_before_end": {
+      "B10": [
+       187.86667,
+       187.86667,
+       187.86667
+      ]
+     },
+     "failing_delay_rows": {
+      "B10": [
+       -1,
+       -1,
+       -1
+      ]
+     },
+     "failing_min_before_end": {
+      "B10": [
+       187.86667,
+       187.86667,
+       187.86667
+      ]
+     },
+     "health_at_end": {
+      "B10": [
+       17.74590818898329,
+       19.106969525766473,
+       18.438350164209183
+      ]
+     },
+     "health_error_before": 4.596185709606737,
+     "health_error_after": 18.63518187053754,
+     "warning": {
+      "right_alarms": 1653,
+      "false_alarms": 0,
+      "missed": 12,
+      "right_quiet": 7485,
+      "accuracy": 0.9986885245901639,
+      "precision": 1.0,
+      "recall": 0.9927927927927928,
+      "specificity": 1.0,
+      "f1": 0.9963833634719711
+     },
+     "failing": {
+      "right_alarms": 1650,
+      "false_alarms": 3,
+      "missed": 0,
+      "right_quiet": 7557,
+      "accuracy": 0.9996742671009772,
+      "precision": 0.9981851179673321,
+      "recall": 1.0,
+      "specificity": 0.9996031746031746,
+      "f1": 0.9990917347865577
+     }
+    },
+    "sensor reads 0.82 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 1709.0,
+     "false_warnings": 1.0,
+     "status_changes": 16.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B10": [
+       -1729,
+       -1729,
+       -1729
+      ]
+     },
+     "warning_min_before_end": {
+      "B10": [
+       779.96667,
+       779.96667,
+       779.96667
+      ]
+     },
+     "failing_delay_rows": {
+      "B10": [
+       3,
+       3,
+       2
+      ]
+     },
+     "failing_min_before_end": {
+      "B10": [
+       186.45000299999992,
+       186.45000299999992,
+       186.80000299999995
+      ]
+     },
+     "health_at_end": {
+      "B10": [
+       23.868726479837772,
+       25.91357108128787,
+       27.578358830844348
+      ]
+     },
+     "health_error_before": 0.2955563306723408,
+     "health_error_after": 28.127738009095324,
+     "warning": {
+      "right_alarms": 1665,
+      "false_alarms": 5127,
+      "missed": 0,
+      "right_quiet": 2358,
+      "accuracy": 0.439672131147541,
+      "precision": 0.24514134275618374,
+      "recall": 1.0,
+      "specificity": 0.3150300601202405,
+      "f1": 0.3937566512947854
+     },
+     "failing": {
+      "right_alarms": 1642,
+      "false_alarms": 0,
+      "missed": 8,
+      "right_quiet": 7560,
+      "accuracy": 0.9991313789359392,
+      "precision": 1.0,
+      "recall": 0.9951515151515151,
+      "specificity": 1.0,
+      "f1": 0.9975698663426489
+     }
+    },
+    "sensor reads 0.9 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 108.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B10": [
+       4,
+       4,
+       4
+      ]
+     },
+     "warning_min_before_end": {
+      "B10": [
+       187.86667,
+       187.86667,
+       187.86667
+      ]
+     },
+     "failing_delay_rows": {
+      "B10": [
+       2,
+       2,
+       2
+      ]
+     },
+     "failing_min_before_end": {
+      "B10": [
+       186.80000299999995,
+       186.80000299999995,
+       186.80000299999995
+      ]
+     },
+     "health_at_end": {
+      "B10": [
+       23.868726479837772,
+       24.839334502241314,
+       27.578358830844348
+      ]
+     },
+     "health_error_before": 0.8708426583837666,
+     "health_error_after": 24.313233818897732,
+     "warning": {
+      "right_alarms": 1653,
+      "false_alarms": 0,
+      "missed": 12,
+      "right_quiet": 7485,
+      "accuracy": 0.9986885245901639,
+      "precision": 1.0,
+      "recall": 0.9927927927927928,
+      "specificity": 1.0,
+      "f1": 0.9963833634719711
+     },
+     "failing": {
+      "right_alarms": 1644,
+      "false_alarms": 0,
+      "missed": 6,
+      "right_quiet": 7560,
+      "accuracy": 0.9993485342019544,
+      "precision": 1.0,
+      "recall": 0.9963636363636363,
+      "specificity": 1.0,
+      "f1": 0.9981785063752276
+     }
+    },
+    "sensor reads 1.11 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 44.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B10": [
+       4,
+       4,
+       4
+      ]
+     },
+     "warning_min_before_end": {
+      "B10": [
+       187.86667,
+       187.86667,
+       187.86667
+      ]
+     },
+     "failing_delay_rows": {
+      "B10": [
+       -1,
+       -1,
+       -1
+      ]
+     },
+     "failing_min_before_end": {
+      "B10": [
+       187.86667,
+       187.86667,
+       187.86667
+      ]
+     },
+     "health_at_end": {
+      "B10": [
+       19.33270354397778,
+       23.47218009411105,
+       25.724104686614204
+      ]
+     },
+     "health_error_before": 7.650900718566722,
+     "health_error_after": 21.958731718536523,
+     "warning": {
+      "right_alarms": 1653,
+      "false_alarms": 0,
+      "missed": 12,
+      "right_quiet": 7485,
+      "accuracy": 0.9986885245901639,
+      "precision": 1.0,
+      "recall": 0.9927927927927928,
+      "specificity": 1.0,
+      "f1": 0.9963833634719711
+     },
+     "failing": {
+      "right_alarms": 1650,
+      "false_alarms": 3,
+      "missed": 0,
+      "right_quiet": 7557,
+      "accuracy": 0.9996742671009772,
+      "precision": 0.9981851179673321,
+      "recall": 1.0,
+      "specificity": 0.9996031746031746,
+      "f1": 0.9990917347865577
+     }
+    },
+    "sensor reads 1.22 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.6666666666666666,
+     "false_warning_rows": 1693.6666666666667,
+     "false_warnings": 1.0,
+     "status_changes": 49.666666666666664,
+     "warnings_taken_back": 0.3333333333333333,
+     "warning_delay_rows": {
+      "B10": [
+       -2483,
+       -2411,
+       3
+      ]
+     },
+     "warning_min_before_end": {
+      "B10": [
+       1050.2933367,
+       1024.6266699999999,
+       188.20000299999992
+      ]
+     },
+     "failing_delay_rows": {
+      "B10": [
+       -2488,
+       -2416,
+       -1
+      ]
+     },
+     "failing_min_before_end": {
+      "B10": [
+       1050.2933367,
+       1024.6266699999999,
+       187.86667
+      ]
+     },
+     "health_at_end": {
+      "B10": [
+       17.74590818898329,
+       23.47218009411105,
+       23.869850542384057
+      ]
+     },
+     "health_error_before": 12.6533163570577,
+     "health_error_after": 20.647522898139403,
+     "warning": {
+      "right_alarms": 1662,
+      "false_alarms": 5081,
+      "missed": 3,
+      "right_quiet": 2404,
+      "accuracy": 0.44437158469945354,
+      "precision": 0.24647782885955807,
+      "recall": 0.9981981981981982,
+      "specificity": 0.32117568470273883,
+      "f1": 0.39533777354900096
+     },
+     "failing": {
+      "right_alarms": 1650,
+      "false_alarms": 4905,
+      "missed": 0,
+      "right_quiet": 2655,
+      "accuracy": 0.46742671009771986,
+      "precision": 0.2517162471395881,
+      "recall": 1.0,
+      "specificity": 0.35119047619047616,
+      "f1": 0.40219378427787933
+     }
+    }
+   },
+   "simple rule": {
+    "normal": {
+     "failures_caught": "1 of 1",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B10": [
+       8
+      ]
+     },
+     "warning_min_before_end": {
+      "B10": [
+       186.45000299999992
+      ]
+     },
+     "failing_delay_rows": {
+      "B10": [
+       3
+      ]
+     },
+     "failing_min_before_end": {
+      "B10": [
+       186.45000299999992
+      ]
+     },
+     "health_at_end": {
+      "B10": [
+       0.0
+      ]
+     },
+     "health_error_before": 3.2670411834886948,
+     "health_error_after": 3.4465090726301275,
+     "warning": {
+      "right_alarms": 547,
+      "false_alarms": 0,
+      "missed": 8,
+      "right_quiet": 2495,
+      "accuracy": 0.9973770491803279,
+      "precision": 1.0,
+      "recall": 0.9855855855855856,
+      "specificity": 1.0,
+      "f1": 0.9927404718693285
+     },
+     "failing": {
+      "right_alarms": 547,
+      "false_alarms": 0,
+      "missed": 3,
+      "right_quiet": 2520,
+      "accuracy": 0.9990228013029316,
+      "precision": 1.0,
+      "recall": 0.9945454545454545,
+      "specificity": 1.0,
+      "f1": 0.9972652689152234
+     }
+    },
+    "only 30 measurements of set-up": {
+     "failures_caught": "1 of 1",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B10": [
+       8
+      ]
+     },
+     "warning_min_before_end": {
+      "B10": [
+       186.45000299999992
+      ]
+     },
+     "failing_delay_rows": {
+      "B10": [
+       3
+      ]
+     },
+     "failing_min_before_end": {
+      "B10": [
+       186.45000299999992
+      ]
+     },
+     "health_at_end": {
+      "B10": [
+       0.0
+      ]
+     },
+     "health_error_before": 3.781386117095396,
+     "health_error_after": 2.975386794666536,
+     "warning": {
+      "right_alarms": 547,
+      "false_alarms": 0,
+      "missed": 8,
+      "right_quiet": 2495,
+      "accuracy": 0.9973770491803279,
+      "precision": 1.0,
+      "recall": 0.9855855855855856,
+      "specificity": 1.0,
+      "f1": 0.9927404718693285
+     },
+     "failing": {
+      "right_alarms": 547,
+      "false_alarms": 0,
+      "missed": 3,
+      "right_quiet": 2520,
+      "accuracy": 0.9990228013029316,
+      "precision": 1.0,
+      "recall": 0.9945454545454545,
+      "specificity": 1.0,
+      "f1": 0.9972652689152234
+     }
+    },
+    "sensor reads 0.82 times after the set-up": {
+     "failures_caught": "1 of 1",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B10": [
+       8
+      ]
+     },
+     "warning_min_before_end": {
+      "B10": [
+       186.45000299999992
+      ]
+     },
+     "failing_delay_rows": {
+      "B10": [
+       3
+      ]
+     },
+     "failing_min_before_end": {
+      "B10": [
+       186.45000299999992
+      ]
+     },
+     "health_at_end": {
+      "B10": [
+       0.0
+      ]
+     },
+     "health_error_before": 1.172972555632449,
+     "health_error_after": 3.028035822695832,
+     "warning": {
+      "right_alarms": 547,
+      "false_alarms": 0,
+      "missed": 8,
+      "right_quiet": 2495,
+      "accuracy": 0.9973770491803279,
+      "precision": 1.0,
+      "recall": 0.9855855855855856,
+      "specificity": 1.0,
+      "f1": 0.9927404718693285
+     },
+     "failing": {
+      "right_alarms": 547,
+      "false_alarms": 0,
+      "missed": 3,
+      "right_quiet": 2520,
+      "accuracy": 0.9990228013029316,
+      "precision": 1.0,
+      "recall": 0.9945454545454545,
+      "specificity": 1.0,
+      "f1": 0.9972652689152234
+     }
+    },
+    "sensor reads 0.9 times after the set-up": {
+     "failures_caught": "1 of 1",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B10": [
+       8
+      ]
+     },
+     "warning_min_before_end": {
+      "B10": [
+       186.45000299999992
+      ]
+     },
+     "failing_delay_rows": {
+      "B10": [
+       3
+      ]
+     },
+     "failing_min_before_end": {
+      "B10": [
+       186.45000299999992
+      ]
+     },
+     "health_at_end": {
+      "B10": [
+       0.0
+      ]
+     },
+     "health_error_before": 1.1729725556324386,
+     "health_error_after": 3.028035822695841,
+     "warning": {
+      "right_alarms": 547,
+      "false_alarms": 0,
+      "missed": 8,
+      "right_quiet": 2495,
+      "accuracy": 0.9973770491803279,
+      "precision": 1.0,
+      "recall": 0.9855855855855856,
+      "specificity": 1.0,
+      "f1": 0.9927404718693285
+     },
+     "failing": {
+      "right_alarms": 547,
+      "false_alarms": 0,
+      "missed": 3,
+      "right_quiet": 2520,
+      "accuracy": 0.9990228013029316,
+      "precision": 1.0,
+      "recall": 0.9945454545454545,
+      "specificity": 1.0,
+      "f1": 0.9972652689152234
+     }
+    },
+    "sensor reads 1.11 times after the set-up": {
+     "failures_caught": "1 of 1",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B10": [
+       8
+      ]
+     },
+     "warning_min_before_end": {
+      "B10": [
+       186.45000299999992
+      ]
+     },
+     "failing_delay_rows": {
+      "B10": [
+       3
+      ]
+     },
+     "failing_min_before_end": {
+      "B10": [
+       186.45000299999992
+      ]
+     },
+     "health_at_end": {
+      "B10": [
+       0.0
+      ]
+     },
+     "health_error_before": 11.874918226909482,
+     "health_error_after": 5.226817206854548,
+     "warning": {
+      "right_alarms": 547,
+      "false_alarms": 0,
+      "missed": 8,
+      "right_quiet": 2495,
+      "accuracy": 0.9973770491803279,
+      "precision": 1.0,
+      "recall": 0.9855855855855856,
+      "specificity": 1.0,
+      "f1": 0.9927404718693285
+     },
+     "failing": {
+      "right_alarms": 547,
+      "false_alarms": 0,
+      "missed": 3,
+      "right_quiet": 2520,
+      "accuracy": 0.9990228013029316,
+      "precision": 1.0,
+      "recall": 0.9945454545454545,
+      "specificity": 1.0,
+      "f1": 0.9972652689152234
+     }
+    },
+    "sensor reads 1.22 times after the set-up": {
+     "failures_caught": "1 of 1",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B10": [
+       5
+      ]
+     },
+     "warning_min_before_end": {
+      "B10": [
+       187.51666999999998
+      ]
+     },
+     "failing_delay_rows": {
+      "B10": [
+       0
+      ]
+     },
+     "failing_min_before_end": {
+      "B10": [
+       187.51666999999998
+      ]
+     },
+     "health_at_end": {
+      "B10": [
+       0.0
+      ]
+     },
+     "health_error_before": 23.60635665531544,
+     "health_error_after": 6.68752692661394,
+     "warning": {
+      "right_alarms": 550,
+      "false_alarms": 0,
+      "missed": 5,
+      "right_quiet": 2495,
+      "accuracy": 0.9983606557377049,
+      "precision": 1.0,
+      "recall": 0.990990990990991,
+      "specificity": 1.0,
+      "f1": 0.995475113122172
+     },
+     "failing": {
+      "right_alarms": 550,
+      "false_alarms": 0,
+      "missed": 0,
+      "right_quiet": 2520,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "specificity": 1.0,
+      "f1": 1.0
+     }
+    }
+   }
+  },
+  "networks": {
+   "modelV5": [
+    {
+     "caught": true,
+     "false_failing": false,
+     "false_warning_rows": 0,
+     "false_warnings": 0,
+     "status_changes": 4,
+     "warnings_taken_back": 0,
+     "warning_delay_rows": 4,
+     "warning_min_before_end": 187.86667,
+     "failing_delay_rows": -1,
+     "failing_min_before_end": 187.86667,
+     "health_at_end": 4.212555134436117,
+     "health_error_before": 3.0807054131057776,
+     "health_error_after": 5.078089139889144,
+     "warning_counts": [
+      551,
+      0,
+      4,
+      2495
+     ],
+     "failing_counts": [
+      550,
+      1,
+      0,
+      2519
+     ]
+    },
+    {
+     "caught": true,
+     "false_failing": false,
+     "false_warning_rows": 0,
+     "false_warnings": 0,
+     "status_changes": 6,
+     "warnings_taken_back": 0,
+     "warning_delay_rows": 4,
+     "warning_min_before_end": 187.86667,
+     "failing_delay_rows": -1,
+     "failing_min_before_end": 187.86667,
+     "health_at_end": 4.462695543278559,
+     "health_error_before": 2.801030127917491,
+     "health_error_after": 4.272537372891939,
+     "warning_counts": [
+      551,
+      0,
+      4,
+      2495
+     ],
+     "failing_counts": [
+      550,
+      1,
+      0,
+      2519
+     ]
+    },
+    {
+     "caught": true,
+     "false_failing": false,
+     "false_warning_rows": 0,
+     "false_warnings": 0,
+     "status_changes": 6,
+     "warnings_taken_back": 0,
+     "warning_delay_rows": 4,
+     "warning_min_before_end": 187.86667,
+     "failing_delay_rows": -1,
+     "failing_min_before_end": 187.86667,
+     "health_at_end": 4.394496650017676,
+     "health_error_before": 3.2183720369571613,
+     "health_error_after": 4.099809840025065,
+     "warning_counts": [
+      551,
+      0,
+      4,
+      2495
+     ],
+     "failing_counts": [
+      550,
+      1,
+      0,
+      2519
+     ]
+    }
+   ],
+   "in use": [
+    {
+     "caught": true,
+     "false_failing": false,
+     "false_warning_rows": 0,
+     "false_warnings": 0,
+     "status_changes": 14,
+     "warnings_taken_back": 0,
+     "warning_delay_rows": 4,
+     "warning_min_before_end": 187.86667,
+     "failing_delay_rows": -1,
+     "failing_min_before_end": 187.86667,
+     "health_at_end": 23.868726479837772,
+     "health_error_before": 5.119898246927371,
+     "health_error_after": 22.231591836424116,
+     "warning_counts": [
+      551,
+      0,
+      4,
+      2495
+     ],
+     "failing_counts": [
+      550,
+      1,
+      0,
+      2519
+     ]
+    },
+    {
+     "caught": true,
+     "false_failing": false,
+     "false_warning_rows": 0,
+     "false_warnings": 0,
+     "status_changes": 14,
+     "warnings_taken_back": 0,
+     "warning_delay_rows": 4,
+     "warning_min_before_end": 187.86667,
+     "failing_delay_rows": -1,
+     "failing_min_before_end": 187.86667,
+     "health_at_end": 23.47218009411105,
+     "health_error_before": 2.9314306793033893,
+     "health_error_after": 24.093977438833644,
+     "warning_counts": [
+      551,
+      0,
+      4,
+      2495
+     ],
+     "failing_counts": [
+      550,
+      1,
+      0,
+      2519
+     ]
+    },
+    {
+     "caught": true,
+     "false_failing": false,
+     "false_warning_rows": 0,
+     "false_warnings": 0,
+     "status_changes": 14,
+     "warnings_taken_back": 0,
+     "warning_delay_rows": 4,
+     "warning_min_before_end": 187.86667,
+     "failing_delay_rows": -1,
+     "failing_min_before_end": 187.86667,
+     "health_at_end": 27.030777035268642,
+     "health_error_before": 2.0397422394514537,
+     "health_error_after": 23.301574441631086,
+     "warning_counts": [
+      551,
+      0,
+      4,
+      2495
+     ],
+     "failing_counts": [
+      550,
+      1,
+      0,
+      2519
+     ]
+    }
+   ],
+   "simple rule": [
+    {
+     "caught": true,
+     "false_failing": false,
+     "false_warning_rows": 0,
+     "false_warnings": 0,
+     "status_changes": 0,
+     "warnings_taken_back": 0,
+     "warning_delay_rows": 8,
+     "warning_min_before_end": 186.45000299999992,
+     "failing_delay_rows": 3,
+     "failing_min_before_end": 186.45000299999992,
+     "health_at_end": 0.0,
+     "health_error_before": 3.2670411834886948,
+     "health_error_after": 3.4465090726301275,
+     "warning_counts": [
+      547,
+      0,
+      8,
+      2495
+     ],
+     "failing_counts": [
+      547,
+      0,
+      3,
+      2520
+     ]
+    }
+   ]
+  },
+  "networks_without_twin": [
+   {
+    "caught": true,
+    "false_failing": false,
+    "false_warning_rows": 0,
+    "false_warnings": 0,
+    "status_changes": 8,
+    "warnings_taken_back": 0,
+    "warning_delay_rows": 4,
+    "warning_min_before_end": 187.86667,
+    "failing_delay_rows": -1,
+    "failing_min_before_end": 187.86667,
+    "health_at_end": 4.708134367502654,
+    "health_error_before": 2.7937203374877666,
+    "health_error_after": 5.708451432038254,
+    "warning_counts": [
+     551,
+     0,
+     4,
+     2495
+    ],
+    "failing_counts": [
+     550,
+     1,
+     0,
+     2519
+    ]
+   },
+   {
+    "caught": true,
+    "false_failing": false,
+    "false_warning_rows": 0,
+    "false_warnings": 0,
+    "status_changes": 8,
+    "warnings_taken_back": 0,
+    "warning_delay_rows": 4,
+    "warning_min_before_end": 187.86667,
+    "failing_delay_rows": -1,
+    "failing_min_before_end": 187.86667,
+    "health_at_end": 4.980269327826777,
+    "health_error_before": 2.894806048008866,
+    "health_error_after": 5.003510137472363,
+    "warning_counts": [
+     551,
+     0,
+     4,
+     2495
+    ],
+    "failing_counts": [
+     550,
+     1,
+     0,
+     2519
+    ]
+   },
+   {
+    "caught": true,
+    "false_failing": false,
+    "false_warning_rows": 0,
+    "false_warnings": 0,
+    "status_changes": 8,
+    "warnings_taken_back": 0,
+    "warning_delay_rows": 4,
+    "warning_min_before_end": 187.86667,
+    "failing_delay_rows": -1,
+    "failing_min_before_end": 187.86667,
+    "health_at_end": 4.639752714445512,
+    "health_error_before": 3.3499979700654388,
+    "health_error_after": 4.762131247970062,
+    "warning_counts": [
+     551,
+     0,
+     4,
+     2495
+    ],
+    "failing_counts": [
+     550,
+     1,
+     0,
+     2519
+    ]
+   }
+  ]
+ },
+ "B16": {
+  "passed_when_run": true,
+  "rules_met_now": {
+   "no_false_alarm": true,
+   "right_at_the_end": true,
+   "at_most_1_change_per_hour": true,
+   "enough_healthy_hours": true
+  },
+  "truth": {
+   "rows": 5890,
+   "set_up_starts_at": 0,
+   "step_D": [
+    1.7653463848074642
+   ],
+   "speed_term": false,
+   "damage_row": 5379,
+   "fault_row": 5394,
+   "damage_min_before_end": 103.01666999999998,
+   "fault_min_before_end": 99.96667000000002,
+   "loudest_before_damage_x": 1.06900649875932,
+   "loudest_at_end_x": 10.553905300090847,
+   "quietest_healthy_level_x": {
+    "rms": 0.909,
+    "band_10_1k": 0.886,
+    "band_1k_5k": 0.949,
+    "band_5k_15k": 0.984
+   }
+  },
+  "healthy_hours": 17.587500055000003,
+  "systems": {
+   "modelV5": {
+    "normal": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B16": [
+       17,
+       13,
+       14
+      ]
+     },
+     "warning_min_before_end": {
+      "B16": [
+       99.56666999999993,
+       100.36667000000011,
+       100.16667000000007
+      ]
+     },
+     "failing_delay_rows": {
+      "B16": [
+       5,
+       7,
+       6
+      ]
+     },
+     "failing_min_before_end": {
+      "B16": [
+       98.95000000000005,
+       98.54999999999995,
+       98.75
+      ]
+     },
+     "health_at_end": {
+      "B16": [
+       4.642007909791905,
+       4.462695543278559,
+       4.394496650017676
+      ]
+     },
+     "health_error_before": 1.2173953334107015,
+     "health_error_after": 4.733119744463249,
+     "warning": {
+      "right_alarms": 1489,
+      "false_alarms": 0,
+      "missed": 44,
+      "right_quiet": 15777,
+      "accuracy": 0.9974581166955517,
+      "precision": 1.0,
+      "recall": 0.9712981082844097,
+      "specificity": 1.0,
+      "f1": 0.985440105890139
+     },
+     "failing": {
+      "right_alarms": 1470,
+      "false_alarms": 0,
+      "missed": 18,
+      "right_quiet": 15882,
+      "accuracy": 0.9989637305699481,
+      "precision": 1.0,
+      "recall": 0.9879032258064516,
+      "specificity": 1.0,
+      "f1": 0.9939148073022313
+     }
+    },
+    "only 30 measurements of set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B16": [
+       15,
+       12,
+       14
+      ]
+     },
+     "warning_min_before_end": {
+      "B16": [
+       99.96667000000002,
+       100.56666999999993,
+       100.16667000000007
+      ]
+     },
+     "failing_delay_rows": {
+      "B16": [
+       7,
+       7,
+       7
+      ]
+     },
+     "failing_min_before_end": {
+      "B16": [
+       98.54999999999995,
+       98.54999999999995,
+       98.54999999999995
+      ]
+     },
+     "health_at_end": {
+      "B16": [
+       4.642007909791905,
+       4.462695543278559,
+       4.394496650017676
+      ]
+     },
+     "health_error_before": 1.4175709643406078,
+     "health_error_after": 4.690288322401692,
+     "warning": {
+      "right_alarms": 1492,
+      "false_alarms": 0,
+      "missed": 41,
+      "right_quiet": 15777,
+      "accuracy": 0.997631426920855,
+      "precision": 1.0,
+      "recall": 0.9732550554468362,
+      "specificity": 1.0,
+      "f1": 0.9864462809917356
+     },
+     "failing": {
+      "right_alarms": 1467,
+      "false_alarms": 0,
+      "missed": 21,
+      "right_quiet": 15882,
+      "accuracy": 0.9987910189982729,
+      "precision": 1.0,
+      "recall": 0.9858870967741935,
+      "specificity": 1.0,
+      "f1": 0.9928934010152284
+     }
+    },
+    "sensor reads 0.82 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B16": [
+       17,
+       13,
+       14
+      ]
+     },
+     "warning_min_before_end": {
+      "B16": [
+       99.56666999999993,
+       100.36667000000011,
+       100.16667000000007
+      ]
+     },
+     "failing_delay_rows": {
+      "B16": [
+       5,
+       7,
+       6
+      ]
+     },
+     "failing_min_before_end": {
+      "B16": [
+       98.95000000000005,
+       98.54999999999995,
+       98.75
+      ]
+     },
+     "health_at_end": {
+      "B16": [
+       4.642007909791905,
+       4.462695543278559,
+       4.394496650017676
+      ]
+     },
+     "health_error_before": 1.2141025169465967,
+     "health_error_after": 4.733119744463249,
+     "warning": {
+      "right_alarms": 1489,
+      "false_alarms": 0,
+      "missed": 44,
+      "right_quiet": 15777,
+      "accuracy": 0.9974581166955517,
+      "precision": 1.0,
+      "recall": 0.9712981082844097,
+      "specificity": 1.0,
+      "f1": 0.985440105890139
+     },
+     "failing": {
+      "right_alarms": 1470,
+      "false_alarms": 0,
+      "missed": 18,
+      "right_quiet": 15882,
+      "accuracy": 0.9989637305699481,
+      "precision": 1.0,
+      "recall": 0.9879032258064516,
+      "specificity": 1.0,
+      "f1": 0.9939148073022313
+     }
+    },
+    "sensor reads 0.9 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B16": [
+       17,
+       13,
+       14
+      ]
+     },
+     "warning_min_before_end": {
+      "B16": [
+       99.56666999999993,
+       100.36667000000011,
+       100.16667000000007
+      ]
+     },
+     "failing_delay_rows": {
+      "B16": [
+       5,
+       7,
+       6
+      ]
+     },
+     "failing_min_before_end": {
+      "B16": [
+       98.95000000000005,
+       98.54999999999995,
+       98.75
+      ]
+     },
+     "health_at_end": {
+      "B16": [
+       4.642007909791905,
+       4.462695543278559,
+       4.394496650017676
+      ]
+     },
+     "health_error_before": 1.2141509938777673,
+     "health_error_after": 4.733119744463249,
+     "warning": {
+      "right_alarms": 1489,
+      "false_alarms": 0,
+      "missed": 44,
+      "right_quiet": 15777,
+      "accuracy": 0.9974581166955517,
+      "precision": 1.0,
+      "recall": 0.9712981082844097,
+      "specificity": 1.0,
+      "f1": 0.985440105890139
+     },
+     "failing": {
+      "right_alarms": 1470,
+      "false_alarms": 0,
+      "missed": 18,
+      "right_quiet": 15882,
+      "accuracy": 0.9989637305699481,
+      "precision": 1.0,
+      "recall": 0.9879032258064516,
+      "specificity": 1.0,
+      "f1": 0.9939148073022313
+     }
+    },
+    "sensor reads 1.11 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B16": [
+       15,
+       10,
+       10
+      ]
+     },
+     "warning_min_before_end": {
+      "B16": [
+       99.96667000000002,
+       101.0,
+       101.0
+      ]
+     },
+     "failing_delay_rows": {
+      "B16": [
+       6,
+       6,
+       7
+      ]
+     },
+     "failing_min_before_end": {
+      "B16": [
+       98.75,
+       98.75,
+       98.54999999999995
+      ]
+     },
+     "health_at_end": {
+      "B16": [
+       4.642007909791905,
+       4.462695543278559,
+       4.394496650017676
+      ]
+     },
+     "health_error_before": 2.5829956994563203,
+     "health_error_after": 4.536986763734324,
+     "warning": {
+      "right_alarms": 1498,
+      "false_alarms": 0,
+      "missed": 35,
+      "right_quiet": 15777,
+      "accuracy": 0.9979780473714616,
+      "precision": 1.0,
+      "recall": 0.9771689497716894,
+      "specificity": 1.0,
+      "f1": 0.9884526558891455
+     },
+     "failing": {
+      "right_alarms": 1469,
+      "false_alarms": 0,
+      "missed": 19,
+      "right_quiet": 15882,
+      "accuracy": 0.9989061600460564,
+      "precision": 1.0,
+      "recall": 0.9872311827956989,
+      "specificity": 1.0,
+      "f1": 0.9935745688197497
+     }
+    },
+    "sensor reads 1.22 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B16": [
+       6,
+       5,
+       5
+      ]
+     },
+     "warning_min_before_end": {
+      "B16": [
+       101.81666999999993,
+       102.01666999999998,
+       102.01666999999998
+      ]
+     },
+     "failing_delay_rows": {
+      "B16": [
+       2,
+       3,
+       3
+      ]
+     },
+     "failing_min_before_end": {
+      "B16": [
+       99.56666999999993,
+       99.36667000000011,
+       99.36667000000011
+      ]
+     },
+     "health_at_end": {
+      "B16": [
+       4.642007909791905,
+       4.462695543278559,
+       4.394496650017676
+      ]
+     },
+     "health_error_before": 5.735629379916812,
+     "health_error_after": 4.490368212705781,
+     "warning": {
+      "right_alarms": 1517,
+      "false_alarms": 0,
+      "missed": 16,
+      "right_quiet": 15777,
+      "accuracy": 0.9990756787983824,
+      "precision": 1.0,
+      "recall": 0.9895629484670581,
+      "specificity": 1.0,
+      "f1": 0.9947540983606558
+     },
+     "failing": {
+      "right_alarms": 1480,
+      "false_alarms": 0,
+      "missed": 8,
+      "right_quiet": 15882,
+      "accuracy": 0.9995394358088658,
+      "precision": 1.0,
+      "recall": 0.9946236559139785,
+      "specificity": 1.0,
+      "f1": 0.9973045822102425
+     }
+    }
+   },
+   "in use": {
+    "normal": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 50.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B16": [
+       7,
+       7,
+       7
+      ]
+     },
+     "warning_min_before_end": {
+      "B16": [
+       101.61667000000011,
+       101.61667000000011,
+       101.61667000000011
+      ]
+     },
+     "failing_delay_rows": {
+      "B16": [
+       1,
+       1,
+       1
+      ]
+     },
+     "failing_min_before_end": {
+      "B16": [
+       99.76666999999998,
+       99.76666999999998,
+       99.76666999999998
+      ]
+     },
+     "health_at_end": {
+      "B16": [
+       8.446810583742717,
+       8.796486696552718,
+       9.360217457699376
+      ]
+     },
+     "health_error_before": 0.6755750574400619,
+     "health_error_after": 13.75505216293721,
+     "warning": {
+      "right_alarms": 1512,
+      "false_alarms": 0,
+      "missed": 21,
+      "right_quiet": 15777,
+      "accuracy": 0.9987868284228769,
+      "precision": 1.0,
+      "recall": 0.9863013698630136,
+      "specificity": 1.0,
+      "f1": 0.993103448275862
+     },
+     "failing": {
+      "right_alarms": 1485,
+      "false_alarms": 0,
+      "missed": 3,
+      "right_quiet": 15882,
+      "accuracy": 0.9998272884283247,
+      "precision": 1.0,
+      "recall": 0.9979838709677419,
+      "specificity": 1.0,
+      "f1": 0.9989909182643795
+     }
+    },
+    "only 30 measurements of set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 1139.0,
+     "false_warnings": 10.0,
+     "status_changes": 1003.0,
+     "warnings_taken_back": 10.0,
+     "warning_delay_rows": {
+      "B16": [
+       5,
+       5,
+       5
+      ]
+     },
+     "warning_min_before_end": {
+      "B16": [
+       102.01666999999998,
+       102.01666999999998,
+       102.01666999999998
+      ]
+     },
+     "failing_delay_rows": {
+      "B16": [
+       1,
+       1,
+       1
+      ]
+     },
+     "failing_min_before_end": {
+      "B16": [
+       99.76666999999998,
+       99.76666999999998,
+       99.76666999999998
+      ]
+     },
+     "health_at_end": {
+      "B16": [
+       7.613410226644996,
+       10.075105170358153,
+       9.360217457699376
+      ]
+     },
+     "health_error_before": 0.8315051868653924,
+     "health_error_after": 14.296837629061825,
+     "warning": {
+      "right_alarms": 1518,
+      "false_alarms": 3417,
+      "missed": 15,
+      "right_quiet": 12360,
+      "accuracy": 0.801733102253033,
+      "precision": 0.30759878419452885,
+      "recall": 0.9902152641878669,
+      "specificity": 0.783418900931736,
+      "f1": 0.46938775510204084
+     },
+     "failing": {
+      "right_alarms": 1485,
+      "false_alarms": 0,
+      "missed": 3,
+      "right_quiet": 15882,
+      "accuracy": 0.9998272884283247,
+      "precision": 1.0,
+      "recall": 0.9979838709677419,
+      "specificity": 1.0,
+      "f1": 0.9989909182643795
+     }
+    },
+    "sensor reads 0.82 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 5257.0,
+     "false_warnings": 1.0,
+     "status_changes": 1.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B16": [
+       -5277,
+       -5277,
+       -5277
+      ]
+     },
+     "warning_min_before_end": {
+      "B16": [
+       1162.1000033,
+       1162.1000033,
+       1162.1000033
+      ]
+     },
+     "failing_delay_rows": {
+      "B16": [
+       3,
+       4,
+       4
+      ]
+     },
+     "failing_min_before_end": {
+      "B16": [
+       99.36667000000011,
+       99.15000000000009,
+       99.15000000000009
+      ]
+     },
+     "health_at_end": {
+      "B16": [
+       9.856812110204093,
+       10.41310604736948,
+       10.345933227475268
+      ]
+     },
+     "health_error_before": 0.09041749180757468,
+     "health_error_after": 16.38829103933983,
+     "warning": {
+      "right_alarms": 1533,
+      "false_alarms": 15771,
+      "missed": 0,
+      "right_quiet": 6,
+      "accuracy": 0.08890814558058925,
+      "precision": 0.08859223300970874,
+      "recall": 1.0,
+      "specificity": 0.00038030043734550294,
+      "f1": 0.16276477146042365
+     },
+     "failing": {
+      "right_alarms": 1477,
+      "false_alarms": 0,
+      "missed": 11,
+      "right_quiet": 15882,
+      "accuracy": 0.9993667242371905,
+      "precision": 1.0,
+      "recall": 0.9926075268817204,
+      "specificity": 1.0,
+      "f1": 0.9962900505902192
+     }
+    },
+    "sensor reads 0.9 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 5102.0,
+     "false_warnings": 2.0,
+     "status_changes": 53.0,
+     "warnings_taken_back": 1.0,
+     "warning_delay_rows": {
+      "B16": [
+       -3635,
+       -3635,
+       -3635
+      ]
+     },
+     "warning_min_before_end": {
+      "B16": [
+       833.700003,
+       833.700003,
+       833.700003
+      ]
+     },
+     "failing_delay_rows": {
+      "B16": [
+       2,
+       2,
+       1
+      ]
+     },
+     "failing_min_before_end": {
+      "B16": [
+       99.56666999999993,
+       99.56666999999993,
+       99.76666999999998
+      ]
+     },
+     "health_at_end": {
+      "B16": [
+       9.856812110204093,
+       10.41310604736948,
+       9.360217457699376
+      ]
+     },
+     "health_error_before": 0.1500118028679253,
+     "health_error_after": 15.348540354858914,
+     "warning": {
+      "right_alarms": 1533,
+      "false_alarms": 15306,
+      "missed": 0,
+      "right_quiet": 471,
+      "accuracy": 0.11577123050259966,
+      "precision": 0.09103866025298414,
+      "recall": 1.0,
+      "specificity": 0.029853584331621982,
+      "f1": 0.16688438928804702
+     },
+     "failing": {
+      "right_alarms": 1483,
+      "false_alarms": 0,
+      "missed": 5,
+      "right_quiet": 15882,
+      "accuracy": 0.9997121473805411,
+      "precision": 1.0,
+      "recall": 0.9966397849462365,
+      "specificity": 1.0,
+      "f1": 0.9983170649612925
+     }
+    },
+    "sensor reads 1.11 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 136.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B16": [
+       1,
+       1,
+       1
+      ]
+     },
+     "warning_min_before_end": {
+      "B16": [
+       102.81666999999993,
+       102.81666999999993,
+       102.81666999999993
+      ]
+     },
+     "failing_delay_rows": {
+      "B16": [
+       -12,
+       -12,
+       -12
+      ]
+     },
+     "failing_min_before_end": {
+      "B16": [
+       102.41667000000007,
+       102.41667000000007,
+       102.41667000000007
+      ]
+     },
+     "health_at_end": {
+      "B16": [
+       8.446810583742717,
+       8.796486696552718,
+       9.360217457699376
+      ]
+     },
+     "health_error_before": 4.591122468774614,
+     "health_error_after": 12.411733112299656,
+     "warning": {
+      "right_alarms": 1530,
+      "false_alarms": 0,
+      "missed": 3,
+      "right_quiet": 15777,
+      "accuracy": 0.9998266897746967,
+      "precision": 1.0,
+      "recall": 0.9980430528375733,
+      "specificity": 1.0,
+      "f1": 0.9990205680705191
+     },
+     "failing": {
+      "right_alarms": 1488,
+      "false_alarms": 36,
+      "missed": 0,
+      "right_quiet": 15846,
+      "accuracy": 0.9979274611398964,
+      "precision": 0.9763779527559056,
+      "recall": 1.0,
+      "specificity": 0.9977332829618436,
+      "f1": 0.9880478087649402
+     }
+    },
+    "sensor reads 1.22 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 1.0,
+     "false_warning_rows": 5257.0,
+     "false_warnings": 1.0,
+     "status_changes": 2.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B16": [
+       -5277,
+       -5277,
+       -5277
+      ]
+     },
+     "warning_min_before_end": {
+      "B16": [
+       1162.1000033,
+       1162.1000033,
+       1162.1000033
+      ]
+     },
+     "failing_delay_rows": {
+      "B16": [
+       -5287,
+       -5287,
+       -5017
+      ]
+     },
+     "failing_min_before_end": {
+      "B16": [
+       1161.1000033,
+       1161.1000033,
+       1107.1333367
+      ]
+     },
+     "health_at_end": {
+      "B16": [
+       8.446810583742717,
+       8.796486696552718,
+       8.24701080734595
+      ]
+     },
+     "health_error_before": 18.82029539843762,
+     "health_error_after": 12.409799668029633,
+     "warning": {
+      "right_alarms": 1533,
+      "false_alarms": 15771,
+      "missed": 0,
+      "right_quiet": 6,
+      "accuracy": 0.08890814558058925,
+      "precision": 0.08859223300970874,
+      "recall": 1.0,
+      "specificity": 0.00038030043734550294,
+      "f1": 0.16276477146042365
+     },
+     "failing": {
+      "right_alarms": 1488,
+      "false_alarms": 15591,
+      "missed": 0,
+      "right_quiet": 291,
+      "accuracy": 0.10241796200345424,
+      "precision": 0.08712453890743017,
+      "recall": 1.0,
+      "specificity": 0.01832262939176426,
+      "f1": 0.1602843755049281
+     }
+    }
+   },
+   "simple rule": {
+    "normal": {
+     "failures_caught": "1 of 1",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B16": [
+       18
+      ]
+     },
+     "warning_min_before_end": {
+      "B16": [
+       99.36667000000011
+      ]
+     },
+     "failing_delay_rows": {
+      "B16": [
+       3
+      ]
+     },
+     "failing_min_before_end": {
+      "B16": [
+       99.36667000000011
+      ]
+     },
+     "health_at_end": {
+      "B16": [
+       0.0
+      ]
+     },
+     "health_error_before": 0.0,
+     "health_error_after": 0.3081194240028996,
+     "warning": {
+      "right_alarms": 493,
+      "false_alarms": 0,
+      "missed": 18,
+      "right_quiet": 5259,
+      "accuracy": 0.9968804159445407,
+      "precision": 1.0,
+      "recall": 0.9647749510763209,
+      "specificity": 1.0,
+      "f1": 0.9820717131474104
+     },
+     "failing": {
+      "right_alarms": 493,
+      "false_alarms": 0,
+      "missed": 3,
+      "right_quiet": 5294,
+      "accuracy": 0.9994818652849741,
+      "precision": 1.0,
+      "recall": 0.9939516129032258,
+      "specificity": 1.0,
+      "f1": 0.9969666329625885
+     }
+    },
+    "only 30 measurements of set-up": {
+     "failures_caught": "1 of 1",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B16": [
+       18
+      ]
+     },
+     "warning_min_before_end": {
+      "B16": [
+       99.36667000000011
+      ]
+     },
+     "failing_delay_rows": {
+      "B16": [
+       3
+      ]
+     },
+     "failing_min_before_end": {
+      "B16": [
+       99.36667000000011
+      ]
+     },
+     "health_at_end": {
+      "B16": [
+       0.0
+      ]
+     },
+     "health_error_before": 0.0,
+     "health_error_after": 0.29751163797639013,
+     "warning": {
+      "right_alarms": 493,
+      "false_alarms": 0,
+      "missed": 18,
+      "right_quiet": 5259,
+      "accuracy": 0.9968804159445407,
+      "precision": 1.0,
+      "recall": 0.9647749510763209,
+      "specificity": 1.0,
+      "f1": 0.9820717131474104
+     },
+     "failing": {
+      "right_alarms": 493,
+      "false_alarms": 0,
+      "missed": 3,
+      "right_quiet": 5294,
+      "accuracy": 0.9994818652849741,
+      "precision": 1.0,
+      "recall": 0.9939516129032258,
+      "specificity": 1.0,
+      "f1": 0.9969666329625885
+     }
+    },
+    "sensor reads 0.82 times after the set-up": {
+     "failures_caught": "1 of 1",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B16": [
+       18
+      ]
+     },
+     "warning_min_before_end": {
+      "B16": [
+       99.36667000000011
+      ]
+     },
+     "failing_delay_rows": {
+      "B16": [
+       3
+      ]
+     },
+     "failing_min_before_end": {
+      "B16": [
+       99.36667000000011
+      ]
+     },
+     "health_at_end": {
+      "B16": [
+       0.0
+      ]
+     },
+     "health_error_before": 0.0,
+     "health_error_after": 0.30811942400289866,
+     "warning": {
+      "right_alarms": 493,
+      "false_alarms": 0,
+      "missed": 18,
+      "right_quiet": 5259,
+      "accuracy": 0.9968804159445407,
+      "precision": 1.0,
+      "recall": 0.9647749510763209,
+      "specificity": 1.0,
+      "f1": 0.9820717131474104
+     },
+     "failing": {
+      "right_alarms": 493,
+      "false_alarms": 0,
+      "missed": 3,
+      "right_quiet": 5294,
+      "accuracy": 0.9994818652849741,
+      "precision": 1.0,
+      "recall": 0.9939516129032258,
+      "specificity": 1.0,
+      "f1": 0.9969666329625885
+     }
+    },
+    "sensor reads 0.9 times after the set-up": {
+     "failures_caught": "1 of 1",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B16": [
+       18
+      ]
+     },
+     "warning_min_before_end": {
+      "B16": [
+       99.36667000000011
+      ]
+     },
+     "failing_delay_rows": {
+      "B16": [
+       3
+      ]
+     },
+     "failing_min_before_end": {
+      "B16": [
+       99.36667000000011
+      ]
+     },
+     "health_at_end": {
+      "B16": [
+       0.0
+      ]
+     },
+     "health_error_before": 0.0,
+     "health_error_after": 0.30811942400289893,
+     "warning": {
+      "right_alarms": 493,
+      "false_alarms": 0,
+      "missed": 18,
+      "right_quiet": 5259,
+      "accuracy": 0.9968804159445407,
+      "precision": 1.0,
+      "recall": 0.9647749510763209,
+      "specificity": 1.0,
+      "f1": 0.9820717131474104
+     },
+     "failing": {
+      "right_alarms": 493,
+      "false_alarms": 0,
+      "missed": 3,
+      "right_quiet": 5294,
+      "accuracy": 0.9994818652849741,
+      "precision": 1.0,
+      "recall": 0.9939516129032258,
+      "specificity": 1.0,
+      "f1": 0.9969666329625885
+     }
+    },
+    "sensor reads 1.11 times after the set-up": {
+     "failures_caught": "1 of 1",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B16": [
+       16
+      ]
+     },
+     "warning_min_before_end": {
+      "B16": [
+       99.76666999999998
+      ]
+     },
+     "failing_delay_rows": {
+      "B16": [
+       2
+      ]
+     },
+     "failing_min_before_end": {
+      "B16": [
+       99.56666999999993
+      ]
+     },
+     "health_at_end": {
+      "B16": [
+       0.0
+      ]
+     },
+     "health_error_before": 0.0,
+     "health_error_after": 0.5579232416546518,
+     "warning": {
+      "right_alarms": 495,
+      "false_alarms": 0,
+      "missed": 16,
+      "right_quiet": 5259,
+      "accuracy": 0.9972270363951473,
+      "precision": 1.0,
+      "recall": 0.9686888454011742,
+      "specificity": 1.0,
+      "f1": 0.9840954274353877
+     },
+     "failing": {
+      "right_alarms": 494,
+      "false_alarms": 0,
+      "missed": 2,
+      "right_quiet": 5294,
+      "accuracy": 0.9996545768566494,
+      "precision": 1.0,
+      "recall": 0.9959677419354839,
+      "specificity": 1.0,
+      "f1": 0.997979797979798
+     }
+    },
+    "sensor reads 1.22 times after the set-up": {
+     "failures_caught": "1 of 1",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B16": [
+       10
+      ]
+     },
+     "warning_min_before_end": {
+      "B16": [
+       101.0
+      ]
+     },
+     "failing_delay_rows": {
+      "B16": [
+       0
+      ]
+     },
+     "failing_min_before_end": {
+      "B16": [
+       99.96667000000002
+      ]
+     },
+     "health_at_end": {
+      "B16": [
+       0.0
+      ]
+     },
+     "health_error_before": 0.0,
+     "health_error_after": 1.1896281293714357,
+     "warning": {
+      "right_alarms": 501,
+      "false_alarms": 0,
+      "missed": 10,
+      "right_quiet": 5259,
+      "accuracy": 0.9982668977469671,
+      "precision": 1.0,
+      "recall": 0.9804305283757339,
+      "specificity": 1.0,
+      "f1": 0.9901185770750988
+     },
+     "failing": {
+      "right_alarms": 496,
+      "false_alarms": 0,
+      "missed": 0,
+      "right_quiet": 5294,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "specificity": 1.0,
+      "f1": 1.0
+     }
+    }
+   }
+  },
+  "networks": {
+   "modelV5": [
+    {
+     "caught": true,
+     "false_failing": false,
+     "false_warning_rows": 0,
+     "false_warnings": 0,
+     "status_changes": 0,
+     "warnings_taken_back": 0,
+     "warning_delay_rows": 17,
+     "warning_min_before_end": 99.56666999999993,
+     "failing_delay_rows": 5,
+     "failing_min_before_end": 98.95000000000005,
+     "health_at_end": 4.642007909791905,
+     "health_error_before": 1.194080035269695,
+     "health_error_after": 4.800879582616133,
+     "warning_counts": [
+      494,
+      0,
+      17,
+      5259
+     ],
+     "failing_counts": [
+      491,
+      0,
+      5,
+      5294
+     ]
+    },
+    {
+     "caught": true,
+     "false_failing": false,
+     "false_warning_rows": 0,
+     "false_warnings": 0,
+     "status_changes": 0,
+     "warnings_taken_back": 0,
+     "warning_delay_rows": 13,
+     "warning_min_before_end": 100.36667000000011,
+     "failing_delay_rows": 7,
+     "failing_min_before_end": 98.54999999999995,
+     "health_at_end": 4.462695543278559,
+     "health_error_before": 1.1452808154485126,
+     "health_error_after": 4.817131577599382,
+     "warning_counts": [
+      498,
+      0,
+      13,
+      5259
+     ],
+     "failing_counts": [
+      489,
+      0,
+      7,
+      5294
+     ]
+    },
+    {
+     "caught": true,
+     "false_failing": false,
+     "false_warning_rows": 0,
+     "false_warnings": 0,
+     "status_changes": 0,
+     "warnings_taken_back": 0,
+     "warning_delay_rows": 14,
+     "warning_min_before_end": 100.16667000000007,
+     "failing_delay_rows": 6,
+     "failing_min_before_end": 98.75,
+     "health_at_end": 4.394496650017676,
+     "health_error_before": 1.312825149513897,
+     "health_error_after": 4.581348073174229,
+     "warning_counts": [
+      497,
+      0,
+      14,
+      5259
+     ],
+     "failing_counts": [
+      490,
+      0,
+      6,
+      5294
+     ]
+    }
+   ],
+   "in use": [
+    {
+     "caught": true,
+     "false_failing": false,
+     "false_warning_rows": 0,
+     "false_warnings": 0,
+     "status_changes": 50,
+     "warnings_taken_back": 0,
+     "warning_delay_rows": 7,
+     "warning_min_before_end": 101.61667000000011,
+     "failing_delay_rows": 1,
+     "failing_min_before_end": 99.76666999999998,
+     "health_at_end": 8.446810583742717,
+     "health_error_before": 0.7855070337747209,
+     "health_error_after": 13.507100302888722,
+     "warning_counts": [
+      504,
+      0,
+      7,
+      5259
+     ],
+     "failing_counts": [
+      495,
+      0,
+      1,
+      5294
+     ]
+    },
+    {
+     "caught": true,
+     "false_failing": false,
+     "false_warning_rows": 0,
+     "false_warnings": 0,
+     "status_changes": 50,
+     "warnings_taken_back": 0,
+     "warning_delay_rows": 7,
+     "warning_min_before_end": 101.61667000000011,
+     "failing_delay_rows": 1,
+     "failing_min_before_end": 99.76666999999998,
+     "health_at_end": 8.796486696552718,
+     "health_error_before": 0.5924577027601076,
+     "health_error_after": 14.225314359432993,
+     "warning_counts": [
+      504,
+      0,
+      7,
+      5259
+     ],
+     "failing_counts": [
+      495,
+      0,
+      1,
+      5294
+     ]
+    },
+    {
+     "caught": true,
+     "false_failing": false,
+     "false_warning_rows": 0,
+     "false_warnings": 0,
+     "status_changes": 50,
+     "warnings_taken_back": 0,
+     "warning_delay_rows": 7,
+     "warning_min_before_end": 101.61667000000011,
+     "failing_delay_rows": 1,
+     "failing_min_before_end": 99.76666999999998,
+     "health_at_end": 9.360217457699376,
+     "health_error_before": 0.6487604357853571,
+     "health_error_after": 13.532741826489913,
+     "warning_counts": [
+      504,
+      0,
+      7,
+      5259
+     ],
+     "failing_counts": [
+      495,
+      0,
+      1,
+      5294
+     ]
+    }
+   ],
+   "simple rule": [
+    {
+     "caught": true,
+     "false_failing": false,
+     "false_warning_rows": 0,
+     "false_warnings": 0,
+     "status_changes": 0,
+     "warnings_taken_back": 0,
+     "warning_delay_rows": 18,
+     "warning_min_before_end": 99.36667000000011,
+     "failing_delay_rows": 3,
+     "failing_min_before_end": 99.36667000000011,
+     "health_at_end": 0.0,
+     "health_error_before": 0.0,
+     "health_error_after": 0.3081194240028996,
+     "warning_counts": [
+      493,
+      0,
+      18,
+      5259
+     ],
+     "failing_counts": [
+      493,
+      0,
+      3,
+      5294
+     ]
+    }
+   ]
+  }
+ },
+ "B05": {
+  "passed_when_run": true,
+  "rules_met_now": {
+   "no_false_alarm": true,
+   "right_at_the_end": true,
+   "at_most_1_change_per_hour": true,
+   "enough_healthy_hours": true
+  },
+  "truth": {
+   "rows": 523,
+   "set_up_starts_at": 0,
+   "step_D": [
+    0.43971989019146224
+   ],
+   "speed_term": true,
+   "damage_row": 487,
+   "fault_row": 491,
+   "damage_min_before_end": 10.866666999999978,
+   "fault_min_before_end": 9.633332999999993,
+   "loudest_before_damage_x": 1.0594133902672023,
+   "loudest_at_end_x": 4.624790124814611,
+   "quietest_healthy_level_x": {
+    "rms": 0.99,
+    "band_10_1k": 0.979,
+    "band_1k_5k": 0.993,
+    "band_5k_15k": 0.923
+   }
+  },
+  "healthy_hours": 1.9133333333333333,
+  "systems": {
+   "modelV5": {
+    "normal": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B05": [
+       3,
+       6,
+       3
+      ]
+     },
+     "warning_min_before_end": {
+      "B05": [
+       9.949999999999989,
+       9.016666999999984,
+       9.949999999999989
+      ]
+     },
+     "failing_delay_rows": {
+      "B05": [
+       -1,
+       5,
+       -1
+      ]
+     },
+     "failing_min_before_end": {
+      "B05": [
+       9.949999999999989,
+       8.116666999999978,
+       9.949999999999989
+      ]
+     },
+     "health_at_end": {
+      "B05": [
+       7.02830388926967,
+       7.083183363458621,
+       11.673527646269283
+      ]
+     },
+     "health_error_before": 1.3620050754122655,
+     "health_error_after": 12.309086441493088,
+     "warning": {
+      "right_alarms": 96,
+      "false_alarms": 0,
+      "missed": 12,
+      "right_quiet": 1101,
+      "accuracy": 0.9900744416873449,
+      "precision": 1.0,
+      "recall": 0.8888888888888888,
+      "specificity": 1.0,
+      "f1": 0.9411764705882353
+     },
+     "failing": {
+      "right_alarms": 91,
+      "false_alarms": 2,
+      "missed": 5,
+      "right_quiet": 1171,
+      "accuracy": 0.9944838455476753,
+      "precision": 0.978494623655914,
+      "recall": 0.9479166666666666,
+      "specificity": 0.9982949701619779,
+      "f1": 0.9629629629629629
+     }
+    },
+    "only 30 measurements of set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B05": [
+       3,
+       3,
+       3
+      ]
+     },
+     "warning_min_before_end": {
+      "B05": [
+       9.949999999999989,
+       9.949999999999989,
+       9.949999999999989
+      ]
+     },
+     "failing_delay_rows": {
+      "B05": [
+       -1,
+       -1,
+       -1
+      ]
+     },
+     "failing_min_before_end": {
+      "B05": [
+       9.949999999999989,
+       9.949999999999989,
+       9.949999999999989
+      ]
+     },
+     "health_at_end": {
+      "B05": [
+       7.02830388926967,
+       7.083183363458621,
+       11.673527646269283
+      ]
+     },
+     "health_error_before": 1.8894748359520825,
+     "health_error_after": 12.227295333418136,
+     "warning": {
+      "right_alarms": 99,
+      "false_alarms": 0,
+      "missed": 9,
+      "right_quiet": 1101,
+      "accuracy": 0.9925558312655087,
+      "precision": 1.0,
+      "recall": 0.9166666666666666,
+      "specificity": 1.0,
+      "f1": 0.9565217391304348
+     },
+     "failing": {
+      "right_alarms": 96,
+      "false_alarms": 3,
+      "missed": 0,
+      "right_quiet": 1170,
+      "accuracy": 0.9976359338061466,
+      "precision": 0.9696969696969697,
+      "recall": 1.0,
+      "specificity": 0.9974424552429667,
+      "f1": 0.9846153846153847
+     }
+    },
+    "sensor reads 0.82 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B05": [
+       6,
+       6,
+       3
+      ]
+     },
+     "warning_min_before_end": {
+      "B05": [
+       9.016666999999984,
+       9.016666999999984,
+       9.949999999999989
+      ]
+     },
+     "failing_delay_rows": {
+      "B05": [
+       4,
+       5,
+       -1
+      ]
+     },
+     "failing_min_before_end": {
+      "B05": [
+       8.399999999999977,
+       8.116666999999978,
+       9.949999999999989
+      ]
+     },
+     "health_at_end": {
+      "B05": [
+       7.02830388926967,
+       7.083183363458621,
+       11.673527646269283
+      ]
+     },
+     "health_error_before": 1.1074227455458732,
+     "health_error_after": 12.237237376065183,
+     "warning": {
+      "right_alarms": 93,
+      "false_alarms": 0,
+      "missed": 15,
+      "right_quiet": 1101,
+      "accuracy": 0.9875930521091811,
+      "precision": 1.0,
+      "recall": 0.8611111111111112,
+      "specificity": 1.0,
+      "f1": 0.9253731343283582
+     },
+     "failing": {
+      "right_alarms": 87,
+      "false_alarms": 1,
+      "missed": 9,
+      "right_quiet": 1172,
+      "accuracy": 0.9921197793538219,
+      "precision": 0.9886363636363636,
+      "recall": 0.90625,
+      "specificity": 0.9991474850809889,
+      "f1": 0.9456521739130435
+     }
+    },
+    "sensor reads 0.9 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B05": [
+       6,
+       6,
+       3
+      ]
+     },
+     "warning_min_before_end": {
+      "B05": [
+       9.016666999999984,
+       9.016666999999984,
+       9.949999999999989
+      ]
+     },
+     "failing_delay_rows": {
+      "B05": [
+       4,
+       5,
+       -1
+      ]
+     },
+     "failing_min_before_end": {
+      "B05": [
+       8.399999999999977,
+       8.116666999999978,
+       9.949999999999989
+      ]
+     },
+     "health_at_end": {
+      "B05": [
+       7.02830388926967,
+       7.083183363458621,
+       11.673527646269283
+      ]
+     },
+     "health_error_before": 1.1175261837270603,
+     "health_error_after": 12.237237376065183,
+     "warning": {
+      "right_alarms": 93,
+      "false_alarms": 0,
+      "missed": 15,
+      "right_quiet": 1101,
+      "accuracy": 0.9875930521091811,
+      "precision": 1.0,
+      "recall": 0.8611111111111112,
+      "specificity": 1.0,
+      "f1": 0.9253731343283582
+     },
+     "failing": {
+      "right_alarms": 87,
+      "false_alarms": 1,
+      "missed": 9,
+      "right_quiet": 1172,
+      "accuracy": 0.9921197793538219,
+      "precision": 0.9886363636363636,
+      "recall": 0.90625,
+      "specificity": 0.9991474850809889,
+      "f1": 0.9456521739130435
+     }
+    },
+    "sensor reads 1.11 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B05": [
+       3,
+       3,
+       3
+      ]
+     },
+     "warning_min_before_end": {
+      "B05": [
+       9.949999999999989,
+       9.949999999999989,
+       9.949999999999989
+      ]
+     },
+     "failing_delay_rows": {
+      "B05": [
+       -1,
+       -1,
+       -1
+      ]
+     },
+     "failing_min_before_end": {
+      "B05": [
+       9.949999999999989,
+       9.949999999999989,
+       9.949999999999989
+      ]
+     },
+     "health_at_end": {
+      "B05": [
+       7.02830388926967,
+       7.083183363458621,
+       10.379640011188764
+      ]
+     },
+     "health_error_before": 2.96231576381756,
+     "health_error_after": 12.684050822415827,
+     "warning": {
+      "right_alarms": 99,
+      "false_alarms": 0,
+      "missed": 9,
+      "right_quiet": 1101,
+      "accuracy": 0.9925558312655087,
+      "precision": 1.0,
+      "recall": 0.9166666666666666,
+      "specificity": 1.0,
+      "f1": 0.9565217391304348
+     },
+     "failing": {
+      "right_alarms": 96,
+      "false_alarms": 3,
+      "missed": 0,
+      "right_quiet": 1170,
+      "accuracy": 0.9976359338061466,
+      "precision": 0.9696969696969697,
+      "recall": 1.0,
+      "specificity": 0.9974424552429667,
+      "f1": 0.9846153846153847
+     }
+    },
+    "sensor reads 1.22 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B05": [
+       3,
+       3,
+       3
+      ]
+     },
+     "warning_min_before_end": {
+      "B05": [
+       9.949999999999989,
+       9.949999999999989,
+       9.949999999999989
+      ]
+     },
+     "failing_delay_rows": {
+      "B05": [
+       -1,
+       -1,
+       -1
+      ]
+     },
+     "failing_min_before_end": {
+      "B05": [
+       9.949999999999989,
+       9.949999999999989,
+       9.949999999999989
+      ]
+     },
+     "health_at_end": {
+      "B05": [
+       7.02830388926967,
+       7.083183363458621,
+       7.68606108496379
+      ]
+     },
+     "health_error_before": 6.630047306649378,
+     "health_error_after": 13.52642543288061,
+     "warning": {
+      "right_alarms": 99,
+      "false_alarms": 0,
+      "missed": 9,
+      "right_quiet": 1101,
+      "accuracy": 0.9925558312655087,
+      "precision": 1.0,
+      "recall": 0.9166666666666666,
+      "specificity": 1.0,
+      "f1": 0.9565217391304348
+     },
+     "failing": {
+      "right_alarms": 96,
+      "false_alarms": 3,
+      "missed": 0,
+      "right_quiet": 1170,
+      "accuracy": 0.9976359338061466,
+      "precision": 0.9696969696969697,
+      "recall": 1.0,
+      "specificity": 0.9974424552429667,
+      "f1": 0.9846153846153847
+     }
+    }
+   },
+   "in use": {
+    "normal": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 24.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B05": [
+       -13,
+       -13,
+       -13
+      ]
+     },
+     "warning_min_before_end": {
+      "B05": [
+       14.883332999999993,
+       14.883332999999993,
+       14.883332999999993
+      ]
+     },
+     "failing_delay_rows": {
+      "B05": [
+       -1,
+       -1,
+       -1
+      ]
+     },
+     "failing_min_before_end": {
+      "B05": [
+       9.949999999999989,
+       9.949999999999989,
+       9.949999999999989
+      ]
+     },
+     "health_at_end": {
+      "B05": [
+       11.987613065617538,
+       14.498337653408406,
+       13.399705745175815
+      ]
+     },
+     "health_error_before": 0.32720955934869367,
+     "health_error_after": 10.18346343272667,
+     "warning": {
+      "right_alarms": 108,
+      "false_alarms": 0,
+      "missed": 0,
+      "right_quiet": 1101,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "specificity": 1.0,
+      "f1": 1.0
+     },
+     "failing": {
+      "right_alarms": 96,
+      "false_alarms": 3,
+      "missed": 0,
+      "right_quiet": 1170,
+      "accuracy": 0.9976359338061466,
+      "precision": 0.9696969696969697,
+      "recall": 1.0,
+      "specificity": 0.9974424552429667,
+      "f1": 0.9846153846153847
+     }
+    },
+    "only 30 measurements of set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 7.0,
+     "false_warnings": 1.0,
+     "status_changes": 74.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B05": [
+       -27,
+       -27,
+       -27
+      ]
+     },
+     "warning_min_before_end": {
+      "B05": [
+       19.16666699999999,
+       19.16666699999999,
+       19.16666699999999
+      ]
+     },
+     "failing_delay_rows": {
+      "B05": [
+       -1,
+       -1,
+       -1
+      ]
+     },
+     "failing_min_before_end": {
+      "B05": [
+       9.949999999999989,
+       9.949999999999989,
+       9.949999999999989
+      ]
+     },
+     "health_at_end": {
+      "B05": [
+       11.987613065617538,
+       10.771679195515961,
+       13.399705745175815
+      ]
+     },
+     "health_error_before": 0.711582508354045,
+     "health_error_after": 10.718937130882646,
+     "warning": {
+      "right_alarms": 108,
+      "false_alarms": 21,
+      "missed": 0,
+      "right_quiet": 1080,
+      "accuracy": 0.9826302729528535,
+      "precision": 0.8372093023255814,
+      "recall": 1.0,
+      "specificity": 0.9809264305177112,
+      "f1": 0.9113924050632911
+     },
+     "failing": {
+      "right_alarms": 96,
+      "false_alarms": 3,
+      "missed": 0,
+      "right_quiet": 1170,
+      "accuracy": 0.9976359338061466,
+      "precision": 0.9696969696969697,
+      "recall": 1.0,
+      "specificity": 0.9974424552429667,
+      "f1": 0.9846153846153847
+     }
+    },
+    "sensor reads 0.82 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 365.0,
+     "false_warnings": 1.0,
+     "status_changes": 1.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B05": [
+       -385,
+       -385,
+       -385
+      ]
+     },
+     "warning_min_before_end": {
+      "B05": [
+       131.5,
+       131.5,
+       131.5
+      ]
+     },
+     "failing_delay_rows": {
+      "B05": [
+       0,
+       -1,
+       -1
+      ]
+     },
+     "failing_min_before_end": {
+      "B05": [
+       9.633332999999993,
+       9.949999999999989,
+       9.949999999999989
+      ]
+     },
+     "health_at_end": {
+      "B05": [
+       14.118414021030981,
+       15.882575131462334,
+       14.204336231430366
+      ]
+     },
+     "health_error_before": 0.1402274320583814,
+     "health_error_after": 7.304903013662089,
+     "warning": {
+      "right_alarms": 108,
+      "false_alarms": 1095,
+      "missed": 0,
+      "right_quiet": 6,
+      "accuracy": 0.09429280397022333,
+      "precision": 0.08977556109725686,
+      "recall": 1.0,
+      "specificity": 0.005449591280653951,
+      "f1": 0.16475972540045766
+     },
+     "failing": {
+      "right_alarms": 96,
+      "false_alarms": 2,
+      "missed": 0,
+      "right_quiet": 1171,
+      "accuracy": 0.9984239558707644,
+      "precision": 0.9795918367346939,
+      "recall": 1.0,
+      "specificity": 0.9982949701619779,
+      "f1": 0.9896907216494846
+     }
+    },
+    "sensor reads 0.9 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 348.0,
+     "false_warnings": 1.0,
+     "status_changes": 8.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B05": [
+       -368,
+       -368,
+       -368
+      ]
+     },
+     "warning_min_before_end": {
+      "B05": [
+       126.2333333,
+       126.2333333,
+       126.2333333
+      ]
+     },
+     "failing_delay_rows": {
+      "B05": [
+       -1,
+       -1,
+       -1
+      ]
+     },
+     "failing_min_before_end": {
+      "B05": [
+       9.949999999999989,
+       9.949999999999989,
+       9.949999999999989
+      ]
+     },
+     "health_at_end": {
+      "B05": [
+       14.118414021030981,
+       14.498337653408406,
+       13.399705745175815
+      ]
+     },
+     "health_error_before": 0.1455576080941791,
+     "health_error_after": 8.035344600095003,
+     "warning": {
+      "right_alarms": 108,
+      "false_alarms": 1044,
+      "missed": 0,
+      "right_quiet": 57,
+      "accuracy": 0.13647642679900746,
+      "precision": 0.09375,
+      "recall": 1.0,
+      "specificity": 0.051771117166212535,
+      "f1": 0.17142857142857143
+     },
+     "failing": {
+      "right_alarms": 96,
+      "false_alarms": 3,
+      "missed": 0,
+      "right_quiet": 1170,
+      "accuracy": 0.9976359338061466,
+      "precision": 0.9696969696969697,
+      "recall": 1.0,
+      "specificity": 0.9974424552429667,
+      "f1": 0.9846153846153847
+     }
+    },
+    "sensor reads 1.11 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 179.0,
+     "false_warnings": 1.0,
+     "status_changes": 48.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B05": [
+       -199,
+       -199,
+       -199
+      ]
+     },
+     "warning_min_before_end": {
+      "B05": [
+       73.58333329999999,
+       73.58333329999999,
+       73.58333329999999
+      ]
+     },
+     "failing_delay_rows": {
+      "B05": [
+       -1,
+       -1,
+       -1
+      ]
+     },
+     "failing_min_before_end": {
+      "B05": [
+       9.949999999999989,
+       9.949999999999989,
+       9.949999999999989
+      ]
+     },
+     "health_at_end": {
+      "B05": [
+       11.987613065617538,
+       11.97915987407962,
+       11.782276844564871
+      ]
+     },
+     "health_error_before": 3.094184575359295,
+     "health_error_after": 11.651292765513086,
+     "warning": {
+      "right_alarms": 108,
+      "false_alarms": 537,
+      "missed": 0,
+      "right_quiet": 564,
+      "accuracy": 0.5558312655086849,
+      "precision": 0.16744186046511628,
+      "recall": 1.0,
+      "specificity": 0.5122615803814714,
+      "f1": 0.2868525896414343
+     },
+     "failing": {
+      "right_alarms": 96,
+      "false_alarms": 3,
+      "missed": 0,
+      "right_quiet": 1170,
+      "accuracy": 0.9976359338061466,
+      "precision": 0.9696969696969697,
+      "recall": 1.0,
+      "specificity": 0.9974424552429667,
+      "f1": 0.9846153846153847
+     }
+    },
+    "sensor reads 1.22 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 1.0,
+     "false_warning_rows": 365.0,
+     "false_warnings": 1.0,
+     "status_changes": 2.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B05": [
+       -385,
+       -385,
+       -385
+      ]
+     },
+     "warning_min_before_end": {
+      "B05": [
+       131.5,
+       131.5,
+       131.5
+      ]
+     },
+     "failing_delay_rows": {
+      "B05": [
+       -384,
+       -380,
+       -379
+      ]
+     },
+     "failing_min_before_end": {
+      "B05": [
+       129.95,
+       128.7166667,
+       128.39999999999998
+      ]
+     },
+     "health_at_end": {
+      "B05": [
+       9.856812110204093,
+       10.41310604736948,
+       10.97764635831032
+      ]
+     },
+     "health_error_before": 13.801171520210564,
+     "health_error_after": 13.451479735598696,
+     "warning": {
+      "right_alarms": 108,
+      "false_alarms": 1095,
+      "missed": 0,
+      "right_quiet": 6,
+      "accuracy": 0.09429280397022333,
+      "precision": 0.08977556109725686,
+      "recall": 1.0,
+      "specificity": 0.005449591280653951,
+      "f1": 0.16475972540045766
+     },
+     "failing": {
+      "right_alarms": 96,
+      "false_alarms": 1143,
+      "missed": 0,
+      "right_quiet": 30,
+      "accuracy": 0.09929078014184398,
+      "precision": 0.0774818401937046,
+      "recall": 1.0,
+      "specificity": 0.02557544757033248,
+      "f1": 0.14382022471910114
+     }
+    }
+   },
+   "simple rule": {
+    "normal": {
+     "failures_caught": "1 of 1",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B05": [
+       10
+      ]
+     },
+     "warning_min_before_end": {
+      "B05": [
+       7.799999999999983
+      ]
+     },
+     "failing_delay_rows": {
+      "B05": [
+       6
+      ]
+     },
+     "failing_min_before_end": {
+      "B05": [
+       7.799999999999983
+      ]
+     },
+     "health_at_end": {
+      "B05": [
+       14.299186355257088
+      ]
+     },
+     "health_error_before": 0.0,
+     "health_error_after": 5.492474948873542,
+     "warning": {
+      "right_alarms": 26,
+      "false_alarms": 0,
+      "missed": 10,
+      "right_quiet": 367,
+      "accuracy": 0.9751861042183623,
+      "precision": 1.0,
+      "recall": 0.7222222222222222,
+      "specificity": 1.0,
+      "f1": 0.8387096774193549
+     },
+     "failing": {
+      "right_alarms": 26,
+      "false_alarms": 0,
+      "missed": 6,
+      "right_quiet": 391,
+      "accuracy": 0.9858156028368794,
+      "precision": 1.0,
+      "recall": 0.8125,
+      "specificity": 1.0,
+      "f1": 0.896551724137931
+     }
+    },
+    "only 30 measurements of set-up": {
+     "failures_caught": "1 of 1",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B05": [
+       9
+      ]
+     },
+     "warning_min_before_end": {
+      "B05": [
+       8.116666999999978
+      ]
+     },
+     "failing_delay_rows": {
+      "B05": [
+       5
+      ]
+     },
+     "failing_min_before_end": {
+      "B05": [
+       8.116666999999978
+      ]
+     },
+     "health_at_end": {
+      "B05": [
+       12.367941982145014
+      ]
+     },
+     "health_error_before": 0.0,
+     "health_error_after": 5.926642674784156,
+     "warning": {
+      "right_alarms": 27,
+      "false_alarms": 0,
+      "missed": 9,
+      "right_quiet": 367,
+      "accuracy": 0.9776674937965261,
+      "precision": 1.0,
+      "recall": 0.75,
+      "specificity": 1.0,
+      "f1": 0.8571428571428571
+     },
+     "failing": {
+      "right_alarms": 27,
+      "false_alarms": 0,
+      "missed": 5,
+      "right_quiet": 391,
+      "accuracy": 0.9881796690307328,
+      "precision": 1.0,
+      "recall": 0.84375,
+      "specificity": 1.0,
+      "f1": 0.9152542372881356
+     }
+    },
+    "sensor reads 0.82 times after the set-up": {
+     "failures_caught": "1 of 1",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B05": [
+       10
+      ]
+     },
+     "warning_min_before_end": {
+      "B05": [
+       7.799999999999983
+      ]
+     },
+     "failing_delay_rows": {
+      "B05": [
+       6
+      ]
+     },
+     "failing_min_before_end": {
+      "B05": [
+       7.799999999999983
+      ]
+     },
+     "health_at_end": {
+      "B05": [
+       14.299186355257088
+      ]
+     },
+     "health_error_before": 0.0,
+     "health_error_after": 5.49247494887354,
+     "warning": {
+      "right_alarms": 26,
+      "false_alarms": 0,
+      "missed": 10,
+      "right_quiet": 367,
+      "accuracy": 0.9751861042183623,
+      "precision": 1.0,
+      "recall": 0.7222222222222222,
+      "specificity": 1.0,
+      "f1": 0.8387096774193549
+     },
+     "failing": {
+      "right_alarms": 26,
+      "false_alarms": 0,
+      "missed": 6,
+      "right_quiet": 391,
+      "accuracy": 0.9858156028368794,
+      "precision": 1.0,
+      "recall": 0.8125,
+      "specificity": 1.0,
+      "f1": 0.896551724137931
+     }
+    },
+    "sensor reads 0.9 times after the set-up": {
+     "failures_caught": "1 of 1",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B05": [
+       10
+      ]
+     },
+     "warning_min_before_end": {
+      "B05": [
+       7.799999999999983
+      ]
+     },
+     "failing_delay_rows": {
+      "B05": [
+       6
+      ]
+     },
+     "failing_min_before_end": {
+      "B05": [
+       7.799999999999983
+      ]
+     },
+     "health_at_end": {
+      "B05": [
+       14.299186355257094
+      ]
+     },
+     "health_error_before": 0.0,
+     "health_error_after": 5.492474948873542,
+     "warning": {
+      "right_alarms": 26,
+      "false_alarms": 0,
+      "missed": 10,
+      "right_quiet": 367,
+      "accuracy": 0.9751861042183623,
+      "precision": 1.0,
+      "recall": 0.7222222222222222,
+      "specificity": 1.0,
+      "f1": 0.8387096774193549
+     },
+     "failing": {
+      "right_alarms": 26,
+      "false_alarms": 0,
+      "missed": 6,
+      "right_quiet": 391,
+      "accuracy": 0.9858156028368794,
+      "precision": 1.0,
+      "recall": 0.8125,
+      "specificity": 1.0,
+      "f1": 0.896551724137931
+     }
+    },
+    "sensor reads 1.11 times after the set-up": {
+     "failures_caught": "1 of 1",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B05": [
+       9
+      ]
+     },
+     "warning_min_before_end": {
+      "B05": [
+       8.116666999999978
+      ]
+     },
+     "failing_delay_rows": {
+      "B05": [
+       5
+      ]
+     },
+     "failing_min_before_end": {
+      "B05": [
+       8.116666999999978
+      ]
+     },
+     "health_at_end": {
+      "B05": [
+       13.436877545394205
+      ]
+     },
+     "health_error_before": 0.0,
+     "health_error_after": 5.558184666488261,
+     "warning": {
+      "right_alarms": 27,
+      "false_alarms": 0,
+      "missed": 9,
+      "right_quiet": 367,
+      "accuracy": 0.9776674937965261,
+      "precision": 1.0,
+      "recall": 0.75,
+      "specificity": 1.0,
+      "f1": 0.8571428571428571
+     },
+     "failing": {
+      "right_alarms": 27,
+      "false_alarms": 0,
+      "missed": 5,
+      "right_quiet": 391,
+      "accuracy": 0.9881796690307328,
+      "precision": 1.0,
+      "recall": 0.84375,
+      "specificity": 1.0,
+      "f1": 0.9152542372881356
+     }
+    },
+    "sensor reads 1.22 times after the set-up": {
+     "failures_caught": "1 of 1",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B05": [
+       7
+      ]
+     },
+     "warning_min_before_end": {
+      "B05": [
+       8.683333000000005
+      ]
+     },
+     "failing_delay_rows": {
+      "B05": [
+       5
+      ]
+     },
+     "failing_min_before_end": {
+      "B05": [
+       8.116666999999978
+      ]
+     },
+     "health_at_end": {
+      "B05": [
+       10.028840765074682
+      ]
+     },
+     "health_error_before": 0.0,
+     "health_error_after": 7.195117340046707,
+     "warning": {
+      "right_alarms": 29,
+      "false_alarms": 0,
+      "missed": 7,
+      "right_quiet": 367,
+      "accuracy": 0.9826302729528535,
+      "precision": 1.0,
+      "recall": 0.8055555555555556,
+      "specificity": 1.0,
+      "f1": 0.8923076923076924
+     },
+     "failing": {
+      "right_alarms": 27,
+      "false_alarms": 0,
+      "missed": 5,
+      "right_quiet": 391,
+      "accuracy": 0.9881796690307328,
+      "precision": 1.0,
+      "recall": 0.84375,
+      "specificity": 1.0,
+      "f1": 0.9152542372881356
+     }
+    }
+   }
+  },
+  "networks": {
+   "modelV5": [
+    {
+     "caught": true,
+     "false_failing": false,
+     "false_warning_rows": 0,
+     "false_warnings": 0,
+     "status_changes": 0,
+     "warnings_taken_back": 0,
+     "warning_delay_rows": 3,
+     "warning_min_before_end": 9.949999999999989,
+     "failing_delay_rows": -1,
+     "failing_min_before_end": 9.949999999999989,
+     "health_at_end": 7.02830388926967,
+     "health_error_before": 1.6233371548476865,
+     "health_error_after": 12.682569071893216,
+     "warning_counts": [
+      33,
+      0,
+      3,
+      367
+     ],
+     "failing_counts": [
+      32,
+      1,
+      0,
+      390
+     ]
+    },
+    {
+     "caught": true,
+     "false_failing": false,
+     "false_warning_rows": 0,
+     "false_warnings": 0,
+     "status_changes": 0,
+     "warnings_taken_back": 0,
+     "warning_delay_rows": 6,
+     "warning_min_before_end": 9.016666999999984,
+     "failing_delay_rows": 5,
+     "failing_min_before_end": 8.116666999999978,
+     "health_at_end": 7.083183363458621,
+     "health_error_before": 1.0539230019482608,
+     "health_error_after": 13.354707124531988,
+     "warning_counts": [
+      30,
+      0,
+      6,
+      367
+     ],
+     "failing_counts": [
+      27,
+      0,
+      5,
+      391
+     ]
+    },
+    {
+     "caught": true,
+     "false_failing": false,
+     "false_warning_rows": 0,
+     "false_warnings": 0,
+     "status_changes": 0,
+     "warnings_taken_back": 0,
+     "warning_delay_rows": 3,
+     "warning_min_before_end": 9.949999999999989,
+     "failing_delay_rows": -1,
+     "failing_min_before_end": 9.949999999999989,
+     "health_at_end": 11.673527646269283,
+     "health_error_before": 1.4087550694408486,
+     "health_error_after": 10.88998312805406,
+     "warning_counts": [
+      33,
+      0,
+      3,
+      367
+     ],
+     "failing_counts": [
+      32,
+      1,
+      0,
+      390
+     ]
+    }
+   ],
+   "in use": [
+    {
+     "caught": true,
+     "false_failing": false,
+     "false_warning_rows": 0,
+     "false_warnings": 0,
+     "status_changes": 24,
+     "warnings_taken_back": 0,
+     "warning_delay_rows": -13,
+     "warning_min_before_end": 14.883332999999993,
+     "failing_delay_rows": -1,
+     "failing_min_before_end": 9.949999999999989,
+     "health_at_end": 11.987613065617538,
+     "health_error_before": 0.5285903450117849,
+     "health_error_after": 11.217824868529567,
+     "warning_counts": [
+      36,
+      0,
+      0,
+      367
+     ],
+     "failing_counts": [
+      32,
+      1,
+      0,
+      390
+     ]
+    },
+    {
+     "caught": true,
+     "false_failing": false,
+     "false_warning_rows": 0,
+     "false_warnings": 0,
+     "status_changes": 24,
+     "warnings_taken_back": 0,
+     "warning_delay_rows": -13,
+     "warning_min_before_end": 14.883332999999993,
+     "failing_delay_rows": -1,
+     "failing_min_before_end": 9.949999999999989,
+     "health_at_end": 14.498337653408406,
+     "health_error_before": 0.1846864161904599,
+     "health_error_after": 9.303131805592516,
+     "warning_counts": [
+      36,
+      0,
+      0,
+      367
+     ],
+     "failing_counts": [
+      32,
+      1,
+      0,
+      390
+     ]
+    },
+    {
+     "caught": true,
+     "false_failing": false,
+     "false_warning_rows": 0,
+     "false_warnings": 0,
+     "status_changes": 24,
+     "warnings_taken_back": 0,
+     "warning_delay_rows": -13,
+     "warning_min_before_end": 14.883332999999993,
+     "failing_delay_rows": -1,
+     "failing_min_before_end": 9.949999999999989,
+     "health_at_end": 13.399705745175815,
+     "health_error_before": 0.2683519168438362,
+     "health_error_after": 10.029433624057926,
+     "warning_counts": [
+      36,
+      0,
+      0,
+      367
+     ],
+     "failing_counts": [
+      32,
+      1,
+      0,
+      390
+     ]
+    }
+   ],
+   "simple rule": [
+    {
+     "caught": true,
+     "false_failing": false,
+     "false_warning_rows": 0,
+     "false_warnings": 0,
+     "status_changes": 0,
+     "warnings_taken_back": 0,
+     "warning_delay_rows": 10,
+     "warning_min_before_end": 7.799999999999983,
+     "failing_delay_rows": 6,
+     "failing_min_before_end": 7.799999999999983,
+     "health_at_end": 14.299186355257088,
+     "health_error_before": 0.0,
+     "health_error_after": 5.492474948873542,
+     "warning_counts": [
+      26,
+      0,
+      10,
+      367
+     ],
+     "failing_counts": [
+      26,
+      0,
+      6,
+      391
+     ]
+    }
+   ]
+  },
+  "networks_without_twin": [
+   {
+    "caught": true,
+    "false_failing": false,
+    "false_warning_rows": 0,
+    "false_warnings": 0,
+    "status_changes": 0,
+    "warnings_taken_back": 0,
+    "warning_delay_rows": 3,
+    "warning_min_before_end": 9.949999999999989,
+    "failing_delay_rows": -1,
+    "failing_min_before_end": 9.949999999999989,
+    "health_at_end": 6.928427839283485,
+    "health_error_before": 1.2319580803304422,
+    "health_error_after": 12.829151392618051,
+    "warning_counts": [
+     33,
+     0,
+     3,
+     367
+    ],
+    "failing_counts": [
+     32,
+     1,
+     0,
+     390
+    ]
+   },
+   {
+    "caught": true,
+    "false_failing": false,
+    "false_warning_rows": 0,
+    "false_warnings": 0,
+    "status_changes": 0,
+    "warnings_taken_back": 0,
+    "warning_delay_rows": 6,
+    "warning_min_before_end": 9.016666999999984,
+    "failing_delay_rows": 7,
+    "failing_min_before_end": 7.533332999999999,
+    "health_at_end": 10.74728910727515,
+    "health_error_before": 0.9799576482629847,
+    "health_error_after": 10.997978926797275,
+    "warning_counts": [
+     30,
+     0,
+     6,
+     367
+    ],
+    "failing_counts": [
+     25,
+     0,
+     7,
+     391
+    ]
+   },
+   {
+    "caught": true,
+    "false_failing": false,
+    "false_warning_rows": 0,
+    "false_warnings": 0,
+    "status_changes": 0,
+    "warnings_taken_back": 0,
+    "warning_delay_rows": 3,
+    "warning_min_before_end": 9.949999999999989,
+    "failing_delay_rows": -1,
+    "failing_min_before_end": 9.949999999999989,
+    "health_at_end": 8.927487695188937,
+    "health_error_before": 1.119840593487984,
+    "health_error_after": 10.526014238369276,
+    "warning_counts": [
+     33,
+     0,
+     3,
+     367
+    ],
+    "failing_counts": [
+     32,
+     1,
+     0,
+     390
+    ]
+   }
+  ]
+ },
+ "B01": {
+  "passed_when_run": true,
+  "rules_met_now": {
+   "no_false_alarm": true,
+   "right_at_the_end": true
+  },
+  "truth": {
+   "rows": 326,
+   "set_up_starts_at": 0,
+   "step_D": [
+    0.9851092721778618
+   ],
+   "speed_term": true,
+   "damage_row": 156,
+   "fault_row": 156,
+   "damage_min_before_end": 53.133333699999994,
+   "fault_min_before_end": 53.133333699999994,
+   "loudest_before_damage_x": 1.0145237374377454,
+   "loudest_at_end_x": 9.115653012833361,
+   "quietest_healthy_level_x": {
+    "rms": 0.975,
+    "band_10_1k": 0.993,
+    "band_1k_5k": 0.977,
+    "band_5k_15k": 0.882
+   }
+  },
+  "healthy_hours": 0.18166666666666664,
+  "systems": {
+   "modelV5": {
+    "normal": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B01": [
+       2,
+       2,
+       2
+      ]
+     },
+     "warning_min_before_end": {
+      "B01": [
+       52.483333699999996,
+       52.483333699999996,
+       52.483333699999996
+      ]
+     },
+     "failing_delay_rows": {
+      "B01": [
+       2,
+       2,
+       2
+      ]
+     },
+     "failing_min_before_end": {
+      "B01": [
+       52.483333699999996,
+       52.483333699999996,
+       52.483333699999996
+      ]
+     },
+     "health_at_end": {
+      "B01": [
+       4.642007909791905,
+       4.462695543278559,
+       4.394496650017676
+      ]
+     },
+     "health_error_before": 0.8705431860752982,
+     "health_error_after": 3.107453773791363,
+     "warning": {
+      "right_alarms": 504,
+      "false_alarms": 0,
+      "missed": 6,
+      "right_quiet": 108,
+      "accuracy": 0.9902912621359223,
+      "precision": 1.0,
+      "recall": 0.9882352941176471,
+      "specificity": 1.0,
+      "f1": 0.9940828402366864
+     },
+     "failing": {
+      "right_alarms": 504,
+      "false_alarms": 0,
+      "missed": 6,
+      "right_quiet": 168,
+      "accuracy": 0.9911504424778761,
+      "precision": 1.0,
+      "recall": 0.9882352941176471,
+      "specificity": 1.0,
+      "f1": 0.9940828402366864
+     }
+    },
+    "only 30 measurements of set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B01": [
+       2,
+       2,
+       2
+      ]
+     },
+     "warning_min_before_end": {
+      "B01": [
+       52.483333699999996,
+       52.483333699999996,
+       52.483333699999996
+      ]
+     },
+     "failing_delay_rows": {
+      "B01": [
+       2,
+       2,
+       2
+      ]
+     },
+     "failing_min_before_end": {
+      "B01": [
+       52.483333699999996,
+       52.483333699999996,
+       52.483333699999996
+      ]
+     },
+     "health_at_end": {
+      "B01": [
+       4.642007909791905,
+       4.462695543278559,
+       4.394496650017676
+      ]
+     },
+     "health_error_before": 0.8757524804177145,
+     "health_error_after": 3.0503070765898923,
+     "warning": {
+      "right_alarms": 504,
+      "false_alarms": 0,
+      "missed": 6,
+      "right_quiet": 108,
+      "accuracy": 0.9902912621359223,
+      "precision": 1.0,
+      "recall": 0.9882352941176471,
+      "specificity": 1.0,
+      "f1": 0.9940828402366864
+     },
+     "failing": {
+      "right_alarms": 504,
+      "false_alarms": 0,
+      "missed": 6,
+      "right_quiet": 168,
+      "accuracy": 0.9911504424778761,
+      "precision": 1.0,
+      "recall": 0.9882352941176471,
+      "specificity": 1.0,
+      "f1": 0.9940828402366864
+     }
+    },
+    "sensor reads 0.82 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B01": [
+       2,
+       2,
+       2
+      ]
+     },
+     "warning_min_before_end": {
+      "B01": [
+       52.483333699999996,
+       52.483333699999996,
+       52.483333699999996
+      ]
+     },
+     "failing_delay_rows": {
+      "B01": [
+       2,
+       2,
+       2
+      ]
+     },
+     "failing_min_before_end": {
+      "B01": [
+       52.483333699999996,
+       52.483333699999996,
+       52.483333699999996
+      ]
+     },
+     "health_at_end": {
+      "B01": [
+       4.642007909791905,
+       4.462695543278559,
+       4.394496650017676
+      ]
+     },
+     "health_error_before": 0.8052989945941865,
+     "health_error_after": 3.786742360588006,
+     "warning": {
+      "right_alarms": 504,
+      "false_alarms": 0,
+      "missed": 6,
+      "right_quiet": 108,
+      "accuracy": 0.9902912621359223,
+      "precision": 1.0,
+      "recall": 0.9882352941176471,
+      "specificity": 1.0,
+      "f1": 0.9940828402366864
+     },
+     "failing": {
+      "right_alarms": 504,
+      "false_alarms": 0,
+      "missed": 6,
+      "right_quiet": 168,
+      "accuracy": 0.9911504424778761,
+      "precision": 1.0,
+      "recall": 0.9882352941176471,
+      "specificity": 1.0,
+      "f1": 0.9940828402366864
+     }
+    },
+    "sensor reads 0.9 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B01": [
+       2,
+       2,
+       2
+      ]
+     },
+     "warning_min_before_end": {
+      "B01": [
+       52.483333699999996,
+       52.483333699999996,
+       52.483333699999996
+      ]
+     },
+     "failing_delay_rows": {
+      "B01": [
+       2,
+       2,
+       2
+      ]
+     },
+     "failing_min_before_end": {
+      "B01": [
+       52.483333699999996,
+       52.483333699999996,
+       52.483333699999996
+      ]
+     },
+     "health_at_end": {
+      "B01": [
+       4.642007909791905,
+       4.462695543278559,
+       4.394496650017676
+      ]
+     },
+     "health_error_before": 0.8036087775420544,
+     "health_error_after": 3.346984866603384,
+     "warning": {
+      "right_alarms": 504,
+      "false_alarms": 0,
+      "missed": 6,
+      "right_quiet": 108,
+      "accuracy": 0.9902912621359223,
+      "precision": 1.0,
+      "recall": 0.9882352941176471,
+      "specificity": 1.0,
+      "f1": 0.9940828402366864
+     },
+     "failing": {
+      "right_alarms": 504,
+      "false_alarms": 0,
+      "missed": 6,
+      "right_quiet": 168,
+      "accuracy": 0.9911504424778761,
+      "precision": 1.0,
+      "recall": 0.9882352941176471,
+      "specificity": 1.0,
+      "f1": 0.9940828402366864
+     }
+    },
+    "sensor reads 1.11 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B01": [
+       2,
+       2,
+       2
+      ]
+     },
+     "warning_min_before_end": {
+      "B01": [
+       52.483333699999996,
+       52.483333699999996,
+       52.483333699999996
+      ]
+     },
+     "failing_delay_rows": {
+      "B01": [
+       2,
+       2,
+       2
+      ]
+     },
+     "failing_min_before_end": {
+      "B01": [
+       52.483333699999996,
+       52.483333699999996,
+       52.483333699999996
+      ]
+     },
+     "health_at_end": {
+      "B01": [
+       4.642007909791905,
+       4.462695543278559,
+       4.394496650017676
+      ]
+     },
+     "health_error_before": 1.2685325042611857,
+     "health_error_after": 3.238445662022072,
+     "warning": {
+      "right_alarms": 504,
+      "false_alarms": 0,
+      "missed": 6,
+      "right_quiet": 108,
+      "accuracy": 0.9902912621359223,
+      "precision": 1.0,
+      "recall": 0.9882352941176471,
+      "specificity": 1.0,
+      "f1": 0.9940828402366864
+     },
+     "failing": {
+      "right_alarms": 504,
+      "false_alarms": 0,
+      "missed": 6,
+      "right_quiet": 168,
+      "accuracy": 0.9911504424778761,
+      "precision": 1.0,
+      "recall": 0.9882352941176471,
+      "specificity": 1.0,
+      "f1": 0.9940828402366864
+     }
+    },
+    "sensor reads 1.22 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B01": [
+       2,
+       2,
+       2
+      ]
+     },
+     "warning_min_before_end": {
+      "B01": [
+       52.483333699999996,
+       52.483333699999996,
+       52.483333699999996
+      ]
+     },
+     "failing_delay_rows": {
+      "B01": [
+       2,
+       2,
+       2
+      ]
+     },
+     "failing_min_before_end": {
+      "B01": [
+       52.483333699999996,
+       52.483333699999996,
+       52.483333699999996
+      ]
+     },
+     "health_at_end": {
+      "B01": [
+       4.642007909791905,
+       4.462695543278559,
+       4.983788228465158
+      ]
+     },
+     "health_error_before": 3.1847334592820715,
+     "health_error_after": 3.382835683362661,
+     "warning": {
+      "right_alarms": 504,
+      "false_alarms": 0,
+      "missed": 6,
+      "right_quiet": 108,
+      "accuracy": 0.9902912621359223,
+      "precision": 1.0,
+      "recall": 0.9882352941176471,
+      "specificity": 1.0,
+      "f1": 0.9940828402366864
+     },
+     "failing": {
+      "right_alarms": 504,
+      "false_alarms": 0,
+      "missed": 6,
+      "right_quiet": 168,
+      "accuracy": 0.9911504424778761,
+      "precision": 1.0,
+      "recall": 0.9882352941176471,
+      "specificity": 1.0,
+      "f1": 0.9940828402366864
+     }
+    }
+   },
+   "in use": {
+    "normal": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B01": [
+       2,
+       2,
+       2
+      ]
+     },
+     "warning_min_before_end": {
+      "B01": [
+       52.483333699999996,
+       52.483333699999996,
+       52.483333699999996
+      ]
+     },
+     "failing_delay_rows": {
+      "B01": [
+       2,
+       2,
+       2
+      ]
+     },
+     "failing_min_before_end": {
+      "B01": [
+       52.483333699999996,
+       52.483333699999996,
+       52.483333699999996
+      ]
+     },
+     "health_at_end": {
+      "B01": [
+       9.856812110204093,
+       10.41310604736948,
+       11.026122391180216
+      ]
+     },
+     "health_error_before": 0.10407607102403627,
+     "health_error_after": 14.260780109949664,
+     "warning": {
+      "right_alarms": 504,
+      "false_alarms": 0,
+      "missed": 6,
+      "right_quiet": 108,
+      "accuracy": 0.9902912621359223,
+      "precision": 1.0,
+      "recall": 0.9882352941176471,
+      "specificity": 1.0,
+      "f1": 0.9940828402366864
+     },
+     "failing": {
+      "right_alarms": 504,
+      "false_alarms": 0,
+      "missed": 6,
+      "right_quiet": 168,
+      "accuracy": 0.9911504424778761,
+      "precision": 1.0,
+      "recall": 0.9882352941176471,
+      "specificity": 1.0,
+      "f1": 0.9940828402366864
+     }
+    },
+    "only 30 measurements of set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 2.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B01": [
+       2,
+       2,
+       2
+      ]
+     },
+     "warning_min_before_end": {
+      "B01": [
+       52.483333699999996,
+       52.483333699999996,
+       52.483333699999996
+      ]
+     },
+     "failing_delay_rows": {
+      "B01": [
+       2,
+       2,
+       2
+      ]
+     },
+     "failing_min_before_end": {
+      "B01": [
+       52.483333699999996,
+       52.483333699999996,
+       52.483333699999996
+      ]
+     },
+     "health_at_end": {
+      "B01": [
+       9.856812110204093,
+       10.41310604736948,
+       9.85307534258732
+      ]
+     },
+     "health_error_before": 0.15494801005303527,
+     "health_error_after": 11.483713732788596,
+     "warning": {
+      "right_alarms": 504,
+      "false_alarms": 0,
+      "missed": 6,
+      "right_quiet": 108,
+      "accuracy": 0.9902912621359223,
+      "precision": 1.0,
+      "recall": 0.9882352941176471,
+      "specificity": 1.0,
+      "f1": 0.9940828402366864
+     },
+     "failing": {
+      "right_alarms": 504,
+      "false_alarms": 0,
+      "missed": 6,
+      "right_quiet": 168,
+      "accuracy": 0.9911504424778761,
+      "precision": 1.0,
+      "recall": 0.9882352941176471,
+      "specificity": 1.0,
+      "f1": 0.9940828402366864
+     }
+    },
+    "sensor reads 0.82 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 27.0,
+     "false_warnings": 1.0,
+     "status_changes": 3.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B01": [
+       -47,
+       -47,
+       -47
+      ]
+     },
+     "warning_min_before_end": {
+      "B01": [
+       67.816667,
+       67.816667,
+       67.816667
+      ]
+     },
+     "failing_delay_rows": {
+      "B01": [
+       3,
+       3,
+       3
+      ]
+     },
+     "failing_min_before_end": {
+      "B01": [
+       52.133333699999994,
+       52.133333699999994,
+       52.133333699999994
+      ]
+     },
+     "health_at_end": {
+      "B01": [
+       11.987613065617538,
+       13.329656938072118,
+       12.595075258921266
+      ]
+     },
+     "health_error_before": 0.1604338266791577,
+     "health_error_after": 17.00536812352918,
+     "warning": {
+      "right_alarms": 510,
+      "false_alarms": 81,
+      "missed": 0,
+      "right_quiet": 27,
+      "accuracy": 0.8689320388349514,
+      "precision": 0.8629441624365483,
+      "recall": 1.0,
+      "specificity": 0.25,
+      "f1": 0.9264305177111717
+     },
+     "failing": {
+      "right_alarms": 501,
+      "false_alarms": 0,
+      "missed": 9,
+      "right_quiet": 168,
+      "accuracy": 0.9867256637168141,
+      "precision": 1.0,
+      "recall": 0.9823529411764705,
+      "specificity": 1.0,
+      "f1": 0.9910979228486647
+     }
+    },
+    "sensor reads 0.9 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B01": [
+       2,
+       2,
+       2
+      ]
+     },
+     "warning_min_before_end": {
+      "B01": [
+       52.483333699999996,
+       52.483333699999996,
+       52.483333699999996
+      ]
+     },
+     "failing_delay_rows": {
+      "B01": [
+       2,
+       2,
+       2
+      ]
+     },
+     "failing_min_before_end": {
+      "B01": [
+       52.483333699999996,
+       52.483333699999996,
+       52.483333699999996
+      ]
+     },
+     "health_at_end": {
+      "B01": [
+       9.856812110204093,
+       13.114100175354476,
+       12.595075258921266
+      ]
+     },
+     "health_error_before": 0.1604338266791577,
+     "health_error_after": 16.338368462440663,
+     "warning": {
+      "right_alarms": 504,
+      "false_alarms": 0,
+      "missed": 6,
+      "right_quiet": 108,
+      "accuracy": 0.9902912621359223,
+      "precision": 1.0,
+      "recall": 0.9882352941176471,
+      "specificity": 1.0,
+      "f1": 0.9940828402366864
+     },
+     "failing": {
+      "right_alarms": 504,
+      "false_alarms": 0,
+      "missed": 6,
+      "right_quiet": 168,
+      "accuracy": 0.9911504424778761,
+      "precision": 1.0,
+      "recall": 0.9882352941176471,
+      "specificity": 1.0,
+      "f1": 0.9940828402366864
+     }
+    },
+    "sensor reads 1.11 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B01": [
+       2,
+       2,
+       2
+      ]
+     },
+     "warning_min_before_end": {
+      "B01": [
+       52.483333699999996,
+       52.483333699999996,
+       52.483333699999996
+      ]
+     },
+     "failing_delay_rows": {
+      "B01": [
+       2,
+       2,
+       2
+      ]
+     },
+     "failing_min_before_end": {
+      "B01": [
+       52.483333699999996,
+       52.483333699999996,
+       52.483333699999996
+      ]
+     },
+     "health_at_end": {
+      "B01": [
+       9.856812110204093,
+       10.41310604736948,
+       11.026122391180216
+      ]
+     },
+     "health_error_before": 0.19922408893875684,
+     "health_error_after": 10.722171504470722,
+     "warning": {
+      "right_alarms": 504,
+      "false_alarms": 0,
+      "missed": 6,
+      "right_quiet": 108,
+      "accuracy": 0.9902912621359223,
+      "precision": 1.0,
+      "recall": 0.9882352941176471,
+      "specificity": 1.0,
+      "f1": 0.9940828402366864
+     },
+     "failing": {
+      "right_alarms": 504,
+      "false_alarms": 0,
+      "missed": 6,
+      "right_quiet": 168,
+      "accuracy": 0.9911504424778761,
+      "precision": 1.0,
+      "recall": 0.9882352941176471,
+      "specificity": 1.0,
+      "f1": 0.9940828402366864
+     }
+    },
+    "sensor reads 1.22 times after the set-up": {
+     "failures_caught": "3 of 3",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 4.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B01": [
+       -14,
+       -14,
+       -14
+      ]
+     },
+     "warning_min_before_end": {
+      "B01": [
+       57.5833337,
+       57.5833337,
+       57.5833337
+      ]
+     },
+     "failing_delay_rows": {
+      "B01": [
+       2,
+       2,
+       2
+      ]
+     },
+     "failing_min_before_end": {
+      "B01": [
+       52.483333699999996,
+       52.483333699999996,
+       52.483333699999996
+      ]
+     },
+     "health_at_end": {
+      "B01": [
+       9.856812110204093,
+       10.41310604736948,
+       9.85307534258732
+      ]
+     },
+     "health_error_before": 0.6023251234437386,
+     "health_error_after": 10.106005451451852,
+     "warning": {
+      "right_alarms": 510,
+      "false_alarms": 0,
+      "missed": 0,
+      "right_quiet": 108,
+      "accuracy": 1.0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "specificity": 1.0,
+      "f1": 1.0
+     },
+     "failing": {
+      "right_alarms": 504,
+      "false_alarms": 0,
+      "missed": 6,
+      "right_quiet": 168,
+      "accuracy": 0.9911504424778761,
+      "precision": 1.0,
+      "recall": 0.9882352941176471,
+      "specificity": 1.0,
+      "f1": 0.9940828402366864
+     }
+    }
+   },
+   "simple rule": {
+    "normal": {
+     "failures_caught": "1 of 1",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B01": [
+       3
+      ]
+     },
+     "warning_min_before_end": {
+      "B01": [
+       52.133333699999994
+      ]
+     },
+     "failing_delay_rows": {
+      "B01": [
+       3
+      ]
+     },
+     "failing_min_before_end": {
+      "B01": [
+       52.133333699999994
+      ]
+     },
+     "health_at_end": {
+      "B01": [
+       0.0
+      ]
+     },
+     "health_error_before": 0.0,
+     "health_error_after": 4.247675346680689,
+     "warning": {
+      "right_alarms": 167,
+      "false_alarms": 0,
+      "missed": 3,
+      "right_quiet": 36,
+      "accuracy": 0.9854368932038835,
+      "precision": 1.0,
+      "recall": 0.9823529411764705,
+      "specificity": 1.0,
+      "f1": 0.9910979228486647
+     },
+     "failing": {
+      "right_alarms": 167,
+      "false_alarms": 0,
+      "missed": 3,
+      "right_quiet": 56,
+      "accuracy": 0.9867256637168141,
+      "precision": 1.0,
+      "recall": 0.9823529411764705,
+      "specificity": 1.0,
+      "f1": 0.9910979228486647
+     }
+    },
+    "only 30 measurements of set-up": {
+     "failures_caught": "1 of 1",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B01": [
+       3
+      ]
+     },
+     "warning_min_before_end": {
+      "B01": [
+       52.133333699999994
+      ]
+     },
+     "failing_delay_rows": {
+      "B01": [
+       3
+      ]
+     },
+     "failing_min_before_end": {
+      "B01": [
+       52.133333699999994
+      ]
+     },
+     "health_at_end": {
+      "B01": [
+       0.0
+      ]
+     },
+     "health_error_before": 0.0,
+     "health_error_after": 4.0779705780605715,
+     "warning": {
+      "right_alarms": 167,
+      "false_alarms": 0,
+      "missed": 3,
+      "right_quiet": 36,
+      "accuracy": 0.9854368932038835,
+      "precision": 1.0,
+      "recall": 0.9823529411764705,
+      "specificity": 1.0,
+      "f1": 0.9910979228486647
+     },
+     "failing": {
+      "right_alarms": 167,
+      "false_alarms": 0,
+      "missed": 3,
+      "right_quiet": 56,
+      "accuracy": 0.9867256637168141,
+      "precision": 1.0,
+      "recall": 0.9823529411764705,
+      "specificity": 1.0,
+      "f1": 0.9910979228486647
+     }
+    },
+    "sensor reads 0.82 times after the set-up": {
+     "failures_caught": "1 of 1",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B01": [
+       3
+      ]
+     },
+     "warning_min_before_end": {
+      "B01": [
+       52.133333699999994
+      ]
+     },
+     "failing_delay_rows": {
+      "B01": [
+       3
+      ]
+     },
+     "failing_min_before_end": {
+      "B01": [
+       52.133333699999994
+      ]
+     },
+     "health_at_end": {
+      "B01": [
+       0.0
+      ]
+     },
+     "health_error_before": 0.0,
+     "health_error_after": 3.569415030038011,
+     "warning": {
+      "right_alarms": 167,
+      "false_alarms": 0,
+      "missed": 3,
+      "right_quiet": 36,
+      "accuracy": 0.9854368932038835,
+      "precision": 1.0,
+      "recall": 0.9823529411764705,
+      "specificity": 1.0,
+      "f1": 0.9910979228486647
+     },
+     "failing": {
+      "right_alarms": 167,
+      "false_alarms": 0,
+      "missed": 3,
+      "right_quiet": 56,
+      "accuracy": 0.9867256637168141,
+      "precision": 1.0,
+      "recall": 0.9823529411764705,
+      "specificity": 1.0,
+      "f1": 0.9910979228486647
+     }
+    },
+    "sensor reads 0.9 times after the set-up": {
+     "failures_caught": "1 of 1",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B01": [
+       3
+      ]
+     },
+     "warning_min_before_end": {
+      "B01": [
+       52.133333699999994
+      ]
+     },
+     "failing_delay_rows": {
+      "B01": [
+       3
+      ]
+     },
+     "failing_min_before_end": {
+      "B01": [
+       52.133333699999994
+      ]
+     },
+     "health_at_end": {
+      "B01": [
+       0.0
+      ]
+     },
+     "health_error_before": 0.0,
+     "health_error_after": 3.7378071734860105,
+     "warning": {
+      "right_alarms": 167,
+      "false_alarms": 0,
+      "missed": 3,
+      "right_quiet": 36,
+      "accuracy": 0.9854368932038835,
+      "precision": 1.0,
+      "recall": 0.9823529411764705,
+      "specificity": 1.0,
+      "f1": 0.9910979228486647
+     },
+     "failing": {
+      "right_alarms": 167,
+      "false_alarms": 0,
+      "missed": 3,
+      "right_quiet": 56,
+      "accuracy": 0.9867256637168141,
+      "precision": 1.0,
+      "recall": 0.9823529411764705,
+      "specificity": 1.0,
+      "f1": 0.9910979228486647
+     }
+    },
+    "sensor reads 1.11 times after the set-up": {
+     "failures_caught": "1 of 1",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B01": [
+       3
+      ]
+     },
+     "warning_min_before_end": {
+      "B01": [
+       52.133333699999994
+      ]
+     },
+     "failing_delay_rows": {
+      "B01": [
+       3
+      ]
+     },
+     "failing_min_before_end": {
+      "B01": [
+       52.133333699999994
+      ]
+     },
+     "health_at_end": {
+      "B01": [
+       0.0
+      ]
+     },
+     "health_error_before": 0.0,
+     "health_error_after": 5.017866152164987,
+     "warning": {
+      "right_alarms": 167,
+      "false_alarms": 0,
+      "missed": 3,
+      "right_quiet": 36,
+      "accuracy": 0.9854368932038835,
+      "precision": 1.0,
+      "recall": 0.9823529411764705,
+      "specificity": 1.0,
+      "f1": 0.9910979228486647
+     },
+     "failing": {
+      "right_alarms": 167,
+      "false_alarms": 0,
+      "missed": 3,
+      "right_quiet": 56,
+      "accuracy": 0.9867256637168141,
+      "precision": 1.0,
+      "recall": 0.9823529411764705,
+      "specificity": 1.0,
+      "f1": 0.9910979228486647
+     }
+    },
+    "sensor reads 1.22 times after the set-up": {
+     "failures_caught": "1 of 1",
+     "false_failing": 0.0,
+     "false_warning_rows": 0.0,
+     "false_warnings": 0.0,
+     "status_changes": 0.0,
+     "warnings_taken_back": 0.0,
+     "warning_delay_rows": {
+      "B01": [
+       3
+      ]
+     },
+     "warning_min_before_end": {
+      "B01": [
+       52.133333699999994
+      ]
+     },
+     "failing_delay_rows": {
+      "B01": [
+       3
+      ]
+     },
+     "failing_min_before_end": {
+      "B01": [
+       52.133333699999994
+      ]
+     },
+     "health_at_end": {
+      "B01": [
+       0.0
+      ]
+     },
+     "health_error_before": 0.0,
+     "health_error_after": 4.907383278289646,
+     "warning": {
+      "right_alarms": 167,
+      "false_alarms": 0,
+      "missed": 3,
+      "right_quiet": 36,
+      "accuracy": 0.9854368932038835,
+      "precision": 1.0,
+      "recall": 0.9823529411764705,
+      "specificity": 1.0,
+      "f1": 0.9910979228486647
+     },
+     "failing": {
+      "right_alarms": 167,
+      "false_alarms": 0,
+      "missed": 3,
+      "right_quiet": 56,
+      "accuracy": 0.9867256637168141,
+      "precision": 1.0,
+      "recall": 0.9823529411764705,
+      "specificity": 1.0,
+      "f1": 0.9910979228486647
+     }
+    }
+   }
+  },
+  "networks": {
+   "modelV5": [
+    {
+     "caught": true,
+     "false_failing": false,
+     "false_warning_rows": 0,
+     "false_warnings": 0,
+     "status_changes": 0,
+     "warnings_taken_back": 0,
+     "warning_delay_rows": 2,
+     "warning_min_before_end": 52.483333699999996,
+     "failing_delay_rows": 2,
+     "failing_min_before_end": 52.483333699999996,
+     "health_at_end": 4.642007909791905,
+     "health_error_before": 0.7904864116993053,
+     "health_error_after": 3.006498104860976,
+     "warning_counts": [
+      168,
+      0,
+      2,
+      36
+     ],
+     "failing_counts": [
+      168,
+      0,
+      2,
+      56
+     ]
+    },
+    {
+     "caught": true,
+     "false_failing": false,
+     "false_warning_rows": 0,
+     "false_warnings": 0,
+     "status_changes": 0,
+     "warnings_taken_back": 0,
+     "warning_delay_rows": 2,
+     "warning_min_before_end": 52.483333699999996,
+     "failing_delay_rows": 2,
+     "failing_min_before_end": 52.483333699999996,
+     "health_at_end": 4.462695543278559,
+     "health_error_before": 0.6613596531373194,
+     "health_error_after": 3.151591904761098,
+     "warning_counts": [
+      168,
+      0,
+      2,
+      36
+     ],
+     "failing_counts": [
+      168,
+      0,
+      2,
+      56
+     ]
+    },
+    {
+     "caught": true,
+     "false_failing": false,
+     "false_warning_rows": 0,
+     "false_warnings": 0,
+     "status_changes": 0,
+     "warnings_taken_back": 0,
+     "warning_delay_rows": 2,
+     "warning_min_before_end": 52.483333699999996,
+     "failing_delay_rows": 2,
+     "failing_min_before_end": 52.483333699999996,
+     "health_at_end": 4.394496650017676,
+     "health_error_before": 1.15978349338927,
+     "health_error_after": 3.164271311752016,
+     "warning_counts": [
+      168,
+      0,
+      2,
+      36
+     ],
+     "failing_counts": [
+      168,
+      0,
+      2,
+      56
+     ]
+    }
+   ],
+   "in use": [
+    {
+     "caught": true,
+     "false_failing": false,
+     "false_warning_rows": 0,
+     "false_warnings": 0,
+     "status_changes": 0,
+     "warnings_taken_back": 0,
+     "warning_delay_rows": 2,
+     "warning_min_before_end": 52.483333699999996,
+     "failing_delay_rows": 2,
+     "failing_min_before_end": 52.483333699999996,
+     "health_at_end": 9.856812110204093,
+     "health_error_before": 0.16921634047845707,
+     "health_error_after": 12.68894361709107,
+     "warning_counts": [
+      168,
+      0,
+      2,
+      36
+     ],
+     "failing_counts": [
+      168,
+      0,
+      2,
+      56
+     ]
+    },
+    {
+     "caught": true,
+     "false_failing": false,
+     "false_warning_rows": 0,
+     "false_warnings": 0,
+     "status_changes": 0,
+     "warnings_taken_back": 0,
+     "warning_delay_rows": 2,
+     "warning_min_before_end": 52.483333699999996,
+     "failing_delay_rows": 2,
+     "failing_min_before_end": 52.483333699999996,
+     "health_at_end": 10.41310604736948,
+     "health_error_before": 0.07628273846810885,
+     "health_error_after": 15.27616843513209,
+     "warning_counts": [
+      168,
+      0,
+      2,
+      36
+     ],
+     "failing_counts": [
+      168,
+      0,
+      2,
+      56
+     ]
+    },
+    {
+     "caught": true,
+     "false_failing": false,
+     "false_warning_rows": 0,
+     "false_warnings": 0,
+     "status_changes": 0,
+     "warnings_taken_back": 0,
+     "warning_delay_rows": 2,
+     "warning_min_before_end": 52.483333699999996,
+     "failing_delay_rows": 2,
+     "failing_min_before_end": 52.483333699999996,
+     "health_at_end": 11.026122391180216,
+     "health_error_before": 0.0667291341255429,
+     "health_error_after": 14.817228277625832,
+     "warning_counts": [
+      168,
+      0,
+      2,
+      36
+     ],
+     "failing_counts": [
+      168,
+      0,
+      2,
+      56
+     ]
+    }
+   ],
+   "simple rule": [
+    {
+     "caught": true,
+     "false_failing": false,
+     "false_warning_rows": 0,
+     "false_warnings": 0,
+     "status_changes": 0,
+     "warnings_taken_back": 0,
+     "warning_delay_rows": 3,
+     "warning_min_before_end": 52.133333699999994,
+     "failing_delay_rows": 3,
+     "failing_min_before_end": 52.133333699999994,
+     "health_at_end": 0.0,
+     "health_error_before": 0.0,
+     "health_error_after": 4.247675346680689,
+     "warning_counts": [
+      167,
+      0,
+      3,
+      36
+     ],
+     "failing_counts": [
+      167,
+      0,
+      3,
+      56
+     ]
+    }
+   ]
+  }
+ }
+}

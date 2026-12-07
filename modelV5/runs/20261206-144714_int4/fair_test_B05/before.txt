@@ -1,0 +1,11 @@
+Fingerprints taken just before B05's vibration was opened (SHA-256). The rules are in fresh_test.py, which is kept here as fresh_test_as_run.py.
+2026-12-06 15:50:08 -0800
+91083d885d31e61ae5a98b38fa3a2db9b0548227fb7b46f952a562335f153bb0 modelV5/fresh_test.py
+9de830db6fcbbcb1c030ae7dd74432eca6988d8a3814f965f0b10a29808210f0 modelV5/evaluate.py
+b3d19586cd19997b9dcc91573934b4cd05b1e70918eb6c15cbc236b3939fe566 modelV5/pipeline.py
+f4e745914d36bfd305e914e0a4f127216f2c101fc94b013da48284ed17e6be53 modelV5/prep.py
+3d0acda6393374221f25bffb1687583772dc4afbdc24d7d2de0496cb67b0457a modelV5/config.py
+78b90c91f1390225babf9c43db904f566d8feda6d437cbf24a9cb21b3f061ef5 modelV5/int4.py
+b374843ac9967d793069326833ad4e93acd4552ebe25157301b3a30eb4de0fc8 modelV5/runs/20261206-144714_int4/models/final_seed0.pt
+d67257ca60217b1a0a0b7da11dd1c69391233a8a0bf597d934621954888073bf modelV5/runs/20261206-144714_int4/models/final_seed1.pt
+aefa09cc057e3b8d5d97d7c5720faf7f8187c7452cf7f55cb00881ef3ee10aa6 modelV5/runs/20261206-144714_int4/models/final_seed2.pt
