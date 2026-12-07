@@ -38,6 +38,13 @@ def level_name(level):
 
 # ---------- the network ----------
 
+def network(m):
+    """An integer model (int4.py) -> the network: one measurement's inputs -> its 4 outputs. .model: the numbers it learned."""
+    run = lambda x: I.forward_int(np.asarray(x, float)[None], m)[2][0]
+    run.model = m
+    return run
+
+
 def load_model(folder=MODEL):
     """An export of hardware_int4.py -> (its name, the network: one measurement's inputs -> its 4 outputs, as the TPU computes them)."""
     q = json.loads((Path(folder) / "quant4.json").read_text())
@@ -46,7 +53,7 @@ def load_model(folder=MODEL):
     if q["inputs"] != c.INPUTS or wrong:
         raise SystemExit(f"{folder} was exported for other settings than config.py's ({', '.join(wrong) or 'inputs'}): export it again")
     m = {k: np.array(q[k]) for k in ("mu", "sd", "s_a")} | {"layers": [{k: np.array(L[k]) for k in ("W", "s_w", "b")} for L in q["layers"]]}
-    return q["model"], lambda x: I.forward_int(np.asarray(x, float)[None], m)[2][0]
+    return q["model"], network(m)
 
 
 # ---------- one machine ----------
@@ -113,7 +120,7 @@ class Machine:
         X = F.network_inputs(L)
         while len(self.out) < len(X):               # normally one row: the measurement just added
             self.out.append(np.zeros(4) if len(self.out) < c.REF_N else self.network(X[len(self.out)]))
-        self.times = np.exp(L[-1])
+        self.times, self.inputs = np.exp(L[-1]), X[-1]
         return F.status(np.array(self.out), c.REF_N)
 
     def _why(self):

@@ -20,6 +20,12 @@
       "port": 8052
     },
     {
+      "name": "dashboard-v5-no-data",
+      "runtimeExecutable": "C:/Users/James Manikyan/AppData/Local/Microsoft/WindowsApps/PythonSoftwareFoundation.Python.3.12_qbz5n2kfra8p0/python.exe",
+      "runtimeArgs": ["modelV5/dashboard/server.py", "--saved", "--port", "8053"],
+      "port": 8053
+    },
+    {
       "name": "training-dashboard",
       "runtimeExecutable": "model/.venv/bin/python",
       "runtimeArgs": ["-m", "http.server", "8765", "--bind", "127.0.0.1", "--directory", "model"],

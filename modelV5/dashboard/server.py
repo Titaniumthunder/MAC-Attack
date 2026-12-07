@@ -2,9 +2,10 @@
 
   python modelV5/dashboard/server.py --open          then choose the sensors or a recording on the page
   python modelV5/dashboard/server.py --replay B05    starts with a recording
+  python modelV5/dashboard/server.py --saved         for a computer without the recordings: the saved measurements in modelV5/data
 
-Or double-click "Start Machine Guardian V5.bat" here. The page is http://127.0.0.1:8052 (modelV4's dashboard has 8050). It needs
-no internet. --host 0.0.0.0 lets other computers on the same network open it too.
+Or double-click "Start Machine Guardian V5" here (.bat: Windows, .command: Mac), or the same with "(no data needed)". The page is
+http://127.0.0.1:8052, with --saved 8053 (modelV4's dashboards have 8050 and 8051). It needs no internet. --host 0.0.0.0 lets other computers on the same network open it too.
 """
 import argparse, copy, csv, io, json, re, socket, sys, threading, time, traceback, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -37,16 +38,16 @@ def number(v, digits=5):
 
 # ---------- recordings ----------
 
-def recordings():
-    """The recorded bearings: those the network never trained on, and those it did."""
-    saved = sorted(p.stem[-3:] for p in c.DATA.glob("paderborn_B*.csv"))
+def recordings(saved):
+    """The recorded bearings: those the network never trained on, and those it did. saved: from the measurements in modelV5/data
+    (in git), else only those whose recording is on this computer."""
+    saved = [b for b in sorted(p.stem[-3:] for p in c.DATA.glob("paderborn_B*.csv")) if saved or vibration(b)]
     return {"new": [b for b in saved if b not in c.PAD_DEV], "training": [b for b in saved if b in c.PAD_DEV]}
 
 
 def network_without(bearing):
     """The network that never saw this training bearing: the tests used it."""
-    m = I.integer_model(I.load(RUN / "models" / f"{bearing}_seed0.pt"))
-    return lambda x: I.forward_int(np.asarray(x, float)[None], m)[2][0]
+    return live.network(I.integer_model(I.load(RUN / "models" / f"{bearing}_seed0.pt")))
 
 
 def vibration(bearing):
@@ -71,11 +72,16 @@ def vibration(bearing):
     return window
 
 
-def replay(bearing):
-    """Each measurement's features, speed, time, and a function that gives its vibration."""
-    window = vibration(bearing)
+def replay(bearing, saved):
+    """Each measurement's features, speed, time, and a function that gives its vibration (None if saved). The features are worked out
+    from the recorded vibration, as with a sensor, or are the saved ones: the same numbers."""
+    window = None if saved else vibration(bearing)
     for r in ab.prepare(prep.paderborn_table(bearing)).itertuples():
-        yield {f: getattr(r, f) for f in live.FEATURES}, float(r.speed_rpm), r.timestamp, window and (lambda k=r.measurement_id: window(k))
+        if saved:
+            yield {f: getattr(r, f) for f in live.FEATURES}, float(r.speed_rpm), r.timestamp, None
+        else:
+            x = window(r.measurement_id)
+            yield live.window_features(x), float(r.speed_rpm), r.timestamp, lambda x=x: x
 
 
 # ---------- sensors ----------
@@ -110,6 +116,14 @@ def spectrum(x, n=150):
     return [[number(v, 4) for v, k in zip(m, g) if k > 0] for m in (np.sqrt(edges[:-1] * edges[1:]), g)]
 
 
+# ---------- the picture of the network ----------
+
+def pushes(m):
+    """For each connection, how far one step of what comes in moves the neuron it goes to: in that neuron's own 4-bit steps, and for
+    the last layer in its output's units. [layer][to][from]."""
+    return [L["W"] * L["s_w"][:, None] * m["s_a"][l] / (m["s_a"][l + 1] if l + 1 < len(m["layers"]) else 1.0) for l, L in enumerate(m["layers"])]
+
+
 # ---------- one run ----------
 
 class Run:
@@ -119,6 +133,7 @@ class Run:
     def __init__(self, title, source, network, speed=None, diary=None):
         self.title, self.source, self.speed, self.diary = title, source, speed, diary
         self.machine, self.board, self.close = live.Machine(network), None, []
+        self.weights = pushes(network.model)
         self.lock, self.stop, self.paused, self.error, self.drawn = threading.Lock(), threading.Event(), False, None, -1.0
         self.rows, self.events, self.latest, self.set_up, self.level = [], [], {}, {"n": 0, "restarts": 0}, None
         self.thread = threading.Thread(target=self.go, daemon=True)
@@ -179,6 +194,7 @@ class Run:
             latest["why"] = res["why"]
             if times:
                 share = np.exp(res["out"][:3] - res["out"][:3].max())
+                latest["flow"] = self.flow()
                 latest |= {"times": [[number(v, 4) for v in times[s].values()] for s in c.SPANS], "answer": [number(100 * v, 3) for v in share / share.sum()]}
         with self.lock:
             self.rows.append(row)
@@ -193,6 +209,11 @@ class Run:
             self.event(t, live.level_name(res["level"]), res["why"] or f"{row['loud']:.2f} times as loud as healthy", res["level"])
         self.level = row["level"]
 
+    def flow(self):
+        """The newest measurement inside the network: what each layer passes on (INT4), and the 4 outputs."""
+        operands, _, z = I.forward_int(self.machine.inputs[None], self.machine.network.model)
+        return [a[0].tolist() for a in operands] + [[number(v) for v in z[0]]]
+
     def event(self, t, title, text, level=None):
         with self.lock:
             self.events.append({"time": str(t)[:19], "title": title, "text": text, "level": level})
@@ -205,20 +226,21 @@ class Run:
         with self.lock:
             return {"title": self.title, "running": self.thread.is_alive() and not self.stop.is_set(), "paused": self.paused, "error": self.error,
                     "speed": self.speed, "need": c.REF_N, "set_up": self.set_up, "rows": self.rows[since:], "latest": self.latest, "events": self.events[-50:],
+                    "weights": [[[number(v, 6) for v in row] for row in w] for w in self.weights],
                     "board": b and {"tpu": b.link.tpu, "asked": b.asked, "same": b.same, "us": number(np.median(b.times), 3) if b.times else None}}
 
 
-def make_run(q):
-    """A run as chosen on the page. q: the choices, all text."""
+def make_run(q, saved):
+    """A run as chosen on the page. q: the choices, all text. saved: as recordings()."""
     board, (_, network) = q.get("board"), live.load_model()
     if q["kind"] == "recording":
-        b, known = q["bearing"], recordings()
+        b, known = q["bearing"], recordings(saved)
         if b not in known["new"] + known["training"]:
-            raise ValueError(f"there is no recording {b}")
+            raise ValueError(f"there is no recording {b}" + " on this computer. \"Start Machine Guardian V5 (no data needed)\" needs none" * (not saved))
         if b in known["training"] and not board:
             network = network_without(b)
         about = ("never trained on" if b in known["new"] else "the board's network was trained on it: not a fair test" if board else "by a network that never saw it")
-        run = Run(f"Recording {b} ({about})", replay(b), network, speed=float(q.get("speed", 5)))
+        run = Run(f"Recording {b} ({about})", replay(b, saved), network, speed=float(q.get("speed", 5)))
     else:
         name = q.get("machine", "").strip()
         if not re.fullmatch(r"[\w -]{0,40}", name, re.ASCII):
@@ -245,15 +267,15 @@ def make_run(q):
 class Dashboard:
     """One run at a time."""
 
-    def __init__(self):
-        self.run, self.number, self.starting = None, 0, threading.Lock()
+    def __init__(self, saved):
+        self.saved, self.run, self.number, self.starting = saved, None, 0, threading.Lock()
 
     def start(self, q):
         with self.starting:
             self.stop()
             if self.busy():                         # its last capture: the next run may need the same port or input
                 self.run.thread.join(20)
-            run = make_run(q)
+            run = make_run(q, self.saved)
             self.run, self.number = run, self.number + 1
             run.thread.start()
 
@@ -302,7 +324,7 @@ def results():
 
 def make_handler(dash):
     def choices(q):
-        return {"recordings": recordings(), "files": sensor_files(), "machines": sorted(p.stem for p in live.MACHINES.glob("*.csv"))}
+        return {"saved": dash.saved, "recordings": recordings(dash.saved), "files": sensor_files(), "machines": sorted(p.stem for p in live.MACHINES.glob("*.csv"))}
 
     def found(q):
         missing = devices.missing()
@@ -373,9 +395,11 @@ def main():
     ap.add_argument("--speed", default="5", help="with --replay: measurements a second")
     ap.add_argument("--board", metavar="PORT", default="", help="with --replay: the board's serial port")
     ap.add_argument("--open", action="store_true", help="open the page in the browser")
-    ap.add_argument("--port", type=int, default=8052)
+    ap.add_argument("--saved", action="store_true", help="recordings from the saved measurements in modelV5/data: no raw data needed, no picture of the vibration")
+    ap.add_argument("--port", type=int, help="8052, or 8053 with --saved")
     ap.add_argument("--host", default="127.0.0.1")
     a = ap.parse_args()
+    a.port = a.port or (8053 if a.saved else 8052)
     url = f"http://127.0.0.1:{a.port}/"
     with socket.socket() as s:
         if s.connect_ex(("127.0.0.1", a.port)) == 0:
@@ -383,7 +407,7 @@ def main():
             if a.open:
                 webbrowser.open(url)
             return
-    dash = Dashboard()
+    dash = Dashboard(a.saved)
     if a.replay:
         dash.start({"kind": "recording", "bearing": a.replay.upper(), "speed": a.speed, "board": a.board})
     server = ThreadingHTTPServer((a.host, a.port), make_handler(dash))

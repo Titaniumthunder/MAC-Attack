@@ -3,6 +3,7 @@ import csv, io, json, sys, threading, time, urllib.error, urllib.request
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 import config as c
@@ -18,7 +19,7 @@ PC = live.load_model()[1]
 @pytest.fixture
 def site():
     """The server on a free port. ask(path) -> (code, text)."""
-    dash = server.Dashboard()
+    dash = server.Dashboard(saved=True)
     http = ThreadingHTTPServer(("127.0.0.1", 0), server.make_handler(dash))
     threading.Thread(target=http.serve_forever, daemon=True).start()
 
@@ -97,3 +98,46 @@ def test_results_are_the_tests_own():
     rows_ = {r[0]: r[1:] for r in t["rows"]}
     assert rows_["Warning: F1"][0] == f"{100 * e['warning']['f1']:.2f} %" and rows_["Passed"] == ["–", "no", "yes", "yes"]
     assert all(len(r) == len(t["columns"]) + 1 for r in t["rows"])
+
+
+def test_the_network_drawn_is_the_network():
+    """The page's picture, at every measurement: what its lines carry adds up to what its neurons show, layer by layer, and its answers
+    are those that decided."""
+    d, machine = recording(), live.Machine(PC)
+    run, m = server.Run("test", [], PC), PC.model
+    weights = [np.array(w) for w in run.state(0)["weights"]]
+    assert [w.shape for w in weights] == [(16, 12), (8, 16), (4, 8)]
+    drawn = 0
+    for features, rpm, t in rows(d):
+        res = run.machine.add(features, rpm, t)
+        run.show(features, rpm, t, res, None)
+        want = machine.add(features, rpm, t)
+        if want.get("times") is None or want["set_up_done"]:
+            continue
+        a = run.latest["flow"]
+        for l, w in enumerate(weights):
+            into = w @ np.array(a[l]) + m["layers"][l]["b"] / (m["s_a"][l + 1] if l < 2 else 1)      # the lines, and the neuron's own offset
+            if l < 2:
+                into = np.clip(into, 0, 7)
+                assert np.abs(into - a[l + 1]).max() <= 0.5001                                        # rounded to a 4-bit number
+            else:
+                assert np.allclose(into, a[3], atol=1e-3)
+        assert a[3] == pytest.approx(list(want["out"]), rel=1e-4)
+        drawn += 1
+    assert drawn > 400
+
+
+def test_recordings_and_saved_measurements_agree():
+    if not server.vibration("B05"):
+        pytest.skip("B05's recording is not on this computer")
+    for (f, rpm, t, x), (f2, rpm2, t2, none), _ in zip(server.replay("B05", False), server.replay("B05", True), range(40)):
+        assert (rpm, t, none) == (rpm2, t2, None) and len(x()) >= c.WIN and all(f[k] == pytest.approx(f2[k], rel=1e-7) for k in live.FEATURES)
+
+
+def test_without_the_recordings(monkeypatch, tmp_path):
+    monkeypatch.setattr(c, "PACKED_RAW", tmp_path)
+    monkeypatch.setattr(c, "PADERBORN_RAW", tmp_path)
+    assert "B05" in server.recordings(True)["new"] and server.recordings(False) == {"new": [], "training": []}
+    assert next(server.replay("B05", True))[3] is None
+    with pytest.raises(ValueError, match="no data needed"):
+        server.make_run({"kind": "recording", "bearing": "B05"}, False)

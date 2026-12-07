@@ -29,7 +29,15 @@ How it works, all the results and the limits: `docs/Model/21_modelV5_network_onl
 
 ## Watch a machine
 
-Double-click `dashboard/Start Machine Guardian V5.bat` and choose a recording or the live sensors. Without the screen:
+Double-click one of these in `dashboard/`, then choose a recording or the live sensors:
+
+| | Windows | Mac |
+|---|---|---|
+| Uses the recordings on this computer (`rawdata/` in modelV4 and modelV5) | `Start Machine Guardian V5.bat` | `Start Machine Guardian V5 (Mac).command` |
+| Needs no recordings: plays the saved measurements in `data/` | `Start Machine Guardian V5 (no data needed).bat` | `Start Machine Guardian V5 (Mac no data needed).command` |
+
+Both give the same results. The second has no picture of the vibration.
+ Without the screen:
 
 ```
 python modelV5/live.py --replay B05                      a recording; with --board COM5, also on the board

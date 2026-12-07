@@ -351,7 +351,7 @@ B01 was tested too, and all 3 networks caught its failure without a false alarm.
 | `evaluate.py` | All the tests in section 6, and the chart |
 | `fresh_test.py` | The fair tests (section 7), with their rules |
 | `hardware_int4.py` | Export for the boards (`export/`), with checks |
-| `tests/` | 77 automatic tests |
+| `tests/` | 80 automatic tests |
 | `runs/20261206-144714_int4/` | The final run: networks, results, chart, chip simulation |
 | `runs/first_version/` | The first modelV5, kept for the record |
 

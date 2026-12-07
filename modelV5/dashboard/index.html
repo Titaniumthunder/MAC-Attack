@@ -8,20 +8,20 @@
 :root {
   color-scheme: light;
   --page: #f9f9f9; --surface: #ffffff; --border: rgba(11,11,11,.10); --grid: #e7e7e7; --axis: #c2c2c2;
-  --ink: #191919; --ink2: #666666; --blue: #257de0; --blue-rgb: 37,125,224; --wash: rgba(37,125,224,.10); --error: #b3261e;
+  --ink: #191919; --ink2: #666666; --blue: #257de0; --blue-rgb: 37,125,224; --wash: rgba(37,125,224,.10); --minus-rgb: 214,58,58; --error: #b3261e;
   --good: #0aac23; --warning: #fbb315; --serious: #f18a59; --critical: #dc3c3d; --none: #9c9c9c;
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
     color-scheme: dark;
     --page: #0b0b0b; --surface: #191919; --border: rgba(255,255,255,.10); --grid: #303030; --axis: #474747;
-    --ink: #efefef; --ink2: #9c9c9c; --blue: #338ced; --blue-rgb: 51,140,237; --wash: rgba(51,140,237,.16); --error: #ff8a80;
+    --ink: #efefef; --ink2: #9c9c9c; --blue: #338ced; --blue-rgb: 51,140,237; --wash: rgba(51,140,237,.16); --minus-rgb: 235,96,96; --error: #ff8a80;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
   --page: #0b0b0b; --surface: #191919; --border: rgba(255,255,255,.10); --grid: #303030; --axis: #474747;
-  --ink: #efefef; --ink2: #9c9c9c; --blue: #338ced; --blue-rgb: 51,140,237; --wash: rgba(51,140,237,.16); --error: #ff8a80;
+  --ink: #efefef; --ink2: #9c9c9c; --blue: #338ced; --blue-rgb: 51,140,237; --wash: rgba(51,140,237,.16); --minus-rgb: 235,96,96; --error: #ff8a80;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -37,9 +37,9 @@ button, select { cursor: pointer; }
 button:disabled { opacity: .5; cursor: default; }
 button.main { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; font-size: 14px; padding: 8px 28px; }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-main { max-width: 1440px; margin: 0 auto; padding: 18px 24px 40px; display: grid; gap: 16px; }
-#view { display: grid; gap: 16px; }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; min-width: 0; }
+main { max-width: 1440px; margin: 0 auto; padding: 20px 24px 48px; display: grid; gap: 20px; }
+#view { display: grid; gap: 20px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px 20px; min-width: 0; }
 .error { margin: 0; color: var(--error); }
 .row { display: flex; gap: 8px 16px; align-items: center; flex-wrap: wrap; margin: 10px 0; }
 .row label { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; max-width: 100%; }
@@ -47,7 +47,13 @@ select { min-width: 0; max-width: 100%; }
 .row label.choice { flex-wrap: nowrap; min-width: min(250px, 100%); }
 .choice { border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; cursor: pointer; }
 .choice:has(:checked) { border-color: var(--blue); background: var(--wash); }
-.tiles { display: grid; grid-template-columns: 1.7fr repeat(4, 1fr); gap: 12px; }
+.tiles { display: grid; grid-template-columns: 1.7fr repeat(3, 1fr); gap: 20px; }
+.tiles .unit { font-size: 15px; font-weight: 500; color: var(--ink2); }
+#status-tile { border-left: 4px solid var(--state, var(--none)); }
+.bar.progress { margin-top: 12px; }
+.title { display: flex; gap: 4px 16px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 600; border: 1px solid var(--border); border-radius: 99px; padding: 2px 12px; }
+@media (min-width: 768px) { header { position: sticky; top: 0; z-index: 4; } }
 .tiles h2 { color: var(--ink2); font-size: 13px; }
 .big { font-size: 28px; font-weight: 650; line-height: 1.15; }
 .status { display: flex; gap: 14px; align-items: center; }
@@ -55,8 +61,8 @@ select { min-width: 0; max-width: 100%; }
 .icon { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 50%; color: #fff; font-size: 26px; font-weight: 700; background: var(--none); }
 .bar { height: 8px; border-radius: 4px; background: var(--wash); overflow: hidden; }
 .bar > i { display: block; height: 100%; background: var(--blue); border-radius: 4px; }
-.columns { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; align-items: start; }
-.stack { display: grid; gap: 16px; min-width: 0; }
+.columns { display: grid; grid-template-columns: 1.6fr 1fr; gap: 20px; align-items: start; }
+.stack { display: grid; gap: 20px; min-width: 0; }
 .legend { display: flex; gap: 4px 14px; flex-wrap: wrap; font-size: 12px; color: var(--ink2); margin-bottom: 6px; }
 .dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
 .plot { position: relative; border-radius: 4px; }
@@ -69,24 +75,27 @@ table { border-collapse: collapse; width: 100%; font-size: 13px; }
 th, td { text-align: left; padding: 5px 10px 5px 0; border-top: 1px solid var(--grid); font-weight: 400; }
 thead th { border-top: 0; color: var(--ink2); }
 td { font-variant-numeric: tabular-nums; }
-#sees td { text-align: center; border: 2px solid var(--surface); border-radius: 6px; padding: 7px 4px; background-clip: padding-box; }
-#sees th { border: 0; padding: 4px 8px 4px 0; color: var(--ink2); }
-#sees thead th + th { text-align: center; padding: 4px; }
-.answer { display: grid; grid-template-columns: 90px 1fr 48px; gap: 7px 10px; align-items: center; }
-.answer span:nth-child(3n) { text-align: right; font-variant-numeric: tabular-nums; }
-#events { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow: auto; }
-#events li { display: grid; grid-template-columns: 170px 150px 1fr; padding: 6px 0; border-top: 1px solid var(--grid); }
+#net { height: 540px; min-width: 660px; }
+.quiet { border: 0; background: none; color: var(--ink2); padding: 2px 6px; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+.legend .dot { border-radius: 50%; width: 8px; height: 8px; }
+.swipe { display: none; }
+#events { list-style: none; margin: 0; padding: 0; max-height: 420px; overflow: auto; }
+#events li { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: 8px 8px 8px 0; border-top: 1px solid var(--grid); }
 #events li:first-child { border-top: 0; }
+#events li :nth-child(3) { grid-column: 1 / -1; }
+.columns:has(#pictures[hidden]) #events { max-height: 740px; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
 .scroll { overflow: auto; max-height: 360px; }
 summary { cursor: pointer; font-weight: 600; }
-@media (max-width: 1100px) { .tiles { grid-template-columns: repeat(2, 1fr); } .tiles > :first-child { grid-column: 1 / -1; } .columns { grid-template-columns: 1fr; } }
-@media (max-width: 560px) { #events li { grid-template-columns: 1fr 1fr; } #events li :nth-child(3) { grid-column: 1 / -1; } main, header { padding-left: 14px; padding-right: 14px; } .status .big { font-size: 32px; } .row label.choice { width: 100%; } }
+@media (max-width: 1100px) { .tiles { grid-template-columns: repeat(3, 1fr); } .tiles > :first-child { grid-column: 1 / -1; } .columns { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { main, header { padding-left: 14px; padding-right: 14px; }   .status .big { font-size: 32px; } .tiles { grid-template-columns: 1fr 1fr; gap: 12px; } .tiles > :last-child { grid-column: 1 / -1; } .swipe { display: block; } .row label.choice { width: 100%; } }
 </style>
 </head>
 <body>
 <header>
   <h1>Machine Guardian</h1>
   <span class="sub" id="title"></span>
+  <span class="chip" id="chip" hidden></span>
   <span class="spacer"></span>
   <span class="sub" id="state" role="status"></span>
   <label class="sub" id="speed-l" hidden>Speed <select id="speed"><option value="1">1 a second</option><option value="2">2</option><option value="5">5</option><option value="10">10</option><option value="25">25</option><option value="100">as fast as it goes</option></select></label>
@@ -97,6 +106,7 @@ summary { cursor: pointer; font-weight: 600; }
 </header>
 
 <main>
+  <p class="error card" id="lost" role="alert" hidden>The dashboard program is not running, so nothing here is up to date. Start it again: this page reconnects by itself.</p>
   <p class="error card" id="error" role="alert" hidden></p>
 
   <section class="card" id="start" hidden>
@@ -112,6 +122,7 @@ summary { cursor: pointer; font-weight: 600; }
         <label>Speed <select id="replay-speed"><option value="1">1 a second</option><option value="2">2</option><option value="5" selected>5</option><option value="10">10</option><option value="25">25</option><option value="100">as fast as it goes</option></select></label>
       </div>
       <p class="sub" id="about-bearing"></p>
+      <p class="sub" id="saved" hidden>This is the version that needs no data: it plays the saved measurements. The results are the same, but there is no picture of the vibration.</p>
     </div>
 
     <div id="for-sensors" hidden>
@@ -151,13 +162,19 @@ summary { cursor: pointer; font-weight: 600; }
 
   <div id="view" hidden>
     <section class="tiles">
-      <div class="card"><h2>Status</h2><div class="status"><div class="icon" id="icon" aria-hidden="true"></div>
-        <div><div class="big" id="word"></div><div class="sub" id="meaning"></div></div></div></div>
-      <div class="card"><h2>Health</h2><div class="big" id="health"></div><div class="bar" style="margin-top: 10px"><i id="health-bar"></i></div></div>
-      <div class="card"><h2>Loudness</h2><div class="big" id="loud"></div><div class="sub">as loud as when it was healthy</div></div>
-      <div class="card"><h2>Motor speed</h2><div class="big" id="rpm-now"></div><div class="sub">rpm</div></div>
-      <div class="card"><h2>The network runs on</h2><div class="big" id="where"></div><div class="sub" id="where-sub"></div></div>
+      <div class="card" id="status-tile"><h2>Status <span id="since"></span></h2><div class="status"><div class="icon" id="icon" aria-hidden="true"></div>
+        <div><div class="big" id="word" role="status"></div><div class="sub" id="meaning"></div></div></div>
+        <div class="bar progress" id="learned" hidden><i></i></div></div>
+      <div class="card"><h2>Health</h2><div class="big" id="health"></div><div class="bar" style="margin-top: 10px" title="The lowest so far: it never goes back up"><i id="health-bar"></i></div></div>
+      <div class="card"><h2>Loudness</h2><div class="big" id="loud"></div><div class="sub">1× is healthy</div></div>
+      <div class="card"><h2>Motor speed</h2><div class="big"><span id="rpm-now"></span> <span class="unit">rpm</span></div></div>
     </section>
+
+    <section class="card"><div class="title"><h2>Inside the network</h2><span class="sub"><span id="net-sub"></span><span id="where"></span></span></div>
+      <div class="sub swipe">Swipe the picture sideways to see the answers.</div>
+      <div class="scroll" style="max-height: none"><div class="plot" id="net" role="img"><canvas></canvas></div></div>
+      <div class="title" style="align-items: center"><div class="legend" style="margin: 0"><span><i class="dot" style="background: rgb(var(--blue-rgb))"></i>pushes the next neuron up</span>
+        <span><i class="dot" style="background: rgb(var(--minus-rgb))"></i>pulls it down</span><span>brighter: stronger (the weakest are not shown)</span></div><button class="quiet" id="animate"></button></div></section>
 
     <section class="columns">
       <div class="stack">
@@ -166,36 +183,32 @@ summary { cursor: pointer; font-weight: 600; }
           <div class="plot" id="p-status" style="height: 26px"><canvas></canvas></div>
           <div class="plot time" id="p-health" style="height: 200px"><canvas></canvas><i class="cross"></i></div></div>
         <div class="card"><h2>How loud, compared with healthy</h2>
-          <div class="plot time" id="p-loud" style="height: 190px"><canvas></canvas><i class="cross"></i></div>
-          <div class="sub">The loudest of the four numbers at the right. The network learned that twice as loud for long is faulty.</div></div>
+          <div class="plot time" id="p-loud" style="height: 190px"><canvas></canvas><i class="cross"></i></div></div>
         <div class="card"><h2>Vibration (g)</h2>
           <div class="plot time" id="p-rms" style="height: 140px"><canvas></canvas><i class="cross"></i></div></div>
       </div>
       <div class="stack">
-        <div class="card"><h2>What the network sees</h2>
-          <div class="sub">How many times as loud as when it was healthy</div>
-          <table id="sees"><thead><tr><th></th><th>now</th><th>last 4</th><th>last 32</th></tr></thead><tbody></tbody></table>
-          <h3>What it answers</h3>
-          <div class="answer" id="answer"></div></div>
         <div class="card" id="pictures" hidden><h2>The newest vibration</h2>
           <div class="sub">1.6 seconds of it (g)</div>
           <div class="plot" id="p-wave" style="height: 120px"><canvas></canvas></div>
           <div class="sub" style="margin-top: 10px">how much at each frequency (g)</div>
           <div class="plot" id="p-spectrum" style="height: 150px"><canvas></canvas><i class="cross"></i></div></div>
+        <div class="card"><h2>What happened, newest first</h2><ul id="events" tabindex="0" aria-label="What happened, newest first"></ul></div>
       </div>
     </section>
 
-    <div class="card"><h2>What happened</h2><ul id="events"></ul></div>
+    <details class="card" id="net-numbers"><summary>The network's numbers as a table</summary>
+      <div class="scroll"><table><thead><tr><th>Part</th><th>Which</th><th class="num">Value</th><th class="num">Passes on (4-bit)</th></tr></thead><tbody></tbody></table></div></details>
 
-    <details class="card" id="numbers"><summary>All measurements as a table</summary>
+    <details class="card" id="numbers"><summary>All measurements as a table <span class="sub" id="count"></span></summary>
       <p class="sub">The newest 200. <a href="/measurements.csv" download="measurements.csv">Download all of them (CSV)</a></p>
-      <div class="scroll"><table><thead><tr><th>Time</th><th>Status</th><th>Health</th><th>Loudness</th><th>Vibration</th><th>Speed</th></tr></thead><tbody></tbody></table></div></details>
+      <div class="scroll"><table><thead><tr><th>Time</th><th>Status</th><th class="num">Health</th><th class="num">Loudness</th><th class="num">Vibration (g)</th><th class="num">Speed (rpm)</th></tr></thead><tbody></tbody></table></div></details>
   </div>
 
-  <section class="card"><h2>How good it is in tests</h2>
+  <details class="card" id="tests" open><summary>How good it is in tests</summary>
     <div class="scroll" style="max-height: none"><table id="results"><thead></thead><tbody></tbody></table></div>
     <p class="sub">Averages of 3 networks. In a fair test nobody had looked at the bearing before. The training bearings were each tested by networks that had not seen
-      that bearing, but its settings were chosen on them, so that column is a little too good. B10 failed because of a mistake in the set-up, fixed since.</p></section>
+      that bearing, but its settings were chosen on them, so that column is a little too good. B10 failed because of a mistake in the set-up, fixed since.</p></details>
 </main>
 <div id="tip"></div>
 
@@ -212,10 +225,10 @@ const get = async path => { const r = await fetch(path, { cache: "no-store" }); 
 
 const LEVELS = {                                         // name, colour, icon, what it means
   "-1": ["No reading", "--none", "–", ""],
-  0: ["Normal", "--good", "✓", "it sounds as it did when it was healthy"],
-  1: ["Anomaly", "--warning", "?", "this measurement sounds unusual"],
-  2: ["Warning", "--serious", "!", "most of the last measurements sound damaged"],
-  3: ["Failing", "--critical", "✕", "it sounds like a failing bearing: stop the machine"],
+  0: ["Normal", "--good", "✓", "It vibrates as it did when healthy. Nothing to do."],
+  1: ["Anomaly", "--warning", "?", "One unusual measurement. Keep watching."],
+  2: ["Warning", "--serious", "!", "It has kept looking unusual. Plan an inspection."],
+  3: ["Failing", "--critical", "✕", "It looks like a failing bearing. Stop the machine."],
 };
 const SEES = ["all of it", "10 Hz – 1 kHz", "1 – 5 kHz", "5 – 15 kHz"], ANSWERS = ["healthy", "developing", "faulty"];
 const times = v => v == null ? "–" : v.toFixed(v < 10 ? 2 : 1) + "×", rpm = v => v == null ? "–" : Math.round(v).toLocaleString("en");
@@ -244,12 +257,13 @@ const most = (list, start) => list.reduce((a, v) => v != null && v > a ? v : a, 
 const across = p => i => p.x0 + (p.x1 - p.x0) * i / Math.max(rows.length - 1, 1);
 const setUp = () => { const k = rows.findIndex(r => r.level != null); return k < 0 ? rows.length : k; };
 
-function overTime(id, key, lo, hi, ticks, label, log) {  // one line: rows' key
+function overTime(id, key, lo, hi, ticks, label, log, mark) {  // one line: rows' key
   const p = paper(id), { g, x0, x1, y0, y1 } = p, X = across(p), f = log ? Math.log : v => v;
   const Y = v => y1 - (y1 - y0) * (f(Math.max(v, lo)) - f(lo)) / (f(hi) - f(lo)), learned = X(Math.max(setUp() - 1, 0));
   if (setUp()) { g.fillStyle = css("--wash"); g.fillRect(x0, y0, learned - x0, y1 - y0); }
   grid(p, ticks.map(t => [Y(t), label(t)]));
   g.fillStyle = css("--ink2");
+  if (mark) { g.strokeStyle = css("--ink2"); g.setLineDash([4, 4]); rule(g, x0, Y(mark[0]), x1, Y(mark[0])); g.setLineDash([]); g.textAlign = "left"; g.fillText(mark[1], x0 + 6, Y(mark[0]) - 8); }
   if (learned - x0 > 44) { g.textAlign = "left"; g.fillText("set-up", x0 + 6, y0 + 8); }
   const days = rows.length && rows[0].time.slice(0, 10) !== rows.at(-1).time.slice(0, 10);
   for (let k = 0; k < 5 && rows.length > 4; k++) {
@@ -347,27 +361,193 @@ $("p-spectrum").onmouseleave = away;
 // ---------- everything else on the page ----------
 function tiles() {
   const r = rows.at(-1), learning = !r || r.level == null, [name, colour, icon, meaning] = learning ? ["Learning", "--none", "…", ""] : LEVELS[r.level];
+  let first = rows.length - 1;
+  while (first > 0 && rows[first - 1].level === r.level) first--;
+  $("status-tile").style.setProperty("--state", `var(${colour})`);
+  $("since").textContent = learning ? "" : `since ${rows[first].time.slice(11, 16)}`;
   $("icon").textContent = icon; $("icon").style.background = `var(${colour})`; $("icon").style.color = colour === "--warning" ? "#0b0b0b" : "#fff";
-  $("word").textContent = !r ? "Starting" : name;
-  $("meaning").textContent = !r ? "waiting for the first measurement" : learning ? `${Math.min(now.set_up.n, now.need)} of ${now.need} measurements. Let it run normally` : now.latest.why || meaning;
+  const word = !r ? "Starting" : name;
+  if ($("word").textContent !== word) $("word").textContent = word;      // a screen reader says it when it changes
+  $("chip").replaceChildren(Object.assign(el("i"), { className: "dot", style: `background: var(${colour})` }), word);
+  const n = Math.min(now.set_up.n, now.need);
+  $("learned").hidden = !learning || !r; $("learned").firstChild.style.width = 100 * n / now.need + "%";
+  $("meaning").textContent = !r ? "Waiting for the first measurement" : learning ? `${n} of ${now.need} healthy measurements. Let the machine run normally.` : now.latest.why || meaning;
   $("health").textContent = learning ? "–" : r.health.toFixed(0) + " %"; $("health-bar").style.width = (learning ? 0 : r.health) + "%";
   $("loud").textContent = times(r && r.loud); $("rpm-now").textContent = rpm(r && r.rpm);
   const b = now.board;
-  $("where").textContent = !b ? "This PC" : b.tpu ? "The TPU" : "The board's ARM";
-  $("where-sub").textContent = !b ? "in 4-bit numbers, as on the TPU" : `same answer as this PC: ${b.same} of ${b.asked}` + (b.us != null ? `. ${b.us.toFixed(0)} µs each` : "");
+  $("where").textContent = !b ? "Runs on this PC" : `Runs on ${b.tpu ? "the TPU" : "the board's ARM"}. Same answer as this PC: ${b.same} of ${b.asked}` + (b.us != null ? `. ${b.us.toFixed(0)} µs each` : "");
+  $("where").classList.toggle("error", !!b && b.same < b.asked);
 }
+// The network itself: 12 inputs, 16 and 8 neurons, 4 answers. Each new measurement runs through it once, as it is computed: layer after
+// layer and, as on the TPU, neuron after neuron from the top. What is drawn on a line is what that connection adds to its neuron
+// (the number that comes in times the weight), and a neuron changes when all of that has arrived. Only much slower than it really is.
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+const net = { now: null, before: null, next: null, phase: 0, last: 0, frame: 0, point: null, move: !still.matches };      // now: the measurement whose pulse is running
+const clamp = v => Math.max(0, Math.min(1, v)), smooth = v => (v = clamp(v)) * v * (3 - 2 * v);
 function network() {
-  const { times: t, answer } = now.latest;
-  $("sees").tBodies[0].replaceChildren(...SEES.map((name, j) => {
-    const tr = el("tr"); el("th", name, tr);
-    for (let s = 0; s < 3; s++) { const v = t ? t[s][j] : null, td = el("td", times(v), tr); td.style.backgroundColor = `rgba(${css("--blue-rgb")},${v ? .06 + .4 * Math.max(0, Math.min(1, Math.log2(v) / 3)) : .04})`; }
-    return tr;
-  }));
-  $("answer").replaceChildren(...ANSWERS.flatMap((name, k) => {
-    const bar = el("div"); bar.className = "bar"; el("i", null, bar).style.width = (answer ? answer[k] : 0) + "%";
-    return [el("span", name), bar, el("span", answer ? answer[k].toFixed(0) + " %" : "–")];
-  }));
+  const t = now.latest.times;
+  net.next = t ? { a: [...now.latest.flow.slice(0, 3), [...now.latest.answer.map(v => v / 100), 1 / (1 + Math.exp(-now.latest.flow[3][3]))]], raw: now.latest.flow[3], W: now.weights, times: t, level: rows.at(-1).level, n: rows.length, time: rows.at(-1).time.slice(11, 19) } : null;
+  net.say = net.next ? "" : !rows.length || rows.at(-1).level == null ? "It starts when the set-up is done" : "No usable reading";
+  if (net.next && !now.running && !net.now) net.now = net.before = net.next;      // it was over before this page was opened
+  if (!net.next || !net.move) { cancelAnimationFrame(net.frame); net.frame = 0; net.now = net.before = net.next; net.phase = 1; paintNet(); }
+  else if (!net.frame) { if (net.now?.n !== net.next.n) pulse(); else { net.phase = 1; paintNet(); } }
 }
+function pulse() { net.before = net.now; net.now = net.next; net.phase = 0; net.last = performance.now(); net.frame ||= requestAnimationFrame(flowing); }
+function flowing(t) {
+  const dt = Math.min(100, Math.max(0, t - net.last));
+  net.last = t;
+  if (!now.paused) net.phase += dt / (now.speed > 5 ? 2000 : 3200);
+  net.frame = requestAnimationFrame(flowing);
+  if (net.phase >= 1 && net.next.n !== net.now.n) pulse();
+  else if (net.phase >= 1) { cancelAnimationFrame(net.frame); net.frame = 0; net.phase = 1; }       // still, until there is a new one
+  paintNet();
+}
+$("animate").onclick = () => { net.move = !net.move; network(); };
+function netPlaces(w, h) {
+  const wide = w > 1000, x = [wide ? 250 : 216, 0, 0, w - (wide ? 400 : 180)], top = 44, bottom = h - 14;
+  x[1] = x[0] + (x[3] - x[0]) * .36; x[2] = x[0] + (x[3] - x[0]) * .7;
+  const spread = (n, room) => Array.from({ length: n }, (_, k) => (top + bottom) / 2 + (k - (n - 1) / 2) * Math.min(room, (bottom - top) / n));
+  const inputs = Array.from({ length: 12 }, (_, k) => top + 14 + (bottom - top - 28) * (k + .7 * Math.floor(k / 4)) / 12.4);
+  return { wide, x, y: [inputs, spread(16, 29), spread(8, 52), spread(4, 88)], r: [6, 6, 8, 11] };
+}
+function netPaper() {                                    // as paper(), but made anew only when its size changes: it is drawn 60 times a second
+  const c = $("net").firstElementChild, w = c.clientWidth, h = c.clientHeight, k = devicePixelRatio || 1, g = c.getContext("2d");
+  if (c.width !== Math.round(w * k) || c.height !== Math.round(h * k)) { c.width = Math.round(w * k); c.height = Math.round(h * k); }
+  g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w, h); g.textBaseline = "middle"; g.lineCap = "round"; g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+  return { g, w, h };
+}
+function paintNet() {
+  const { g, w, h } = netPaper(), { wide, x, y, r } = net.at = netPlaces(w, h), d = net.now, old = net.before, p = net.point;
+  const ink = css("--ink"), ink2 = css("--ink2"), axis = css("--axis"), surface = css("--surface"), dark = css("color-scheme") === "dark", rgb = [css("--minus-rgb"), css("--blue-rgb")];
+  const hue = (v, alpha) => `rgba(${rgb[v > 0 ? 1 : 0]},${alpha})`, font = (size, weight = 400) => g.font = `${weight} ${size}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+  const pos = 3.5 * net.phase, moving = d && net.frame, WAIT = .9, TRAIN = .2, LEG = 1 + WAIT + TRAIN;      // pos: where it is. 0 at the inputs, 3 at the answers
+  const order = (l, j) => j / (y[l].length - 1), late = (l, i) => pos - (l ? l - 1 + (1 + WAIT * order(l, i)) / LEG : 0);     // late: since when a neuron has its new value
+  const a = y.map((ys, l) => ys.map((_, i) => { const m = !moving ? 1 : smooth(late(l, i) / .1); return d ? (old ? old.a[l][i] : 0) * (1 - m) + d.a[l][i] * m : 0; }));
+  const W = (d || { W: now.weights }).W;
+  const curve = (l, i, j) => { const x0 = x[l] + r[l], x1 = x[l + 1] - r[l + 1], m = (x0 + x1) / 2; g.moveTo(x0, y[l][i]); g.bezierCurveTo(m, y[l][i], m, y[l + 1][j], x1, y[l + 1][j]); };
+  const along = (l, i, j, u) => { const x0 = x[l] + r[l], x1 = x[l + 1] - r[l + 1], m = (x0 + x1) / 2, v = 1 - u; return [v * v * v * x0 + 3 * v * u * m + u * u * u * x1, y[l][i] + (y[l + 1][j] - y[l][i]) * u * u * (3 - 2 * u)]; };
+  const dot = (X, Y, size, fill) => { g.fillStyle = fill; g.beginPath(); g.arc(X, Y, size, 0, 7); g.fill(); };
+
+  // every connection, barely there
+  g.strokeStyle = ink2; g.globalAlpha = p ? .03 : .075; g.lineWidth = .7; g.beginPath();
+  W.forEach((layer, l) => layer.forEach((from, j) => from.forEach((_, i) => curve(l, i, j))));
+  g.stroke(); g.globalAlpha = 1;
+
+  // those that carry the most, and what runs along them
+  const strong = [];
+  W.forEach((layer, l) => layer.forEach((from, j) => from.forEach((weight, i) => {
+    const v = a[l][i] * weight, mine = p && ((p[0] === l && p[1] === i) || (p[0] === l + 1 && p[1] === j));
+    const size = Math.abs(v) / [3, 2.2, 3][l], q = p ? (mine && size > .02 ? clamp(.15 + size) : 0) : clamp((size - .1) / .9);
+    if (q > .01) strong.push([q, v, l, i, j]);
+  })));
+  strong.sort((m, n) => m[0] - n[0]);
+  for (const [q, v, l, i, j] of strong) { g.strokeStyle = hue(v, Math.min(1, q * 4) * (.10 + .3 * q)); g.lineWidth = .8 + 1.1 * q; g.beginPath(); curve(l, i, j); g.stroke(); }
+  if (moving) {
+    if (dark) g.globalCompositeOperation = "lighter";
+    const leg = Math.floor(pos), part = pos - leg;
+    for (const [q, v, l, i, j] of strong) if (l === leg) for (let n = 0; n < 3; n++) {
+      const u = part * LEG - WAIT * order(l + 1, j) - n * TRAIN / 2;
+      for (let k = 7; k >= 0; k--) { const b = u - k * .022; if (b > 0 && b < 1) dot(...along(l, i, j, b), (1.6 + 2.2 * q) * (1 - k / 9) * (1 - n / 5), hue(v, Math.min(1, q * 5) * (k ? .4 * (1 - k / 8) : .95))); }
+    }
+    g.globalCompositeOperation = "source-over";
+  }
+
+  // the neurons
+  y.forEach((ys, l) => ys.forEach((Y, i) => {
+    const v = a[l][i], size = clamp(Math.abs(v) / (l < 3 ? 7 : 1)), since = late(l, i), lit = moving && since >= 0 ? Math.exp(-3 * since) : 0, tint = alpha => l ? hue(v, alpha) : `rgba(${dark ? "225,232,240" : "70,80,95"},${alpha})`;      // inputs: no colour, they are only numbers
+    if (size > .03) {
+      const R = r[l] * (2.2 + 1.6 * lit), glow = g.createRadialGradient(x[l], Y, r[l] * .6, x[l], Y, R);
+      glow.addColorStop(0, tint(size * (.22 + .5 * lit))); glow.addColorStop(1, tint(0));
+      dot(x[l], Y, R, glow);
+    }
+    dot(x[l], Y, r[l], surface);
+    if (size > .03) dot(x[l], Y, r[l], tint(.15 + .85 * size));
+    g.lineWidth = p && p[0] === l && p[1] === i ? 2.5 : 1.2; g.strokeStyle = p && p[0] === l && p[1] === i ? ink : size > .03 ? tint(.9) : axis; g.beginPath(); g.arc(x[l], Y, r[l], 0, 7); g.stroke();
+  }));
+
+  // names
+  font(12); g.fillStyle = ink2; g.textAlign = "center";
+  ["Inputs", "16 neurons", "8 neurons", "Answers"].forEach((name, l) => g.fillText(name, x[l], 10));
+  const heard = d, told = pos >= 2.98 || !moving ? d : old;
+  ["Now", "Last 4", "Last 32"].forEach((name, s) => {
+    g.textAlign = "left"; g.fillStyle = ink; font(12, 600); g.fillText(name, 0, y[0][4 * s]);
+    ["all", "10 Hz–1 kHz", "1–5 kHz", "5–15 kHz"].forEach((band, k) => {
+      const Y = y[0][4 * s + k];
+      g.textAlign = "right"; font(12); g.fillStyle = ink2; g.fillText(band, x[0] - 72, Y); g.fillStyle = ink; g.fillText(heard ? times(heard.times[s][k]) : "–", x[0] - 20, Y);
+    });
+  });
+  const X = x[3] + 26, best = told ? told.a[3].indexOf(Math.max(...told.a[3].slice(0, 3))) : -1, bar = wide ? 110 : 84;
+  [...ANSWERS, "health"].forEach((name, k) => {
+    const v = told ? 100 * told.a[3][k] : 0, Y = y[3][k], main = k === best;
+    g.textAlign = "left"; g.fillStyle = main ? ink : ink2; font(13, main ? 650 : 400); g.fillText(name, X, Y - 9);
+    g.fillStyle = k === 3 ? ink : main ? ink : ink2; font(13, 600); g.textAlign = "right"; g.fillText(told ? v.toFixed(0) + " %" : "–", X + bar, Y - 9);
+    g.fillStyle = `rgba(${rgb[1]},.14)`; g.beginPath(); g.roundRect(X, Y + 3, bar, 6, 3); g.fill();
+    if (v >= 1) { g.fillStyle = `rgb(${rgb[1]})`; g.beginPath(); g.roundRect(X, Y + 3, bar * v / 100, 6, Math.min(3, bar * v / 200)); g.fill(); }
+  });
+  if (wide) {                                            // and the status the last few answers make
+    const S = told && LEVELS[told.level], colour = css(S ? S[1] : "--none"), X0 = w - 150, Y0 = y[3][1], from = X + bar + 12;
+    for (let k = 0; k < 3; k++) {
+      const Y = y[3][k] + 6, m = (from + X0 - 14) / 2;
+      g.strokeStyle = k === best ? ink2 : axis; g.globalAlpha = k === best ? .8 : .5; g.lineWidth = k === best ? 1.4 : 1; g.beginPath(); g.moveTo(from, Y); g.bezierCurveTo(m, Y, m, Y0, X0 - 14, Y0); g.stroke(); g.globalAlpha = 1;
+      const u = (pos - 3) / .5, q = 1 - u;
+      if (moving && k === best && u > 0 && u < 1) dot(q * q * q * from + 3 * q * u * m + u * u * u * (X0 - 14), Y + (Y0 - Y) * u * u * (3 - 2 * u), 2.6, ink);
+    }
+    dot(X0, Y0, 9, colour);
+    g.textAlign = "left"; g.fillStyle = ink2; font(12); g.fillText("Status", X0 + 20, Y0 - 17);
+    g.fillStyle = ink; font(18, 650); g.fillText(S ? S[0] : "–", X0 + 20, Y0 + 2);
+    g.fillStyle = ink2; font(12); g.fillText("from the last few", X0 + 20, Y0 + 22);
+  }
+  if (net.say) {
+    font(14); const width = g.measureText(net.say).width + 36, X0 = (x[0] + x[3]) / 2, Y0 = h / 2 + 15;
+    g.fillStyle = surface; g.strokeStyle = axis; g.lineWidth = 1; g.beginPath(); g.roundRect(X0 - width / 2, Y0 - 19, width, 38, 19); g.fill(); g.stroke();
+    g.fillStyle = ink; g.textAlign = "center"; g.fillText(net.say, X0, Y0);
+  }
+  const text = { "net-sub": d ? `${now.running ? "Measurement" : "Last measurement:"} ${d.n} at ${d.time}. ` : "", animate: net.move ? "Stop the animation" : "Start the animation" };
+  $("animate").hidden = !now.running;
+  for (const id in text) if ($(id).textContent !== text[id]) $(id).textContent = text[id];
+  const label = "The neural network: 12 inputs, 16 and 8 neurons, 4 answers." + (told ? ` Now: ${ANSWERS.map((name, k) => `${name} ${(100 * told.a[3][k]).toFixed(0)} percent`).join(", ")}.` : "");
+  if (net.label !== label) $("net").setAttribute("aria-label", net.label = label);
+}
+$("net").onmousemove = e => {
+  if (!net.at) return;
+  const b = $("net").getBoundingClientRect(), X = e.clientX - b.left, Y = e.clientY - b.top, { x, y, r } = net.at;
+  let found = null;
+  y.forEach((ys, l) => ys.forEach((v, i) => { if (Math.hypot(X - x[l], Y - v) < r[l] + 7) found = [l, i]; }));
+  pointAt(found, e.clientX, e.clientY);
+};
+function nodeName(l, i) { return l === 0 ? `${SEES[i % 4]}, ${["now", "last 4", "last 32"][i >> 2]}` : l === 3 ? [...ANSWERS, "health"][i] : `neuron ${i + 1} of ${net.at.y[l].length}`; }
+function pointAt(found, X, Y) {
+  if (String(found) !== String(net.point)) { net.point = found; if (!net.frame) paintNet(); }
+  if (!found) return away();
+  const [l, i] = found, name = nodeName(l, i), d = net.now;
+  tip(X, Y, !d ? [["", name]] : l === 0 ? [[times(d.times[i >> 2][i % 4]), name], [d.a[0][i], "as a 4-bit number"]] : l === 3 ? [[d.raw[i].toFixed(2), name + " (the raw output)"]]
+    : [[d.a[l][i], name + " passes on"]]);
+}
+$("net").tabIndex = 0;
+$("net").onkeydown = e => {
+  const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (e.key === "Escape") return pointAt(null);
+  if (!step || !net.at) return;
+  e.preventDefault();
+  let [l, i] = net.point || [0, 0];
+  if (net.point) { l = Math.max(0, Math.min(3, l + step[0])); i = Math.max(0, Math.min(net.at.y[l].length - 1, i + step[1])); }
+  const box = $("net").parentElement; box.scrollLeft = net.at.x[l] - box.clientWidth / 2;
+  const b = $("net").getBoundingClientRect(); pointAt([l, i], b.left + net.at.x[l], b.top + net.at.y[l][i]);
+};
+$("net").onblur = () => pointAt(null);
+function netTable() {
+  const d = net.next, body = $("net-numbers").querySelector("tbody");
+  if (!$("net-numbers").open) return;
+  body.replaceChildren(...(!d || !net.at ? [] : net.at.y.flatMap((ys, l) => ys.map((_, i) => {
+    const tr = el("tr"); el("td", ["Input", "First layer", "Second layer", "Answer"][l], tr); el("td", nodeName(l, i), tr);
+    el("td", l === 0 ? times(d.times[i >> 2][i % 4]) : l < 3 ? "" : (100 * d.a[3][i]).toFixed(0) + " %", tr).className = "num";
+    el("td", l < 3 ? d.a[l][i] : "", tr).className = "num";
+    return tr;
+  }))));
+  if (!body.children.length) el("td", "Nothing yet", el("tr", null, body));
+}
+$("net-numbers").ontoggle = netTable;
+$("net").onmouseleave = () => { net.point = null; away(); if (!net.frame && net.at) paintNet(); };
 function lists() {
   $("events").replaceChildren(...now.events.slice().reverse().map(e => {
     const li = el("li"), title = el("b");
@@ -376,18 +556,20 @@ function lists() {
     return li;
   }));
   if (!now.events.length) el("li", "Nothing yet", $("events")).className = "sub";
+  $("count").textContent = `(${rows.length.toLocaleString("en")})`;
   if ($("numbers").open) $("numbers").querySelector("tbody").replaceChildren(...rows.slice(-200).reverse().map(r => {
     const tr = el("tr");
-    for (const v of [r.time, r.level == null ? "Set-up" : LEVELS[r.level][0], r.health == null ? "–" : r.health.toFixed(0) + " %", times(r.loud), g3(r.rms) + " g", rpm(r.rpm) + " rpm"]) el("td", v, tr);
+    for (const v of [r.time, r.level == null ? "Set-up" : LEVELS[r.level][0], r.health == null ? "–" : r.health.toFixed(0) + " %", times(r.loud), g3(r.rms), rpm(r.rpm)]) el("td", v, tr);
+    [...tr.cells].slice(2).forEach(td => td.className = "num");
     return tr;
   }));
 }
 function draw() {
   if ($("view").hidden) return;
-  tiles(); network(); lists(); statusStrip(); pictures();
+  tiles(); network(); netTable(); lists(); statusStrip(); pictures();
   overTime("p-health", "health", 0, 100, [0, 50, 100], t => t + " %");
   const hi = Math.max(3, most(rows.map(r => r.loud), 1) * 1.15);
-  overTime("p-loud", "loud", .7, hi, [1, 2, 5, 10, 20, 50].filter(t => t < hi), t => t + "×", true);
+  overTime("p-loud", "loud", .7, hi, [1, 2, 5, 10, 20, 50].filter(t => t < hi), t => t + "×", true, [2, "faulty, if it lasts"]);
   const g = most(rows.map(r => r.rms), 1e-6) * 1.1;
   overTime("p-rms", "rms", 0, g, steps(g), t => t);
 }
@@ -412,11 +594,12 @@ async function choices() {
   choices.done = true;
   options($("file"), [["", ...c.files.map(f => [f, f])]]); $("file-row").hidden = !c.files.length;
   $("machines").replaceChildren(...c.machines.map(m => { const o = el("option"); o.value = m; return o; }));
+  $("saved").hidden = !c.saved;
   aboutBearing();
 }
 function aboutBearing() {
   const b = $("bearing"), training = b.selectedOptions[0]?.parentElement.label === "Training bearings";
-  $("about-bearing").textContent = !b.value ? "There are no recordings in modelV5/data." : !training ? `The network never trained on ${b.value}.`
+  $("about-bearing").textContent = !b.value ? "The recordings are not on this computer. Close this and start the dashboard whose name ends in \"(no data needed)\"." : !training ? `The network never trained on ${b.value}.`
     : $("board").value ? `The board's network was trained on ${b.value}, so this is no test of it.` : `${b.value} is shown by the network that never saw it, as in the tests.`;
 }
 async function look_for(audio) {
@@ -470,6 +653,7 @@ function show() {
   const on = now.title != null, going = on && now.running, start = !going && (!on || wanted);
   if (start && $("start").hidden) { choices(); kindChoice(); }
   $("start").hidden = !start; $("view").hidden = !on;
+  if (on !== show.on) { if (show.on !== undefined || on) $("tests").open = !on; show.on = on; }
   $("title").textContent = on ? now.title : "modelV5"; $("state").textContent = !on ? "" : going ? (now.paused ? "paused" : "running") : "ended";
   $("stop").hidden = !going; $("pause").hidden = $("speed-l").hidden = !going || !now.speed; $("new").hidden = going || start;
   $("pause").textContent = now.paused ? "Go on" : "Pause"; if (document.activeElement !== $("speed")) $("speed").value = now.speed;
@@ -480,21 +664,22 @@ async function follow() {
     const s = await get(`/api/state?run=${run}&since=${rows.length}`);
     if (s.run !== run) { run = s.run; rows = []; drawn = ""; }
     if (s.rows) rows.push(...s.rows);
-    now = s; show();
+    $("lost").hidden = true; now = s; show();
     const key = JSON.stringify([rows.length, s.events?.length, s.running, s.board]);
     if (key !== drawn && s.title != null) { drawn = key; draw(); }
-  } catch (e) { $("state").textContent = "the program is not running: start it again"; }
+  } catch (e) { if (e instanceof TypeError && /fetch|network/i.test(e.message)) { $("lost").hidden = false; $("state").textContent = "not connected"; cancelAnimationFrame(net.frame); net.frame = 0; } else console.error(e); }
   setTimeout(follow, 500);
 }
 get("/api/results").then(t => {
   if (!t.rows) return;
-  const head = el("tr", null, $("results").tHead); ["", ...t.columns].forEach(v => el("th", v, head));
-  for (const [name, ...values] of t.rows) { const tr = el("tr", null, $("results").tBodies[0]); el("th", name, tr); values.forEach(v => el("td", v, tr)); }
+  const head = el("tr", null, $("results").tHead); ["", ...t.columns].forEach((v, k) => el("th", v, head).className = k ? "num" : "");
+  for (const [name, ...values] of t.rows) { const tr = el("tr", null, $("results").tBodies[0]); el("th", name, tr); values.forEach(v => el("td", v, tr).className = "num"); }
 });
 addEventListener("resize", draw);
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
 $("numbers").ontoggle = lists_if;
 function lists_if() { if (!$("view").hidden) lists(); }
+new IntersectionObserver(([e]) => $("chip").hidden = e.isIntersecting || $("view").hidden).observe($("word"));     // the status, once its tile is out of sight
 follow();
 </script>
 </body>
