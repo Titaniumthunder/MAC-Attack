@@ -1,9 +1,15 @@
 # Machine Guardian model documents: reading order
 
 Every document about the Machine Guardian model is in this folder, numbered in the order the work happened, so reading
-01, 02, 03, ... follows our progress; the highest number is the newest document. **The current model** is
-`13_modelV2_bearing_status_and_health.pdf`, the frozen modelV2 (its code was removed from the repo on 1 Dec 2026; `modelV4/` now runs modelV3, `17_modelV3_how_it_works.pdf`); `14` is a review of it, `15` is its first run on the ZedBoard, and `16` runs both models on the Tiny-TPU chip RTL. Lettered files (`07a`, `02b`) are
-supporting records for the document with the same number and sit in a `supporting_*` subfolder.
+01, 02, 03, ... follows our progress; the highest number is the newest document. Lettered files (`07a`, `02b`) are
+supporting records for the document with the same number and sit in a `supporting_*` subfolder. Number 19 was never written.
+
+**Where to start (7 Dec 2026):**
+
+| | Read |
+|---|---|
+| **The model in use:** modelV3's INT4 network inside modelV4's software, on the PC and on both boards | `20_modelV4_full_development_report.pdf` (how we got there), `17_modelV3_how_it_works.pdf` (the network) |
+| **The newest model:** modelV5, where the network alone decides the status. Tested on recordings and in the chip simulator, not yet on a board | `21_modelV5_network_only_status.pdf` |
 
 ## The progression
 
@@ -23,11 +29,14 @@ supporting records for the document with the same number and sit in a `supportin
 | 10 | `10_Training_run3.pdf` | 3 Nov | Run 3 | 7 bearings (4 new), 5 configurations, nested leave-one-bearing-out; **configuration E chosen**; much steadier; 6 of 7 bearings caught; still not earlier than the anomaly detector | a one-document summary of the Run 3 model (12) |
 | 11 | `11_Development_history_Ottawa_to_Run3.pdf` | 3 Nov | Full history | one long document covering 01–10 | – |
 | 12 | `12_Run3_model_summary.pdf` | 9 Nov | Run 3 model summary | the Run 3 model (configuration E) on its own: data, inputs, 850 parameters, training, outputs, results, hardware (was `00_Current_model`) | B12 is never caught, and the health head was never trained |
-| 13 | `13_modelV2_bearing_status_and_health.pdf` | 10 Nov | **modelV2: the current model (frozen)** | 13 → 32 → 16 → 4 (1,044 parameters): status (healthy / developing / faulty) + a trained health %; faulty trained from the detector's onset, baseline restart after a step; 7 of 7 development bearings caught (B12 included), 0 healthy rows alarmed; **locked test run once: 4 of 4**; INT8 and RTL bit-exact, 474 cycles (2.21 µs). Not yet on the board | run on the ZedBoard (`MAC_model_V2` SDK app) |
+| 13 | `13_modelV2_bearing_status_and_health.pdf` | 10 Nov | **modelV2 (frozen)** | 13 → 32 → 16 → 4 (1,044 parameters): status (healthy / developing / faulty) + a trained health %; faulty trained from the detector's onset, baseline restart after a step; 7 of 7 development bearings caught (B12 included), 0 healthy rows alarmed; **locked test run once: 4 of 4**; INT8 and RTL bit-exact, 474 cycles (2.21 µs). Not yet on the board | run on the ZedBoard (`MAC_model_V2` SDK app) |
 | 14 | `14_modelV2_review_session.pdf` | 11 Nov | Review of modelV2 | ran on a PC (raw B03 replay, bit-exact, RTL on xsim); accuracy / precision / recall / F1 (about 99 %, labels from the detector); health index 4–7 points from its target; **on B02–B04 the network makes the same calls as the anomaly detector alone** | run it on the board; report a detector-only baseline; try features that could warn earlier |
 | 15 | `15_ZedBoard_run_modelV2_and_TinyTPU.pdf` | 16 Nov | **Both models on the ZedBoard** | modelV2 and the professor's Tiny-TPU RSCL model (INT4 8-4-2) on the MAC Attack accelerator (`mac_attack_accel_MLP`) on the board; no RTL change, each model gets an interface (`modelV2/hardware.py`; new `tinytpu/mac_mlp/export_mac_mlp.py`); **modelV2 4/4, Tiny-TPU 5/5, every sum exact**; 474 clocks per modelV2 row, as in simulation; the 64 test rows mapped to their bearings and the health % explained | Release-build speedup; both models on the Tiny-TPU V2 chip RTL (`tinytpu/fpga_zed_v2`); a single-bearing test export |
 | 16 | `16_TinyTPU_V1_V2_ZedBoard_run.pdf` | 16 Nov | **Both models on the Tiny-TPU chip RTL** | the same models, rows and checks as 15 on Tiny-TPU Version 1 (`tinytpu/fpga_zed`, 1 INT4 PE, 100 MHz) and Version 2 (`tinytpu/fpga_zed_v2`, 2 INT8 PEs, 50 MHz: 100 MHz missed timing) on the ZedBoard; **V2: modelV2 3/3, Tiny-TPU model 3/3, hardware test 8/8; V1: Tiny-TPU model 2/2, hardware test 5/5**; every sum and prediction identical to 15 and to simulation; the ARM alone is faster (bus-bound, as expected); board screenshots in `supporting_tinytpu_board_run/` | commit; Tiny Tapeout build of V2; train the Tiny-TPU model on real Ottawa data |
+| 17 | `17_modelV3_how_it_works.pdf` | 23 Nov | **modelV3: the network in use** | modelV2's network trained again in INT4 (13 → 32 → 16 → 4, 1,044 parameters) for Tiny-TPU Version 1, which multiplies 4-bit numbers; how it works, from the vibration to the status | run it on a live sensor (modelV4) |
 | 18 | `18_modelV4_sensor_chain_simulation.md` | 30 Nov | **modelV4: our sensor chain, simulated** | the equipment list's chain (EVAL-ADXL1005Z into the EVAL-AD7988-1-PMDZ 16-bit Pmod ADC) simulated on the development data; **modelV3 FP32 and INT4 keep every result** (21/21 end stages, 0/3150 healthy rows alarmed, Ottawa 1.00 / 1.00), so no retrain; ADC at 96 kSPS, not 42; sensor supply matched to the Pmod's VREF; single axis radial and horizontal; 100-measurement startup baseline; C feature spec and test vectors for the ZCU104 (`modelV4/chainsim/`) | measure VREF; Hall-sensor rpm; ZCU104 software; first run on the real parts |
+| 20 | `20_modelV4_full_development_report.pdf` | 5 Dec | **modelV4: the full history** | everything from the first Ottawa model to the system in use, with what is still used and what is not; its accuracy, precision, recall and F1; what is verified on the boards | the detector, not the network, decides most of the status |
+| 21 | `21_modelV5_network_only_status.pdf` | 6 Dec, updated 7 Dec | **modelV5: the newest model** | 12 → 16 → 8 → 4 (380 parameters, INT4): the network alone decides the status. On the 7 development bearings every failure caught, status changes while healthy down from 316 to 8, no false Warning; **on 3 new bearings every failure caught, 2 of 3 fair tests passed**; a simple rule does about as well; bit-exact in the chip simulator | run it on a board and on a real motor |
 
 ## In one paragraph
 
@@ -37,12 +46,16 @@ Paderborn run-to-failure bearings (03) and built a label-free anomaly detector a
 850-parameter multi-task network that fits our 8 × 8 accelerator (05). Then we checked what the dataset documents
 actually prove, locked away four test bearings (06), and labelled only what the documents support: a healthy start and
 a damaged end (07). Three training runs followed. Run 1 worked but flickered (08). Run 2 latched the alarm (09). Run 3
-added four bearings, regularisation and log-compressed inputs, and produced the current model (10, summarised in 00).
+added four bearings, regularisation and log-compressed inputs, and produced the Run 3 model (10, summarised in 12).
 That model is stable, runs in 1.78 µs on the accelerator in simulation and catches 6 of 7 bearings, but it does not yet
-warn earlier than the anomaly detector (summarised in 12). modelV2 (13) changed the labels (faulty from the detector's
+warn earlier than the anomaly detector. modelV2 (13) changed the labels (faulty from the detector's
 onset onward, not only the last 5 rows), added a trained health % and a status ladder, caught B12, and was frozen and run
 once on the locked test bearings (4 of 4 caught, no false alarms). Its alarm follows the anomaly detector closely
-because the detector's score is one of its inputs.
+because the detector's score is one of its inputs. It ran on the ZedBoard, and so did the professor's small Tiny-TPU model
+(15, 16). modelV3 (17) is modelV2's network trained again in INT4 for Tiny-TPU Version 1, and modelV4 is the software around
+it: the live sensor, the dashboard and the link to the boards (18, 20). That is what is in use today. In it the detector still
+decides Normal, Anomaly and Warning. modelV5 (21) leaves the detector out: the network alone decides the status, with far
+fewer false alarms and less flicker in our tests, but it has not run on a board yet.
 
 ## Other folders
 
@@ -50,6 +63,8 @@ because the detector's score is one of its inputs.
 |---|---|
 | `supporting_label_review/` | 07a review packet, 07b review step report, 07c wording revision, 07d review instructions, 07e instructions report |
 | `supporting_single_accel/` | 02a model report, 02b accelerometer comparison, 02c INT8 / RTL report (moved from `model/SINGLE_ACCEL_*.md`, 11 Nov) |
+| `supporting_tinytpu_board_run/` | 16a–e screenshots of the board run |
+| `supporting_modelV4_history/` | pictures for 20 |
 | `superseded/` | version 1 of the development history (Ottawa to Run 2), replaced by 11. Kept as a record |
 
 ## Where the old file names went (9 and 11 Nov reorganisation)
@@ -83,8 +98,8 @@ Older reports and source files still mention the former names.
 
 ## Adding the next document
 
-Give it the next number (`15_...`), the date in the table above, one line of what it established and what it led to,
-and, if it describes a new model, update "The current model" at the top. Never renumber old files: the numbers are the record
+Give it the next number (`22_...`), the date in the table above, one line of what it established and what it led to,
+and, if it describes a new model, update "Where to start" at the top. Never renumber old files: the numbers are the record
 of the order. A document that replaces an older one keeps its own number; move the old one into `superseded/` only if
 it is wrong, not just because it is old.
 
@@ -118,3 +133,4 @@ The builder scripts (in `model/report/` unless shown) write to these names:
 | 15 | `15_ZedBoard_run_modelV2_and_TinyTPU.html`, printed with Chrome: `chrome --headless=new --no-pdf-header-footer --print-to-pdf=15_ZedBoard_run_modelV2_and_TinyTPU.pdf 15_ZedBoard_run_modelV2_and_TinyTPU.html` |
 | 16 | `16_TinyTPU_V1_V2_ZedBoard_run.html`, printed with Chrome the same way as 15 |
 | 18 | exported from a Claude Doc (no builder script); code and results in `modelV4/chainsim/` |
+| 20 and 21 | their `.md` files, with the style of `modelV4/base/report/pro_report.py`, printed with Chrome (the two short build scripts are not in the repo) |

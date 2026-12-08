@@ -73,11 +73,29 @@ The health % is the middle one of the network's last 9 health values and never g
 
 12 inputs, two hidden layers of 16 and 8, and 4 outputs: 380 parameters. The weights are INT4, whole numbers from -7 to 7, because that is what the TPU multiplies. The TPU does every multiplication and sum, and the processor rescales the results between the layers.
 
+The model in use has 1,044 parameters. modelV5 is smaller because a bigger network was hardly better. During development, eight sizes were tried on the 7 bearings. All of them caught every failure, without a false Warning or Failing. This is the old size next to the chosen one, 10 networks of each:
+
+| Hidden layers | 32 and 16 (old size) | 16 and 8 (chosen) |
+|---|---|---|
+| Parameters | 1,012 | **380** |
+| TPU commands per measurement | 1,064 | **408** |
+| Failures caught | all | all |
+| False Warnings and false Failings | none | none |
+| Harder tests (a short set-up, or a sensor that reads wrong): measurements with a false Warning | **97** | 112 |
+
+The last row is the average per network. Training the small one twice as long, as for the final networks, brought it down to 74. The bigger one was not trained that long. These trials are not kept.
+
 ### 4.4 How it learned
 
 - **Data.** 7 Paderborn bearings that ran until they failed. Each test network learned from 6 of them and was tested on the seventh.
 - **The right answers** were judged with hindsight, from the whole recording. Damage starts when the vibration has risen to 1.25 times healthy and stays up. It is "developing" from 1.41 times and "faulty" from 2 times. The detector plays no part.
 - **Simulated faults.** 5 of the 7 bearings went from healthy to faulty in about a minute, so there are few examples of slow damage. Training adds made-up slow rises and passing knocks to real healthy measurements. All testing is on real failures.
+
+### 4.5 The live screen
+
+It opens in the browser with a double-click, on Windows and on a Mac. There are two versions of each: one plays the recordings on the computer, the other needs no recordings and plays the saved measurements. Both give the same results, and both can use live sensors.
+
+The picture "Inside the network" shows each measurement going through the network. It is not only decoration: the numbers are the ones the network computed, and an automatic test checks that on every measurement of B05. The picture runs far slower than the network does.
 
 ## 5. What was improved
 
@@ -331,7 +349,8 @@ B01 was tested too, and all 3 networks caught its failure without a false alarm.
 - **One test rig, which replays its programme.** Some bearings ran at the very same speeds: B02 and B03, B04 and B05, B10 and B11. So being tested on one of a pair shows a new bearing, but not new running conditions. The networks trained without B04 and B11 did about as well on B05 and B10. The other rig's recordings (Ottawa) were only used as a check. Both models got all of them right.
 - **A disturbance of 3 measurements or more** counts as a fault and leaves Failing on.
 - **Redo the set-up** if the sensor was moved, or if the machine mostly ran idle during the first 300 measurements. Otherwise a false Warning can come on and stay.
-- **One change since the fair tests:** Failing now stays shown when the machine stops. No reported result changes, but `pipeline.py` no longer matches the fingerprint recorded with the tests.
+- **Two changes since the fair tests.** Failing now stays shown when the machine stops, and an error with newer versions of pandas, a Python library, was fixed. The tests in sections 6.2 to 6.4 and 7 were run again on 7 December with the same results, but `pipeline.py` no longer matches the fingerprint recorded with the fair tests.
+- **Mac.** The first use on a Mac, on 7 December, found two bugs: the files to double-click were not allowed to run, and the program stopped at the end of the set-up with a newer pandas. Both are fixed, but a whole run on a Mac has not been confirmed yet.
 - **Speed.** The healthy level only adjusts for speed if the speed varied during the set-up. Much slower than in the set-up, damage can be missed.
 - **Not done:** a run on a board and on a real machine. modelV4's separate temperature rule is not part of modelV5.
 - The locked test bearings (Paderborn B06, B07, B13, B17 and Ottawa 4, 7, 15, 19) have not been touched.
@@ -344,7 +363,7 @@ B01 was tested too, and all 3 networks caught its failure without a false alarm.
 | `prep.py` | Recordings to inputs and right answers (`data/`) |
 | `pipeline.py` | Healthy level, network inputs, status shown. `monitor()` is the part the live program uses |
 | `live.py`, `board.py` | The live program, and its link to a board |
-| `dashboard/` | The live screen: double-click `Start Machine Guardian V5.bat` |
+| `dashboard/` | The live screen (section 4.5). Double-click a `.bat` file on Windows or a `.command` file on a Mac. Those with "no data needed" in the name need no recordings |
 | `simulate.py` | Simulated faults for training |
 | `int4.py` | The network, and the INT4 calculation the TPU does |
 | `train.py` | Training. Makes a new folder in `runs/` |
