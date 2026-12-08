@@ -106,7 +106,7 @@ def quietest(R):
     """How much quieter the healthy level has become since the set-up (ln). Per feature: the lowest median of QUIET_N rows so
     far against the first such median, from 0 down to ln QUIET_X. After RUN_IN rows it stays."""
     m = pd.DataFrame(R).rolling(c.QUIET_N, min_periods=c.QUIET_N).median()
-    change = (m - m.bfill().iloc[0]).fillna(0).to_numpy()
+    change = (m - m.bfill().iloc[0]).fillna(0).to_numpy(copy=True)      # a copy: pandas 3's own must not be changed
     change[c.REF_N + c.RUN_IN:] = 0
     return np.clip(np.minimum.accumulate(change, axis=0), np.log(c.QUIET_X), 0)
 
