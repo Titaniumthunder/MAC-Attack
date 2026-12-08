@@ -22,9 +22,10 @@ def rows():
 # ---------- data ----------
 
 def test_modelV4_unchanged():
-    """modelV5 never changes modelV4/: git sees no change or new file there, and writable() refuses it."""
+    """modelV5 never changes modelV4/: git sees no change or new file there (but for its dashboard, whose page got modelV5's picture of
+    the network), and writable() refuses it."""
     for args in (("status", "--porcelain"), ("diff", "HEAD")):
-        r = subprocess.run(["git", *args, "--", str(c.V4.relative_to(c.REPO))], cwd=c.REPO, capture_output=True, text=True)
+        r = subprocess.run(["git", *args, "--", "modelV4", ":(exclude)modelV4/dashboard"], cwd=c.REPO, capture_output=True, text=True)
         assert r.returncode == 0 and r.stdout == ""
     for p in (c.V4 / "x.txt", c.MODEL / "x.txt"):
         with pytest.raises(RuntimeError):

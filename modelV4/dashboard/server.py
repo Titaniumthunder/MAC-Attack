@@ -159,7 +159,7 @@ class Controller:
         else:
             raise ValueError(f"unknown source {kind!r}")
         if net is self.model:                       # the export: say what it was trained on
-            name, hist, floor, fn = live.load_model(self.model)
+            name, hist, floor, fn = E.load_model(self.model)
             seen = (f"{bearing} was never used in training" if kind in ("replay", "ottawa", "saved") and bearing not in c.PAD_DEV
                     else f"trained on {bearing}" if kind in ("replay", "saved") else "the model that runs on our motor")
             net = (f"deployed model ({name}; trained on all 7 development bearings; {seen})", hist, floor, fn)

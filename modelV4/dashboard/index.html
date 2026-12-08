@@ -11,7 +11,7 @@
   --ink: #0b0b0b; --ink2: #52514e; --ink3: #7a7975;
   --s1: #2a78d6; --s1-soft: rgba(42,120,214,.16); --s2: #eb6834;
   --good: #0ca30c; --warning: #fab219; --serious: #ec835a; --critical: #d03b3b;
-  --band: rgba(42,120,214,.07);
+  --band: rgba(42,120,214,.07); --blue-rgb: 42,120,214; --minus-rgb: 214,58,58;
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
@@ -19,6 +19,7 @@
     --bg: #111110; --surface: #1a1a19; --border: #2e2e2c; --grid: #262624; --axis: #55544f;
     --ink: #f0efec; --ink2: #c3c2b7; --ink3: #8f8e88;
     --s1: #3987e5; --s1-soft: rgba(57,135,229,.22); --s2: #d95926; --band: rgba(57,135,229,.10);
+    --blue-rgb: 57,135,229; --minus-rgb: 235,96,96;
   }
 }
 :root[data-theme="dark"] {
@@ -26,6 +27,7 @@
   --bg: #111110; --surface: #1a1a19; --border: #2e2e2c; --grid: #262624; --axis: #55544f;
   --ink: #f0efec; --ink2: #c3c2b7; --ink3: #8f8e88;
   --s1: #3987e5; --s1-soft: rgba(57,135,229,.22); --s2: #d95926; --band: rgba(57,135,229,.10);
+    --blue-rgb: 57,135,229; --minus-rgb: 235,96,96;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -72,8 +74,16 @@ td.num { font-variant-numeric: tabular-nums; }
 .opts label { display: flex; gap: 6px; align-items: center; }
 button.primary { background: var(--s1); color: #fff; border-color: var(--s1); padding: 8px 26px; font-weight: 600; font-size: 14px; }
 button.primary:disabled { opacity: .5; cursor: default; }
+.between { display: flex; gap: 4px 16px; align-items: baseline; justify-content: space-between; flex-wrap: wrap; }
+.netbox { overflow-x: auto; }
+#net { height: 640px; min-width: 700px; border-radius: 4px; }
+#net:focus-visible { outline: 2px solid var(--s1); outline-offset: -2px; }
+#net-card .legend i { border-radius: 50%; width: 8px; height: 8px; }
+button.quiet { border: 0; background: none; color: var(--ink2); padding: 2px 6px; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+.swipe { display: none; }
 [hidden] { display: none !important; }
 @media (max-width: 1100px) { .tiles { grid-template-columns: repeat(3, 1fr); } .grid2 { grid-template-columns: 1fr; } }
+@media (max-width: 780px) { .swipe { display: block; } }
 </style>
 </head>
 <body>
@@ -152,6 +162,13 @@ button.primary:disabled { opacity: .5; cursor: default; }
     <div class="card"><h2>Inference on this PC</h2><div class="big" id="lat">–</div><div class="sub" id="lat-sub">&nbsp;</div></div>
   </section>
 
+  <section class="card" id="net-card" hidden><div class="between"><h2>Inside the network</h2><span class="sub" id="net-sub"></span></div>
+    <div class="sub swipe">Swipe the picture sideways to see the answers.</div>
+    <div class="netbox"><canvas id="net" role="img" tabindex="0"></canvas></div>
+    <div class="between" style="align-items:center"><div class="legend" style="margin:0"><span><i style="background:rgb(var(--blue-rgb))"></i>pushes the next neuron up</span>
+      <span><i style="background:rgb(var(--minus-rgb))"></i>pulls it down</span><span>brighter: stronger (the weakest are not shown)</span></div><button class="quiet" id="animate"></button></div>
+    <div class="note">The detector decides Normal, Anomaly and Warning. The network adds Failing ("faulty" 3 times in a row) and the health. Left: how far each input is from healthy (z), the detector's score ÷ threshold, and the speed.</div></section>
+
   <section class="grid2">
     <div class="stack">
       <div class="card"><h2>Health % over time</h2><canvas id="c-health" height="200"></canvas></div>
@@ -192,7 +209,7 @@ const rows = []; let st = null, latest = null, lastI = -1;
 
 // ------------------------------------------------------------ chart helpers
 function setup(cv) {
-  const r = window.devicePixelRatio || 1, w = cv.clientWidth, h = +cv.getAttribute("height");
+  const r = window.devicePixelRatio || 1, w = cv.clientWidth, h = +(cv.dataset.h = cv.dataset.h || cv.getAttribute("height"));      // remembered: setting cv.height changes the attribute
   if (cv.width !== Math.round(w * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); cv.style.height = h + "px"; }
   const g = cv.getContext("2d"); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h);
   g.font = "11px system-ui, sans-serif"; g.textBaseline = "middle";
@@ -320,6 +337,178 @@ function zbars() {
 }
 function roundRect(g, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 
+// ------------------------------------------------------------ inside the network
+// The network itself: 13 inputs, 32 and 16 neurons, 4 answers. Each new measurement runs through it once, as it is computed: layer
+// after layer and, as on the TPU, neuron after neuron from the top. What is drawn on a line is what that connection adds to its neuron
+// (the number that comes in times the weight), and a neuron changes when all of that has arrived. Only much slower than it really is.
+const CLASSES = ["healthy", "developing", "faulty"], stillPlease = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const net = { now: null, before: null, next: null, phase: 1, last: 0, frame: 0, point: null, move: !stillPlease };   // now: the measurement whose pulse is running
+const clamp = v => Math.max(0, Math.min(1, v)), smooth = v => (v = clamp(v)) * v * (3 - 2 * v);
+const running = () => st && !st.done && !st.stopped;
+function inputNames() { const f = st.features, last = `last ${st.history}`; return [...f.map(n => [n, "now"]), ["score", "detector"], ...[0, 5, 6, 2].map(k => [f[k], last]), ["rpm", "speed"]]; }
+const inputText = (v, i) => i === 7 ? v.toFixed(2) + "×" : i === 12 ? Math.round(v).toLocaleString() : (v >= .05 ? "+" : v <= -.05 ? "−" : "") + Math.abs(v).toFixed(1);
+function resetNet() { cancelAnimationFrame(net.frame); Object.assign(net, { now: null, before: null, next: null, phase: 1, frame: 0, point: null }); }
+function network() {
+  $("net-card").hidden = !st.weights; if (!st.weights) return resetNet();
+  const r = rows[rows.length - 1], f = r && latest && latest.i === r.i && latest.flow;
+  if (f) {
+    const top = Math.max(...f[3].slice(0, 3)), e = f[3].slice(0, 3).map(v => Math.exp(v - top)), sum = e[0] + e[1] + e[2];
+    net.next = { a: [f[0], f[1], f[2], [...e.map(v => v / sum), 1 / (1 + Math.exp(-f[3][3]))]], raw: f[3], inputs: latest.inputs, level: r.level, score: r.s_over_tau, n: r.i, time: r.time };
+  }
+  net.say = net.next ? "" : "It starts when the baseline is ready";
+  if (net.next && !running() && !net.now) net.now = net.before = net.next;      // it was over before this page was opened
+  if (!net.next || !net.move) { cancelAnimationFrame(net.frame); net.frame = 0; net.now = net.before = net.next; net.phase = 1; paintNet(); }
+  else if (!net.frame) { if (!net.now || net.now.n !== net.next.n) pulse(); else { net.phase = 1; paintNet(); } }
+}
+function pulse() { net.before = net.now; net.now = net.next; net.phase = 0; net.last = performance.now(); net.frame = net.frame || requestAnimationFrame(flowing); }
+function flowing(t) {
+  const dt = Math.min(100, Math.max(0, t - net.last));
+  net.last = t;
+  if (!st || !net.now) { net.frame = 0; return; }
+  if (!st.paused || !running()) net.phase += dt / (st.speed > 5 ? 2000 : 3200);
+  net.frame = requestAnimationFrame(flowing);
+  if (net.phase >= 1 && net.next.n !== net.now.n) pulse();
+  else if (net.phase >= 1) { cancelAnimationFrame(net.frame); net.frame = 0; net.phase = 1; }       // still, until there is a new one
+  paintNet();
+}
+$("animate").onclick = () => { net.move = !net.move; network(); };
+function netPlaces(w, h) {
+  const wide = w > 1000, x = [wide ? 250 : 222, 0, 0, w - (wide ? 400 : 180)], top = 44, bottom = h - 14;
+  x[1] = x[0] + (x[3] - x[0]) * .4; x[2] = x[0] + (x[3] - x[0]) * .74;
+  const spread = (n, room) => Array.from({ length: n }, (_, k) => (top + bottom) / 2 + (k - (n - 1) / 2) * Math.min(room, (bottom - top) / n));
+  const gap = k => k < 7 ? 0 : k < 8 ? 1 : k < 12 ? 2 : 3, inputs = Array.from({ length: 13 }, (_, k) => top + 14 + (bottom - top - 28) * (k + .7 * gap(k)) / 14.1);
+  return { wide, x, y: [inputs, spread(32, 18), spread(16, 34), spread(4, 88)], r: [6, 5, 7, 11] };
+}
+function netPaper() {
+  const c = $("net"), w = c.clientWidth, h = c.clientHeight, k = devicePixelRatio || 1, g = c.getContext("2d");
+  if (c.width !== Math.round(w * k) || c.height !== Math.round(h * k)) { c.width = Math.round(w * k); c.height = Math.round(h * k); }
+  g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, w, h); g.textBaseline = "middle"; g.lineCap = "round"; g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+  return { g, w, h };
+}
+function paintNet() {
+  const { g, w, h } = netPaper(), { wide, x, y, r } = net.at = netPlaces(w, h), d = net.now, old = net.before, p = net.point, W = st.weights;
+  const ink = css("--ink"), ink2 = css("--ink2"), axis = css("--axis"), surface = css("--surface"), dark = css("color-scheme") === "dark", rgb = [css("--minus-rgb"), css("--blue-rgb")];
+  const hue = (v, alpha) => `rgba(${rgb[v > 0 ? 1 : 0]},${alpha})`, font = (size, weight = 400) => g.font = `${weight} ${size}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+  const pos = 3.5 * net.phase, moving = d && net.frame, WAIT = .9, TRAIN = .2, LEG = 1 + WAIT + TRAIN;      // pos: where it is. 0 at the inputs, 3 at the answers
+  const order = (l, j) => j / (y[l].length - 1), late = (l, i) => pos - (l ? l - 1 + (1 + WAIT * order(l, i)) / LEG : 0);     // late: since when a neuron has its new value
+  const a = y.map((ys, l) => ys.map((_, i) => { const m = !moving ? 1 : smooth(late(l, i) / .1); return d ? (old ? old.a[l][i] : 0) * (1 - m) + d.a[l][i] * m : 0; }));
+  const curve = (to, l, i, j) => { const x0 = x[l] + r[l], x1 = x[l + 1] - r[l + 1], m = (x0 + x1) / 2; to.moveTo(x0, y[l][i]); to.bezierCurveTo(m, y[l][i], m, y[l + 1][j], x1, y[l + 1][j]); };
+  const along = (l, i, j, u) => { const x0 = x[l] + r[l], x1 = x[l + 1] - r[l + 1], m = (x0 + x1) / 2, v = 1 - u; return [v * v * v * x0 + 3 * v * u * m + u * u * u * x1, y[l][i] + (y[l + 1][j] - y[l][i]) * u * u * (3 - 2 * u)]; };
+  const dot = (X, Y, size, fill) => { g.fillStyle = fill; g.beginPath(); g.arc(X, Y, size, 0, 7); g.fill(); };
+
+  // every connection, barely there (a picture of its own: it stays the same, and this is drawn 60 times a second)
+  const key = [w, h, devicePixelRatio, ink2].join();
+  if (net.key !== key) {
+    const c = net.all = document.createElement("canvas"), k = devicePixelRatio || 1, q = c.getContext("2d"); net.key = key;
+    c.width = Math.round(w * k); c.height = Math.round(h * k); q.scale(k, k); q.strokeStyle = ink2; q.lineWidth = .7; q.beginPath();
+    W.forEach((layer, l) => layer.forEach((from, j) => from.forEach((_, i) => curve(q, l, i, j)))); q.stroke();
+  }
+  g.globalAlpha = p ? .025 : .05; g.drawImage(net.all, 0, 0, w, h); g.globalAlpha = 1;
+
+  // those that carry the most, and what runs along them
+  const strong = [];
+  W.forEach((layer, l) => layer.forEach((from, j) => from.forEach((weight, i) => {
+    const v = a[l][i] * weight, mine = p && ((p[0] === l && p[1] === i) || (p[0] === l + 1 && p[1] === j));
+    const size = Math.abs(v) / [1.5, .95, 2][l], q = p ? (mine && size > .02 ? clamp(.15 + size) : 0) : clamp((size - .3) / .7);
+    if (q > .01) strong.push([q, v, l, i, j]);
+  })));
+  strong.sort((m, n) => m[0] - n[0]);
+  for (const [q, v, l, i, j] of strong) { g.strokeStyle = hue(v, Math.min(1, q * 4) * (.10 + .3 * q)); g.lineWidth = .8 + 1.1 * q; g.beginPath(); curve(g, l, i, j); g.stroke(); }
+  if (moving) {
+    if (dark) g.globalCompositeOperation = "lighter";
+    const leg = Math.floor(pos), part = pos - leg;
+    for (const [q, v, l, i, j] of strong) if (l === leg) for (let n = 0; n < 3; n++) {
+      const u = part * LEG - WAIT * order(l + 1, j) - n * TRAIN / 2;
+      for (let k = 7; k >= 0; k--) { const b = u - k * .022; if (b > 0 && b < 1) dot(...along(l, i, j, b), (1.5 + 1.9 * q) * (1 - k / 9) * (1 - n / 5), hue(v, Math.min(1, q * 5) * (k ? .4 * (1 - k / 8) : .95))); }
+    }
+    g.globalCompositeOperation = "source-over";
+  }
+
+  // the neurons
+  y.forEach((ys, l) => ys.forEach((Y, i) => {
+    const v = a[l][i], size = clamp(Math.abs(v) / (l < 3 ? 7 : 1)), since = late(l, i), lit = moving && since >= 0 ? Math.exp(-3 * since) : 0, tint = alpha => l ? hue(v, alpha) : `rgba(${dark ? "225,232,240" : "70,80,95"},${alpha})`;      // inputs: no colour, they are only numbers
+    if (size > .03) {
+      const R = r[l] * (2.2 + 1.6 * lit), glow = g.createRadialGradient(x[l], Y, r[l] * .6, x[l], Y, R);
+      glow.addColorStop(0, tint(size * (.22 + .5 * lit))); glow.addColorStop(1, tint(0));
+      dot(x[l], Y, R, glow);
+    }
+    dot(x[l], Y, r[l], surface);
+    if (size > .03) dot(x[l], Y, r[l], tint(.15 + .85 * size));
+    const here = p && p[0] === l && p[1] === i;
+    g.lineWidth = here ? 2.5 : 1.2; g.strokeStyle = here ? ink : size > .03 ? tint(.9) : axis; g.beginPath(); g.arc(x[l], Y, r[l], 0, 7); g.stroke();
+  }));
+
+  // names
+  font(12); g.fillStyle = ink2; g.textAlign = "center";
+  ["Inputs", "32 neurons", "16 neurons", "Answers"].forEach((name, l) => g.fillText(name, x[l], 10));
+  const told = pos >= 2.98 || !moving ? d : old;
+  inputNames().forEach(([name, group], i) => {
+    const Y = y[0][i];
+    if ([0, 7, 8, 12].includes(i)) { g.textAlign = "left"; g.fillStyle = ink; font(12, 600); g.fillText(group[0].toUpperCase() + group.slice(1), 0, Y); }
+    g.textAlign = "right"; font(12); g.fillStyle = ink2; g.fillText(name, x[0] - 72, Y); g.fillStyle = ink; g.fillText(d ? inputText(d.inputs[i], i) : "–", x[0] - 20, Y);
+  });
+  const X = x[3] + 26, best = told ? told.a[3].indexOf(Math.max(...told.a[3].slice(0, 3))) : -1, bar = wide ? 110 : 112;
+  [...CLASSES, "health"].forEach((name, k) => {
+    const v = told ? 100 * told.a[3][k] : 0, Y = y[3][k], main = k === best;
+    g.textAlign = "left"; g.fillStyle = main ? ink : ink2; font(13, main ? 650 : 400); g.fillText(name, X, Y - 9);
+    g.fillStyle = k === 3 || main ? ink : ink2; font(13, 600); g.textAlign = "right"; g.fillText(told ? v.toFixed(0) + " %" : "–", X + bar, Y - 9);
+    g.fillStyle = `rgba(${rgb[1]},.14)`; g.beginPath(); g.roundRect(X, Y + 3, bar, 6, 3); g.fill();
+    if (v >= 1) { g.fillStyle = `rgb(${rgb[1]})`; g.beginPath(); g.roundRect(X, Y + 3, bar * v / 100, 6, Math.min(3, bar * v / 200)); g.fill(); }
+  });
+
+  // the status: Normal, Anomaly and Warning come from the detector (on the processor, not in the network); Failing from "faulty", 3 times in a row
+  if (wide) {
+    const colour = told ? css(LEVEL_COLOR[told.level]) : css("--ink3"), X0 = w - 150, Y0 = y[3][2], from = X + bar + 12, Yd = y[3][3] + 104, byNet = told && told.level === 3;
+    [[y[3][2] + 6, byNet], [Yd, told && !byNet]].forEach(([Y, on]) => {
+      const m = (from + X0 - 14) / 2, u = (pos - 3) / .5, q = 1 - u;
+      g.strokeStyle = on ? ink2 : axis; g.globalAlpha = on ? .9 : .6; g.lineWidth = on ? 1.5 : 1; g.beginPath(); g.moveTo(from, Y); g.bezierCurveTo(m, Y, m, Y0, X0 - 14, Y0); g.stroke(); g.globalAlpha = 1;
+      if (moving && on && u > 0 && u < 1) dot(q * q * q * from + 3 * q * u * m + u * u * u * (X0 - 14), Y + (Y0 - Y) * u * u * (3 - 2 * u), 2.6, ink);
+    });
+    g.fillStyle = surface; g.strokeStyle = axis; g.lineWidth = 1; g.beginPath(); g.roundRect(x[3] - 11, Yd - 23, X + bar + 12 - x[3] + 11, 46, 8); g.fill(); g.stroke();
+    g.textAlign = "left"; font(13, told && !byNet ? 650 : 400); g.fillStyle = told && !byNet ? ink : ink2; g.fillText("Detector", x[3] + 3, Yd - 9);
+    font(12); g.fillStyle = ink2; g.fillText(told ? `score ${told.score.toFixed(2)}× its limit` : "not in the network", x[3] + 3, Yd + 9);
+    dot(X0, Y0, 9, colour);
+    g.textAlign = "left"; g.fillStyle = ink2; font(12); g.fillText("Status", X0 + 20, Y0 - 17);
+    g.fillStyle = ink; font(18, 650); g.fillText(told ? st.levels[told.level] : "–", X0 + 20, Y0 + 2);
+    g.fillStyle = ink2; font(12); g.fillText(!told ? "" : byNet ? "by the network" : "by the detector", X0 + 20, Y0 + 22);
+  }
+  if (net.say) {
+    font(14); const width = g.measureText(net.say).width + 36, Xs = (x[0] + x[3]) / 2, Ys = h / 2 + 15;
+    g.fillStyle = surface; g.strokeStyle = axis; g.lineWidth = 1; g.beginPath(); g.roundRect(Xs - width / 2, Ys - 19, width, 38, 19); g.fill(); g.stroke();
+    g.fillStyle = ink; g.textAlign = "center"; g.fillText(net.say, Xs, Ys);
+  }
+  const text = { "net-sub": d ? `${running() ? "Measurement" : "Last measurement:"} #${d.n}, ${d.time}` : "", animate: net.move ? "Stop the animation" : "Start the animation" };
+  $("animate").hidden = !running();
+  for (const id in text) if ($(id).textContent !== text[id]) $(id).textContent = text[id];
+  const label = "The neural network: 13 inputs, 32 and 16 neurons, 4 answers." + (told ? ` Now: ${CLASSES.map((name, k) => `${name} ${(100 * told.a[3][k]).toFixed(0)} percent`).join(", ")}.` : "");
+  if (net.label !== label) $("net").setAttribute("aria-label", net.label = label);
+}
+function netTip([l, i]) {
+  const d = net.now, [a, b] = l ? [] : inputNames()[i], name = l === 0 ? (i === 7 ? "detector score ÷ threshold" : i === 12 ? "shaft speed (rpm)" : `${a} (z), ${b}`) : l === 3 ? [...CLASSES, "health"][i] : `neuron ${i + 1} of ${net.at.y[l].length}`;
+  return !d ? name : l === 0 ? `${name}: <b>${inputText(d.inputs[i], i)}</b><br>as a 4-bit number: <b>${d.a[0][i]}</b>` : l === 3 ? `${name}, the raw output: <b>${d.raw[i].toFixed(2)}</b>` : `${name} passes on <b>${d.a[l][i]}</b>`;
+}
+function netPoint(found) { if (String(found) !== String(net.point)) { net.point = found; if (!net.frame && st && net.at) paintNet(); } return found && netTip(found); }
+hover["net"] = (mx, my) => {
+  if (!net.at) return null;
+  let found = null; const { x, y, r } = net.at;
+  y.forEach((ys, l) => ys.forEach((v, i) => { if (Math.hypot(mx - x[l], my - v) < r[l] + (l === 1 ? 4 : 7)) found = [l, i]; }));
+  return netPoint(found);
+};
+const netAway = () => { netPoint(null); $("tip").style.display = "none"; };
+$("net").onmouseleave = netAway; $("net").onblur = netAway;
+$("net").onkeydown = e => {                             // the arrow keys walk over the circles
+  const step = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (e.key === "Escape") return netAway();
+  if (!step || !net.at) return;
+  e.preventDefault();
+  let [l, i] = net.point || [0, 0]; const { x, y } = net.at, box = $("net").parentElement, tip = $("tip");
+  if (net.point) { l = Math.max(0, Math.min(3, l + step[0])); i = Math.max(0, Math.min(y[l].length - 1, i + step[1])); }
+  box.scrollLeft = x[l] - box.clientWidth / 2;
+  const b = $("net").getBoundingClientRect();
+  tip.innerHTML = netPoint([l, i]); tip.style.display = "block";
+  tip.style.left = Math.min(b.left + x[l] + 14, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = b.top + y[l][i] + 14 + "px";
+};
+
 // ------------------------------------------------------------ tiles, events, timing
 function tiles() {
   const r = rows[rows.length - 1]; if (!r) return;
@@ -363,7 +552,7 @@ function draw() {
   series("c-health", "health", { lo: 0, hi: 100, pct: true, label: "health", show: v => v.toFixed(1) + " %" });
   series("c-score", "s_over_tau", { log: true, ref: 1, label: "score ÷ threshold", show: v => v.toFixed(2) });
   series("c-rms", "rms_g", { label: "RMS", show: v => v.toFixed(3) + " g" });
-  strip(); wave(); spectrum(); zbars(); events(); timing();
+  strip(); wave(); spectrum(); zbars(); events(); timing(); network();
 }
 
 // ------------------------------------------------------------ data
@@ -406,7 +595,7 @@ function fillData() {
   dataNote();
 }
 function resetRun() {
-  rows.length = 0; latest = null; lastI = -1;
+  rows.length = 0; latest = null; lastI = -1; resetNet();
   $("events").innerHTML = '<li class="t">Waiting for the first measurement…</li>'; $("timing").innerHTML = "";
   ["st-text", "health", "score", "rpm", "lat"].forEach(id => $(id).textContent = "–"); $("count").textContent = "0";
   $("st-text").textContent = "Starting"; $("st-sub").innerHTML = "&nbsp;"; $("health-bar").style.width = "0";

@@ -3,7 +3,8 @@
 One measurement at a time, exactly as live.py: read a capture -> 42 kHz -> 7 features -> (after the 100-measurement
 commissioning baseline) z-scores, detector score, 13 inputs -> the INT4 network (Tiny-TPU Version 1 integer flow) ->
 status ladder and health %. On top of live.py it keeps the latest waveform and spectrum, the z-scores, an event log,
-and how long each stage took (the PC timing the ARM and FPGA runs will be compared with).
+how long each stage took (the PC timing the ARM and FPGA runs will be compared with), and what went through the network
+(the picture "Inside the network": display only, it computes nothing the status uses).
 
 Sources (the same as live.py, plus one):
   sensor   the real accelerometer through sensor.py (folder of ADC captures, or a USB audio interface)
@@ -83,6 +84,26 @@ class OttawaReplay:
                        "label": f"{OTT_STAGES[stage]} recording, {i / c.FS:.1f}-{(i + c.WIN) / c.FS:.1f} s"}
 
 
+def load_model(folder):
+    """live.load_model(folder), with the INT4 model's numbers as network.model (None for an INT8 export): the page draws them."""
+    import json
+    name, hist, floor, network = live.load_model(folder)
+    network.model = None
+    if (Path(folder) / "quant4.json").exists():
+        q = json.loads((Path(folder) / "quant4.json").read_text())
+        network.model = {**{k: np.array(q[k]) for k in ("mu", "sd", "s_a")}, "hmax": q["hmax"], "hshift": q["hshift"],
+                         "layers": [{k: np.array(L[k]) for k in ("W", "s_w", "b", "corr")} for L in q["layers"]]}
+    return name, hist, floor, network
+
+
+def pushes(m):
+    """For the picture of the network: how far one step of what comes in through a connection moves the neuron it goes to,
+    in that neuron's own 4-bit steps (the last layer: in its output's units). [layer][to][from]"""
+    return [[[float(f"{v:.4g}") for v in row]
+             for row in L["W"] * L["s_w"][:, None] * m["s_a"][l] / (m["s_a"][l + 1] if l + 1 < len(m["layers"]) else 1.0)]
+            for l, L in enumerate(m["layers"])]
+
+
 def unseen_model(bearing, seed=0):
     """The network that never saw `bearing`: the INT4 run's validation network of that bearing's fold (trained on the
     other 6 development bearings), run as the Tiny-TPU Version 1 integer flow like the export. These are the networks
@@ -97,7 +118,9 @@ def unseen_model(bearing, seed=0):
     m = I.integer_model(N.load(path, cfg))
     others = [f["pad"] for f in cfg["folds"] if f["pad"] != bearing]
     name = f"validation network, trained without {bearing} (on {', '.join(others)}), seed {seed}, INT4"
-    return name, max(cfg["history"], 1), np.array(c.SIGMA_FLOOR), lambda X: I.forward_int(np.asarray(X, np.float64), m)[2]
+    network = lambda X: I.forward_int(np.asarray(X, np.float64), m)[2]
+    network.model = m                               # the page draws it
+    return name, max(cfg["history"], 1), np.array(c.SIGMA_FLOOR), network
 
 
 FEATURE_COLS = [f"accA_{k}" for k, _ in c.FEATURES]
@@ -160,7 +183,9 @@ class Engine:
     def __init__(self, model, source, speed=None, g_per_unit=1.0):
         """model: an exported model folder, or a (name, history, floor, network) tuple such as unseen_model() returns.
         speed: measurements per second for a replay (None: as fast as the source delivers, e.g. the real sensor)."""
-        self.name, self.hist, self.floor, self.network = model if isinstance(model, tuple) else live.load_model(model)
+        self.name, self.hist, self.floor, self.network = model if isinstance(model, tuple) else load_model(model)
+        m = getattr(self.network, "model", None)
+        self.weights = pushes(m) if m and len(m["layers"]) == 3 else None       # what the picture of the network needs
         self.model_path = self.name if isinstance(model, tuple) else str(model)
         self.source, self.speed, self.g_per_unit = source, speed, g_per_unit
         self.lock, self.paused, self.stop = threading.Lock(), False, False
@@ -262,6 +287,9 @@ class Engine:
                 f, a = _spectrum(x * self.g_per_unit)
                 latest.update(wave_min=np.round(wmin, 4).tolist(), wave_max=np.round(wmax, 4).tolist(),
                               spec_f=np.round(f, 1).tolist(), spec_g=[float(f"{v:.4g}") for v in a])
+            if cal is not None:                         # the 13 inputs as people read them, and the way through the network
+                latest["inputs"] = [float(v) for v in (*Z[-1], row["s_over_tau"], *M[-1, self.hist - 1], meas["rpm"])]
+                latest["flow"] = self.inside(X[-1], out[-1])
             latest["features"] = {n: float(feats[f"accA_{k2}"]) for n, (k2, _) in zip(FEATURE_NAMES, c.FEATURES)}
             with self.lock:
                 self.rows.append(row)
@@ -272,6 +300,19 @@ class Engine:
                 wait = 1.0 / self.speed - (time.perf_counter() - t0)
                 if wait > 0:
                     time.sleep(wait)
+
+    def inside(self, x, out):
+        """One measurement inside the network, for the picture: what each layer is given (4-bit steps) and the 4 outputs.
+        None if there is no INT4 model, or if this did not give exactly the outputs the status was made from."""
+        if self.weights is None:
+            return None
+        import int4 as I
+        m, steps = self.network.model, []
+        a0 = I.q4(((np.asarray(x, np.float64) - m["mu"]) / m["sd"]) / m["s_a"][0]).astype(np.int64)
+        _, z = I.forward_from_a0(a0[None], m, steps)
+        if not np.array_equal(z[0], out):
+            return None
+        return [(a[0] + (m["hshift"] if l else 0)).tolist() for l, a in enumerate(steps)] + [z[0].tolist()]
 
     def _event(self, t, title, text):
         with self.lock:
@@ -285,7 +326,7 @@ class Engine:
                     "speed": self.speed, "paused": self.paused, "done": self.done, "error": self.error,
                     "ref_n": self.ref_n, "baseline": self.cal, "n": len(self.rows), "rows": self.rows[since:],
                     "latest": self.latest, "events": self.events[-30:], "levels": LEVELS, "features": FEATURE_NAMES,
-                    "uptime_s": round(time.time() - self.started, 1)}
+                    "weights": self.weights, "history": self.hist, "uptime_s": round(time.time() - self.started, 1)}
 
 
 def describe(src):
