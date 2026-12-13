@@ -1,5 +1,9 @@
 # MAC Attack — OpenLane 2 ASIC Results
 
+> **Historical (19 Oct 2026).** This is the early 4×4 INT8 systolic-array exploration, not the chip the team kept.
+> The current chip is Tiny-TPU V1 (`tinytpu/chip/`); its layout results are in `../tinytpu_v1_layout_20261116/`.
+
+
 **Date:** October 19, 2026  
 **Contributor:** Marco Flores  
 **Tool:** OpenLane 2 v2.3.10  
