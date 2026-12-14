@@ -20,6 +20,7 @@ supplies**, what is not confirmed about it, and the Hall sensor's 3.3 V limit.
 | `build_bitstream.tcl` | No-GUI: project, synthesis, a check that the XDC's ports exist, implementation, bitstream, timing check, block RAM line, hardware export |
 | `sdk_build.tcl` | No-GUI: BSP and the four programs, with the addresses as `-D` flags and `-ffp-contract=off` |
 | `run_on_board.tcl` | ZynqMP JTAG flow for the A53: bitstream, `psu_init`, PS-PL isolation removal, reset config, download, run |
+| `sw/power_test.c`, `report_power.tcl` | VCCINT power from the board's monitors (idle vs ARM vs PE) and Vivado's estimate: see "Power" |
 | `test/run_pc_tests.sh` | Every check of this folder and of the shared sensor software that runs on a PC |
 
 Programs: `tinytpu_test`, `modelv3_int4_test`, `sensor_test` (all in `../fpga_zed/sw/`, shared with the ZedBoard) and
@@ -89,6 +90,48 @@ J55.9, 3.3 V is J55.11).
 
 Simulation without the board: `../fpga_zed/sim/xsim_cosim/run_xsim_cosim.bat <program>` (Vivado's xsim, DPI-C) for the
 PE; `../fpga_zed/sim_capture/run.py` (cocotb + Icarus) for the capture block.
+
+## Power: measured on the board's monitors, and Vivado's estimate (written 14 Dec 2026, not yet run on the board)
+
+No new bitstream: `power_test` is one more A53 program for the 2 Dec bitstream, and `report_power.tcl` only opens the
+finished implementation.
+
+```
+ A53 (power_test) --PS I2C1, MIO16/17--> TCA9548A mux U34 @0x74
+                                          |-- ch 2: IRPS5401 U179 @0x43 (PMBus)  switcher A = VCCINT 0.85 V  (PL + PS cores)
+                                          |-- ch 3: INA226  U183 @0x40, 5 mOhm   rail not named in UG1267: its bus voltage tells
+```
+
+Sources: Xilinx's `zynqmp-zcu104-revC.dts` (mux channels, addresses, the 5 mOhm shunt) and UG1267 pp. 83-85 (U179 makes
+VCCINT, 0.85 V). Not confirmed: that U179's PMBus page 0 is switcher A (the program prints every page; the 0.85 V one is
+VCCINT), and which rail U183 measures (the program prints its voltage). U183 is on rev C boards only.
+
+What it computes, for each monitor, over 3 cycles of three 8 s phases (IDLE: the A53 spins, PE unused; ARM: the INT4 net on
+the A53 alone; PE: the net with the PE doing every MAC):
+
+```
+P = V x I                   (PMBus: READ_VOUT 0x8B in LINEAR16, READ_IOUT 0x8C in LINEAR11; INA226: I = V_shunt / 5 mOhm)
+dP = P(PE) - P(IDLE)        +- sqrt(se_PE^2 + se_IDLE^2)   (se = standard error of each mean; "resolved" only if |dP| > 2 x that)
+E per inference = dP / (inferences per second)
+```
+
+Steps (board as in "Steps" above: JTAG boot mode, J164 to the PC, UART terminal at 115200):
+
+1. `C:\Xilinx\SDK\2019.1\bin\xsct.bat sdk_build.tcl` (rebuilds the programs only, from the existing hardware export).
+   If `power_test` fails with "no PS I2C", the export has no I2C1: stop, do not rebuild the bitstream for this.
+2. `C:\Xilinx\SDK\2019.1\bin\xsct.bat run_on_board.tcl power_test`. About 75 s. Do not touch the board meanwhile.
+   Check the survey: one U179 line near 0.85 V (VCCINT), and what voltage the INA226 shows.
+3. `C:\Xilinx\Vivado\2019.1\bin\vivado.bat -mode batch -source report_power.tcl`: Vivado's estimate (total, dynamic, the
+   `tpu` line). Label it "Vivado estimate (vectorless)"; label step 2 "measured, VCCINT".
+4. Copy the terminal text into `board_power_<date>.txt` here.
+
+What to expect: one INT4 PE at 100 MHz is a few hundred LUTs/FFs, so its switching power is likely a few mW. The PMIC's
+current reading has coarse steps (with exponent -4, 1/16 A = 53 mW at 0.85 V), so on U179 dP(PE) may well read "NOT resolved";
+that is a result (the PE costs less than the monitor can see), not a failure. The INA226 steps are 0.5 mA (0.4 mW at
+0.85 V) if it is on VCCINT. IDLE keeps the PL clock running, so dP is the PE's activity only, not its static power.
+
+PC check: `sh test/run_pc_tests.sh` runs `power_test` against a model of this I2C bus (`test/pc_iic_model.c`) and the
+number formats against hand-worked values (`test/test_power_decode.c`).
 
 ## What was tested (on a Mac, no Xilinx tools): `sh test/run_pc_tests.sh`
 

@@ -8,6 +8,7 @@ set tree [file join $tmp tinytpu]
 file delete -force $tmp
 file mkdir [file join $tree fpga_zcu104] [file join $tree fpga_zed sw] [file join $tree chip src] [file join $tree board_link] [file join $tree modelv5_link]
 foreach f [glob -directory $src *.tcl *.xdc] { file copy $f [file join $tree fpga_zcu104] }
+file copy [file join $src sw] [file join $tree fpga_zcu104 sw]
 set zsrc [file join $src .. fpga_zed]
 foreach f [glob -directory $zsrc *.tcl *.xdc *.v] { file copy $f [file join $tree fpga_zed] }
 foreach f [glob -directory [file join $zsrc sw] *.c *.h] { file copy $f [file join $tree fpga_zed sw] }
@@ -253,7 +254,7 @@ check [string match "*SDK BUILD OK*" $out] "sdk_build.tcl reaches SDK BUILD OK w
 if {![string match "*SDK BUILD OK*" $out]} { puts $out }
 set mk [makefile [file join $here tinytpu_zcu104_project]]
 check [expr {[string match "*-DTPU_BASE=0xA0000000u*" $mk] && [string match "*-DADC_BASE=0xA0100000u*" $mk] && [string match "*-DHALL_TIMER_BASE=0xA0020000u*" $mk] && [string match "*-DHALL_TIMER_HZ=100000000u*" $mk] && [string match "*-lc,-lm*" $mk] && [string match "*-ffp-contract=off*" $mk]}] "the Makefile gets the board's addresses, timer clock, -lm and -ffp-contract=off"
-foreach app {tinytpu_test modelv3_int4_test board_link sensor_test modelv5_int4_test modelv5_link} {
+foreach app {tinytpu_test modelv3_int4_test board_link sensor_test modelv5_int4_test modelv5_link power_test} {
     check [file exists [file join $here tinytpu_zcu104_project sw_build $app $app.elf]] "$app.elf produced"
 }
 proc app_mk {proj app} { set fh [open [file join $proj sw_build $app Makefile]]; set t [read $fh]; close $fh; return $t }
