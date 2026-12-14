@@ -9,6 +9,7 @@
 #   modelv3_int4_test    modelV3 INT4 on the PE             (../fpga_zed/sw, unchanged)
 #   board_link           the serial link to the PC           (../board_link)
 #   sensor_test          AD7988-1 capture + Hall RPM        (../fpga_zed/sw, shared with the ZedBoard sensor build)
+#   power_test           VCCINT power from the board's monitors, idle vs ARM vs PE (sw/, ZCU104 only)
 # The shared programs get the ZCU104 address of the PE as -DTPU_BASE (their default, 0x43C00000, is the ZedBoard's).
 # Then: xsct run_on_board.tcl <app>.
 #
@@ -51,7 +52,8 @@ set apps [list \
     board_link        [list $shared ../../board_link/board_link.c ../../board_link/bench_window.h mg_features.h ../../../modelV4/chainsim/spec/feature_coeffs.h modelv3_int4_flow.h modelv3_int4.h sensor_io.h hall.c hall.h] \
     sensor_test       [list $shared sensor_test.c sensor_io.h hall.c hall.h] \
     modelv5_int4_test [list $shared modelv5_int4_test.c modelv3_int4_flow.h modelv3_int4.h modelv5_int4.h] \
-    modelv5_link      [list $shared ../../modelv5_link/modelv5_link.c ../../modelv5_link/mv5_pipeline.h modelv3_int4_flow.h modelv3_int4.h modelv5_int4.h sensor_io.h hall.c hall.h]]
+    modelv5_link      [list $shared ../../modelv5_link/modelv5_link.c ../../modelv5_link/mv5_pipeline.h modelv3_int4_flow.h modelv3_int4.h modelv5_int4.h sensor_io.h hall.c hall.h] \
+    power_test        [list $shared ../../fpga_zcu104/sw/power_test.c ../../fpga_zcu104/sw/power_decode.h modelv3_int4_flow.h modelv3_int4.h]]
 
 # The BSP (standalone, psu_cortexa53_0) and an empty application, once
 hsi::open_hw_design $hdf

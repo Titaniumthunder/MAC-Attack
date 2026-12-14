@@ -78,6 +78,17 @@ for prog in "tinytpu_test.c|ALL TINY-TPU TESTS PASSED (5/5)" "modelv3_int4_test.
     run_shared "ZCU104 hardware, program left at the ZedBoard base" "$src" x "$text" "" ${zcu}u     fail
 done
 
+step "power_test: the monitor number formats, then the program against a model of the board's I2C bus"
+$cc -I"$here/../sw" "$here/test_power_decode.c" -lm -o "$work/pd" && must_pass "$work/pd"
+for v in "" -DPC_NO_INA; do
+    if $ccs -I"$here/pc_iic" -I"$inc" -I"$shared" -I"$here/../sw" -DPHASE_S=1 -DCYCLES=1 -DTPU_BASE=${zcu}u -DPC_TPU_BASE=${zcu}u $v \
+        "$here/../sw/power_test.c" "$here/pc_iic_model.c" "$here/pc_tpu_model.c" -lm -o "$work/pt"; then
+        out=$("$work/pt")
+        echo "$out" | grep -q "POWER TEST DONE" && echo "$out" | grep -q "dP(PE  )" && echo "ok: power_test ${v:-with INA226}" ||
+            { echo "FAILED: power_test $v"; echo "$out" | tail -8; bad=1; }
+    else echo "FAILED: power_test.c does not compile"; bad=1; fi
+done
+
 step "Tcl scripts of both boards under tclsh with the tool commands stubbed"
 must_pass tclsh "$here/tcl_dryrun.tcl" "$here/.."
 
