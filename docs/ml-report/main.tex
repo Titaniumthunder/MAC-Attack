@@ -1,0 +1,354 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+
+\begin{document}
+
+\title{Learning Bearing Health from Vibration: Run-to-Failure Fault Detection with a Tiny Quantized MLP}
+
+\author{\IEEEauthorblockN{Alex Salamati, James Manikyan, Marco Flores}
+\IEEEauthorblockA{Team \emph{project-overfitters}, CMSI 5350 Machine Learning, Fall 2026\\
+Loyola Marymount University}}
+
+\maketitle
+
+\begin{abstract}
+Rolling-element bearings are a leading cause of motor failure, and vibration is the standard way to watch them. We
+study whether a very small neural network can turn 1.6-second vibration windows into a machine status (Normal,
+Anomaly, Warning, Failing) and a health percentage. Each window is reduced to seven spectral and statistical
+features, which are compared with the machine's own first 100 healthy measurements. We compare an unsupervised
+z-score anomaly detector, a 13-input multilayer perceptron (MLP) trained in FP32 and with 4-bit quantization-aware
+training, a 12-input INT4 MLP trained on hindsight ``loudness'' labels with simulated faults, and a two-line threshold
+rule. On seven run-to-failure bearings from the Paderborn LDM dataset, evaluated by leave-one-bearing-out, every
+learned model catches all 21 failures; the INT4 MLP reaches F1~$=0.987$ against the detector's $0.911$ under the
+onset definition it was trained on, and quantization to 4 bits costs no measurable accuracy. Our most important
+finding is negative: on these bearings the simple rule matches the best network (F1 $0.994$ vs $0.993$), so the gains
+come from the features, the per-machine baseline and the labels, not from the network.
+\end{abstract}
+
+\begin{IEEEkeywords}
+predictive maintenance, bearing fault detection, vibration, MLP, quantization-aware training, leave-one-group-out
+\end{IEEEkeywords}
+
+%=====================================================================
+\section{Introduction}
+\textbf{Problem.} Given a short vibration recording from a bearing housing, decide whether the bearing is healthy,
+developing damage or faulty, and estimate how far it has degraded. The output drives an alarm, so the two costs are
+missed failures and false alarms; a third, often ignored, is \emph{flicker}, an alarm that switches on and off.
+
+\textbf{Motivation.} Bearing damage causes a large share of rotating-machine failures, and unplanned stops are
+expensive. Condition monitoring is mostly done by experts reading spectra or by fixed vibration limits. We wanted a
+model small enough (about $10^3$ parameters, 4-bit weights) to run on an embedded processor beside the sensor, and we
+wanted to know honestly whether a learned model beats simple baselines.
+
+\textbf{Related work.} Classical bearing diagnostics use envelope analysis and bearing defect frequencies
+\cite{randall2011}. Machine-learning surveys \cite{lei2020} show that most published classifiers are trained and tested
+on the \emph{same} machines with seeded faults, such as the Paderborn KAt data \cite{lessmeier2016}, which inflates
+accuracy. Run-to-failure data, where bearings are recorded from new until failure, allow remaining-useful-life work
+\cite{javanmardi2024} but have few bearings and no labels between ``new'' and ``failed''. On the model side, we use
+quantization-aware training with a straight-through estimator \cite{bengio2013,jacob2018} and learned step sizes
+\cite{esser2020}. Our contribution is a careful, bearing-level evaluation of tiny models against an unsupervised
+detector and a hand rule.
+
+%=====================================================================
+\section{Data}
+\textbf{Sources.} Our development data is the Paderborn LDM run-to-failure set \cite{aimiyekagbon2024} (CC BY 4.0):
+17 bearings of type 61806-2RS run under time-varying speed (about 750--3000\,rpm) and load until a vibration or
+temperature limit stopped the test. Every 18--19\,s the rig records 1.6\,s of vibration at 128 or 64\,kHz, plus
+speed, load and temperatures. We use seven bearings for development (Table~\ref{tab:data}); four (B06, B07, B13, B17)
+were drawn once with a fixed seed and \emph{locked} in code as a test set, and B05, B10 and B16 were kept unseen for later
+blind tests (taken from a public mirror of the same data). As an out-of-distribution check we use the University of
+Ottawa UORED-VAFCLS set \cite{sehri2023}: 16 bearings on a different rig, each with healthy, developing and faulty
+recordings, cut into 416 windows.
+
+\begin{table}[t]
+\centering
+\caption{Development bearings (Paderborn). Onset = first row of the detector's sustained alarm; min.\ left = minutes from onset to the end of the test.}
+\label{tab:data}
+\begin{tabular}{lrrrl}
+\toprule
+Bearing & Rows & Onset row & Min.\ left at onset & Defect \\
+\midrule
+B02 & 1{,}065 & 804 & 79 & inner race \\
+B03 & 614 & 546 & 21 & inner race \\
+B04 & 1{,}064 & 389 & 210 & inner, ball \\
+B08 & 1{,}777 & 1{,}162 & 215 & inner, ball \\
+B09 & 1{,}763 & 171 & 647 & outer, ball \\
+B11 & 1{,}953 & 703 & 340 & inner, outer, ball \\
+B12 & 707 & 659 & 9 & inner, ball \\
+\midrule
+Total & 8{,}943 & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Preprocessing and features.} Each window is DC-removed, resampled to a common 42\,kHz profile with an
+anti-alias filter and low-passed at 15\,kHz (8th-order zero-phase Butterworth), giving 67{,}200 samples. We compute
+seven features: $\ln$ RMS, $\ln$ peak, kurtosis, crest factor and the $\ln$ RMS of three FFT bands (10\,Hz--1\,kHz,
+1--5\,kHz, 5--15\,kHz). Warm-up rows at the start of each test segment are dropped.
+
+\textbf{Per-machine baseline.} Absolute vibration levels differ a lot between machines, so every feature $f_k$ is
+compared with the machine's own first 100 healthy measurements (about 30 minutes). On those we fit
+$f_k \approx b_{0k}+b_{1k}\ln(\mathrm{rpm})$ and the residual spread $\sigma_k$ (with a floor), then
+\begin{equation}
+z_k=\frac{f_k-b_{0k}-b_{1k}\ln(\mathrm{rpm})}{\sigma_k},\qquad
+s=\sqrt{\tfrac{1}{7}\textstyle\sum_{k=1}^{7} z_k^2}.
+\label{eq:z}
+\end{equation}
+The detector score $s$ is thresholded at $\tau$, the 99th percentile of $s$ on the baseline. A step check restarts the
+baseline if the RMS residual jumps by more than $3\sigma$ inside it (this rescued B12, whose baseline contained a step).
+
+\textbf{Exploratory analysis.} Fig.~\ref{fig:life} shows $s/\tau$ over each bearing's life. Most bearings stay below
+the threshold for hours and then rise 8--15$\times$ near the end, often in a few minutes. B12 is the outlier: its end
+stage reaches only $1.2\tau$, because the test was probably stopped by a second accelerometer that we do not use. This
+single bearing drives most of our errors. We also found a temperature \emph{shortcut}: temperature was 0 on every
+healthy label by construction, so we removed it as an input.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/life_scores.pdf}
+\caption{Detector score relative to its threshold over each development bearing's life (log scale). B12 (black) barely
+crosses the threshold.}
+\label{fig:life}
+\end{figure}
+
+\textbf{Labels.} The dataset documents only that each bearing started new and ended damaged. We therefore labelled
+the first 150 rows \emph{healthy}, and (for the 13-input models) every row after the detector's \emph{sustained
+onset} \emph{faulty}: the first row above $\tau$ after which every 20-row window is at least 80\% above $\tau$. The
+health target is a log-scale severity of $s$: 100\% at $s\le 2.5$, 0\% at $s=25$. The 12-input model instead uses
+hindsight ``loudness'' labels (damage from $1.25\times$ the healthy level, developing from $1.41\times$, faulty from
+$2\times$), which do not depend on the detector.
+
+%=====================================================================
+\section{Methodology}
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=1.5mm and 2.5mm, every node/.style={font=\scriptsize, align=center},
+  box/.style={draw, rounded corners=1pt, inner sep=2pt, minimum height=6mm}, >={Stealth[length=1.5mm]}]
+\node[box] (w) {1.6\,s\\window};
+\node[box, right=of w] (f) {7 features\\(RMS, bands,\\kurtosis\ldots)};
+\node[box, right=of f] (z) {$z$ vs own\\100-row\\baseline};
+\node[box, right=of z] (x) {13 inputs:\\$z$, $s$, history,\\rpm; slog};
+\node[box, right=of x] (n) {MLP\\13--32--16--4\\(INT4)};
+\node[box, below=of n] (r) {host rules:\\Normal / Anomaly /\\Warning / Failing};
+\draw[->] (w)--(f); \draw[->] (f)--(z); \draw[->] (z)--(x); \draw[->] (x)--(n); \draw[->] (n)--(r);
+\end{tikzpicture}
+\caption{Inference pipeline of the 13-input model.}
+\label{fig:pipe}
+\end{figure}
+
+\textbf{Models compared.}
+\begin{enumerate}
+\item \emph{Detector alone} (unsupervised baseline): Eq.~\eqref{eq:z}; alarm when 3 scores in a row exceed $\tau$.
+\item \emph{MLP-13, FP32}: inputs are the 7 $z$-scores, $3\ln s$, the mean $z$ of four features over the last 1--4
+rows, and $4\ln(\mathrm{rpm}/2000)$, each passed through $\mathrm{slog}(v)=\mathrm{sign}(v)\ln(1+|v|)$ so that one
+huge value cannot swamp the rest. Architecture 13--32--16--4 with ReLU (1{,}044 parameters); outputs are three status
+logits (healthy, developing, faulty) and one health logit, $h=100\,\sigma(o_4)$ (Fig.~\ref{fig:pipe}).
+\item \emph{MLP-13, INT4}: the same network with 4-bit weights and activations.
+\item \emph{MLP-12, INT4}: 12 inputs (overall and three band loudness ratios to the baseline, each now, averaged over 4
+and over 32 rows), 12--16--8--4 (380 parameters), loudness labels and simulated slow faults and short knocks added to
+healthy rows during training. The detector is not used at all.
+\item \emph{Simple rule}: Warning when the last 32 rows average $1.41\times$ healthy loudness; Failing when the last 4
+rows are all $2\times$.
+\end{enumerate}
+
+\textbf{Training objective.} Each row trains only the head it has a label for:
+\begin{equation}
+\mathcal{L}=\frac{1}{|S|}\sum_{i\in S}\mathrm{CE}\big(y_i,\mathrm{softmax}(o_{1:3})\big)+
+\frac{1}{|H|}\sum_{j\in H}\big(\sigma(o_4)-h_j^\ast\big)^2,
+\end{equation}
+where $S$ and $H$ are the status and health rows of a 64-row batch, balanced over classes and over before/after onset.
+We use Adam \cite{kingma2015}, learning rate $10^{-3}$ with a cosine schedule, 6{,}000 steps.
+
+\textbf{Quantization-aware training.} After 3{,}000 FP32 steps (weight decay 0.01) we train 3{,}000 more with fake
+quantization. Weights use one scale per neuron, $\hat W=s_w\,\mathrm{clip}(\lfloor W/s_w\rceil,-7,7)$; activations use
+a learned per-layer scale initialised at the 99th percentile \cite{esser2020}. Rounding is passed through with the
+straight-through estimator \cite{bengio2013}. Weight decay must be \emph{off} in this phase: our first INT4 run kept it
+on and, with per-neuron scales, it shrank every output until the model failed.
+
+\textbf{Tuning.} Choices were made only on validation folds. Earlier runs (8--32--16--2 networks trained only on the
+last 5 rows of each bearing) flickered 8--47 times per bearing and were over-confident; nested leave-one-bearing-out over
+5 configurations $\times$ 5 seeds (1{,}225 trainings) selected weight decay 0.01, log inputs and no temperature, which cut
+flicker from 30.3 to 2.8 state changes per run. For MLP-13 we then ran six ablations (history inputs, adding Ottawa
+labels, linear vs.\ severity health target, end-stage vs.\ onset labels); adding Ottawa data created 23 false alarms
+and was dropped, and onset labels recovered B12. For INT4 we compared 8 and 16 activation levels (no difference, 8 kept).
+For MLP-12 we compared eight hidden sizes; 16--8 matched 32--16 at a third of the size.
+
+\textbf{Evaluation setup.} The unit of independence is the bearing, not the row, because neighbouring rows of one
+bearing are nearly identical. We therefore use leave-one-bearing-out: 7 folds, each trained on 6 bearings and scored on
+the seventh, with 3 seeds (counts are pooled over seeds). The positive class is \emph{faulty}. We report accuracy,
+precision, recall, $F_1=2PR/(P+R)$, ROC-AUC, minutes of warning before the end, and flicker. Two scorings are used:
+(A) only the clearly labelled rows (first 150, last 20 per bearing) and (D) every row, with the latched Failing alarm (3
+faulty calls in a row) that a user would see. Ottawa is used only for evaluation. The locked Paderborn bearings were
+used once, on the frozen INT8 predecessor of MLP-13; MLP-12 was tested blind on B10, B16 and B05 with pass/fail rules
+written before the data was opened.
+
+%=====================================================================
+\section{Results and Analysis}
+\textbf{Model comparison.} Table~\ref{tab:main} and Fig.~\ref{fig:f1} summarise the comparison. All learned models
+catch every one of the 21 held-out end stages (7 bearings $\times$ 3 seeds) with no false alarm on the 3{,}150 healthy
+labelled rows. Over every row, MLP-13 INT4 reaches F1 $0.987$ and ROC-AUC $0.999$, against $0.911$ for the detector
+alone. INT4 is as good as FP32 (0.987 vs.\ 0.980; the integer version changes 0 status decisions relative to the
+trained INT4 model). On Ottawa, a different rig never used in training, MLP-13 separates healthy from damaged
+windows perfectly (1{,}248/1{,}248), but it never outputs \emph{developing}, since that class does not occur in its
+training labels, so 3-class accuracy is only 57.7\%.
+
+\begin{table}[t]
+\centering
+\caption{Leave-one-bearing-out results (7 bearings $\times$ 3 seeds). Top: truth from the detector's onset, latched
+Failing alarm, every row (26{,}829). Bottom: truth from hindsight loudness labels.}
+\label{tab:main}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+Model & Precision & Recall & $F_1$ & False pos. \\
+\midrule
+Detector alone & 83.8\% & 99.8\% & 0.911 & 2{,}613 \\
+MLP-13 FP32 & 96.6\% & 99.5\% & 0.980 & 468 \\
+MLP-13 INT4 & 98.1\% & 99.2\% & 0.987 & 254 \\
+\midrule
+MLP-13 + rules, Warning & 93.5\% & 96.1\% & 0.948 & 969 \\
+MLP-12 INT4, Warning & 100.0\% & 98.5\% & 0.993 & 0 \\
+Simple rule, Warning & 100.0\% & 98.4\% & 0.992 & 0 \\
+MLP-12 INT4, Failing & 100.0\% & 98.6\% & 0.993 & 0 \\
+Simple rule, Failing & 100.0\% & 98.7\% & 0.994 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/model_f1.pdf}
+\caption{F1 by model. The panels use different ground truths and should not be compared with each other.}
+\label{fig:f1}
+\end{figure}
+
+\textbf{Error analysis.} Errors are concentrated, not spread out. Six of seven bearings score F1 0.97--1.00 and five
+have zero false positives. B12 accounts for 238 of MLP-13's 254 latched false positives: the network calls it faulty
+long before the detector's very late onset (Fig.~\ref{fig:pfaulty}), and one seed warns only 3 minutes before the end.
+Whether these early calls are real early warnings cannot be known, because nobody opened the bearing. Most false
+negatives are the 1--3 rows right after onset, before three faulty calls in a row accumulate; that delay is the price of
+the latch, which on the single-row scoring removes all 29 isolated false calls (all on B09). On stress tests, MLP-12 is
+far more robust than MLP-13: with a sensor reading 18\% low it still catches 21/21 failures with 0 false rows
+(MLP-13: 18/21, 3{,}190 false), and healthy-period flicker drops from 316 status changes to 8.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/pfaulty_b02_b12.pdf}
+\caption{MLP-13 INT4 $P(\text{faulty})$ on held-out bearings, three seeds; dashed line = detector onset. On B02 the
+network follows the onset; on B12 it fires earlier and differs by seed.}
+\label{fig:pfaulty}
+\end{figure}
+
+\textbf{Blind tests.} On three bearings nobody had looked at, MLP-12 caught all three failures with no false Failing.
+It failed the first test (B10: one network gave a 24-minute false Warning and the status flickered 105 times) because
+two standstill rows corrupted the speed fit of the baseline; after fixing that, it passed B16 (0 status changes in
+17.6 healthy hours) and B05. The simple rule passed all three.
+
+\textbf{Interpretation.} (1) The per-machine baseline and the features do most of the work: once inputs are loudness
+ratios to the machine's own healthy level, a threshold rule is as good as the network. (2) MLP-13's high scores are
+partly by construction: its labels and health target come from the detector, and its outputs correlate 0.96--0.99 with
+the detector score, so it is largely a learned, smoothed copy of it. (3) Four-bit weights are not the limit at this model
+size. (4) The networks' clearest gain is stability (less flicker, robustness to a mis-calibrated sensor), not earlier
+detection.
+
+%=====================================================================
+\section{Ethics}
+\textbf{Safety and the cost of errors.} A missed failure can mean a damaged machine or an injury; a false alarm costs a
+stop and, worse, teaches operators to ignore the alarm. We report both, plus flicker, and we latch Failing so it
+cannot silently clear. Still, our system should support a technician, not replace inspection or legally required
+safety limits.
+
+\textbf{Over-claiming.} It would be easy to headline ``99\% accurate''. That number is measured on the same seven
+bearings used to develop the models, with labels partly derived from the baseline detector, and a two-line rule does as
+well. We state these limits next to every metric, and we do not claim the network detects damage earlier than the
+detector, because our data cannot show it.
+
+\textbf{Generalisation and fairness across machines.} All Paderborn bearings come from one rig, one bearing type and a
+replayed speed program; some pairs ran identical speed profiles. A model that is reliable here may fail silently on a
+different motor, a cheaper sensor, or a plant with different operating patterns. Smaller operators who cannot afford
+re-commissioning or expert review would carry most of that risk. The per-machine baseline reduces the problem but
+requires 30 minutes of verified healthy running, which a user may not have.
+
+\textbf{Data and labels.} The datasets are public (CC BY 4.0 and open Mendeley data), contain no personal information,
+and are credited. One mirror we used was uploaded by a third party and was not verified against the original files; we
+disclose this. Our labels are inferred, not observed: ``damage'' means a lasting rise in vibration, since the bearings
+were not inspected mid-test. We used no data from people.
+
+\textbf{Labour and surveillance.} Predictive maintenance can shift work from skilled technicians to automated alerts,
+and vibration monitoring could be repurposed to monitor workers' machine use. We see the tool as decision support and
+recommend that deployments keep a human in the loop and do not log operator behaviour.
+
+%=====================================================================
+\section{Conclusion and Future Work}
+A 1{,}044-parameter MLP with 4-bit weights, fed with features normalised to each machine's own healthy baseline,
+detected all 21 held-out bearing failures with no false alarms on healthy labelled rows, and quantization cost nothing.
+A detector-free 380-parameter version was steadier and more robust and passed two of three blind tests. However, a
+simple threshold rule on the same inputs did as well, so our honest conclusion is that feature design, normalisation
+and labelling mattered far more than the learned model.
+
+\textbf{Limitations.} Seven development bearings from one rig; labels derived from vibration, not inspection; the
+locked test set was spent on an earlier model, so MLP-13 has validation results only; ``developing'' is never learned;
+health\,\% measures severity, not remaining life.
+
+\textbf{Lessons learned.} Split by bearing, never by row; write pass/fail rules before opening a test bearing; check
+for shortcut features (temperature); always report a trivial baseline; regularisation matters again in QAT.
+
+\textbf{Next steps.} Add envelope and bearing-defect-frequency features that might warn \emph{before} loudness rises;
+use the unused constant-speed bearings; collect data from our own motor; and run a fresh locked test.
+
+%=====================================================================
+\section*{Contributions}
+\textbf{Borrowed.} Paderborn LDM run-to-failure data \cite{aimiyekagbon2024} and a public Hugging Face mirror of it
+(for B05, B10, B16); University of Ottawa UORED-VAFCLS data \cite{sehri2023}; PyTorch, NumPy, SciPy, pandas and
+Matplotlib; the LSQ idea for learned activation scales \cite{esser2020}. No pretrained models were used.
+
+\textbf{Built by us.} The feature pipeline, per-machine baseline and step check, anomaly detector, labelling rules,
+all network designs and training code (including INT4 quantization-aware training), simulated-fault augmentation,
+leave-one-bearing-out evaluation, blind-test protocol, metrics and figures. Code and processed features are in the
+course repository's \texttt{code\_and\_data/} folder.
+
+\textbf{Team.} \textcolor{red}{[CONFIRM]} James Manikyan: model training, quantization and evaluation runs.
+Alex Salamati: \textcolor{red}{[fill in]}. Marco Flores: \textcolor{red}{[fill in]}.
+
+\section*{Generative AI Disclosure}
+We used Anthropic's Claude (Claude Code and claude.ai) extensively throughout the project: to write and debug most of
+the data-processing, training and evaluation code; to run and summarise experiments; to draft the internal reports the
+results above are taken from; and to draft this report from those reports and the repository. We checked its output by
+re-running every script that produced a reported number, by leave-one-bearing-out evaluation and blind tests whose
+rules were fixed in advance, by code that refuses to read the locked test bearings, and by reviewing each claim against
+the result files; several AI-drafted claims were later found wrong (for example, earlier-warning claims for B02, B08 and
+B12) and are corrected here. \textcolor{red}{[CONFIRM: other tools used, e.g.\ ChatGPT or Copilot, and any parts
+done without AI.]} All decisions about what to claim are the team's responsibility.
+
+\begin{thebibliography}{00}
+\bibitem{aimiyekagbon2024} O.~K. Aimiyekagbon \emph{et al.}, ``Run-to-failure data set of ball bearings subjected to
+time-varying load and speed conditions,'' v2, Zenodo, Mar. 2024, doi:10.5281/zenodo.10805042.
+\bibitem{sehri2023} M.~Sehri, P.~Dumond, and M.~Bouchard, ``University of Ottawa constant load and speed rolling-element
+bearing vibration and acoustic fault signature datasets,'' \emph{Data in Brief}, vol.~49, p.~109327, 2023.
+\bibitem{javanmardi2024} A.~Javanmardi \emph{et al.}, ``Remaining useful lifetime estimation of bearings operating
+under time-varying conditions,'' in \emph{Proc. Eur. Conf. PHM Society}, 2024, doi:10.36001/phme.2024.v8i1.4101.
+\bibitem{lessmeier2016} C.~Lessmeier, J.~K. Kimotho, D.~Zimmer, and W.~Sextro, ``Condition monitoring of bearing damage
+in electromechanical drive systems by using motor current signals of electric motors: A benchmark data set for
+data-driven classification,'' in \emph{Proc. Eur. Conf. PHM Society}, 2016.
+\bibitem{randall2011} R.~B. Randall and J.~Antoni, ``Rolling element bearing diagnostics---A tutorial,''
+\emph{Mech. Syst. Signal Process.}, vol.~25, no.~2, pp.~485--520, 2011.
+\bibitem{lei2020} Y.~Lei, B.~Yang, X.~Jiang, F.~Jia, N.~Li, and A.~K. Nandi, ``Applications of machine learning to machine
+fault diagnosis: A review and roadmap,'' \emph{Mech. Syst. Signal Process.}, vol.~138, p.~106587, 2020.
+\bibitem{bengio2013} Y.~Bengio, N.~L\'eonard, and A.~Courville, ``Estimating or propagating gradients through stochastic
+neurons for conditional computation,'' arXiv:1308.3432, 2013.
+\bibitem{jacob2018} B.~Jacob \emph{et al.}, ``Quantization and training of neural networks for efficient
+integer-arithmetic-only inference,'' in \emph{Proc. IEEE CVPR}, 2018, pp.~2704--2713.
+\bibitem{esser2020} S.~K. Esser, J.~L. McKinstry, D.~Bablani, R.~Appuswamy, and D.~S. Modha, ``Learned step size
+quantization,'' in \emph{Proc. ICLR}, 2020.
+\bibitem{kingma2015} D.~P. Kingma and J.~Ba, ``Adam: A method for stochastic optimization,'' in \emph{Proc. ICLR}, 2015.
+\end{thebibliography}
+
+\end{document}
